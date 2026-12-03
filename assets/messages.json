@@ -4,1161 +4,1991 @@
     "de": "Start",
     "es": "Inicio",
     "zh": "主页",
-    "pt": "Início"
+    "pt": "Início",
+    "vi": "Home",
+    "ja": "Home",
+    "ko": "Home",
+    "fr": "Home",
+    "th": "Home"
   },
   "apps": {
     "en": "Apps",
     "de": "Apps",
     "es": "Aplicaciones",
     "zh": "应用",
-    "pt": "Apps"
+    "pt": "Apps",
+    "vi": "Apps",
+    "ja": "Apps",
+    "ko": "Apps",
+    "fr": "Apps",
+    "th": "Apps"
   },
   "inputs": {
     "en": "Inputs",
     "de": "Eingänge",
     "es": "Entradas",
     "zh": "输入源",
-    "pt": "Entradas"
+    "pt": "Entradas",
+    "vi": "Inputs",
+    "ja": "Inputs",
+    "ko": "Inputs",
+    "fr": "Inputs",
+    "th": "Inputs"
   },
   "settings": {
     "en": "Settings",
     "de": "Einstellungen",
     "es": "Ajustes",
     "zh": "设置",
-    "pt": "Ajustes"
+    "pt": "Ajustes",
+    "vi": "Settings",
+    "ja": "Settings",
+    "ko": "Settings",
+    "fr": "Settings",
+    "th": "Settings"
   },
   "settingsRegion": {
     "en": "Luma settings",
     "de": "Luma-Einstellungen",
     "es": "Ajustes de Luma",
     "zh": "Luma 设置",
-    "pt": "Ajustes do Luma"
+    "pt": "Ajustes do Luma",
+    "vi": "Luma settings",
+    "ja": "Luma settings",
+    "ko": "Luma settings",
+    "fr": "Luma settings",
+    "th": "Luma settings"
   },
   "mainNavigation": {
     "en": "Main navigation",
     "de": "Hauptnavigation",
     "es": "Navegación principal",
     "zh": "主导航",
-    "pt": "Navegação principal"
+    "pt": "Navegação principal",
+    "vi": "Main navigation",
+    "ja": "Main navigation",
+    "ko": "Main navigation",
+    "fr": "Main navigation",
+    "th": "Main navigation"
   },
   "settingsSections": {
     "en": "Settings sections",
     "de": "Einstellungsbereiche",
     "es": "Secciones de ajustes",
     "zh": "设置分类",
-    "pt": "Seções dos ajustes"
+    "pt": "Seções dos ajustes",
+    "vi": "Settings sections",
+    "ja": "Settings sections",
+    "ko": "Settings sections",
+    "fr": "Settings sections",
+    "th": "Settings sections"
   },
   "stateOn": {
     "en": "On",
     "de": "Ein",
     "es": "Activado",
     "zh": "开",
-    "pt": "Ligado"
+    "pt": "Ligado",
+    "vi": "On",
+    "ja": "On",
+    "ko": "On",
+    "fr": "On",
+    "th": "On"
   },
   "stateOff": {
     "en": "Off",
     "de": "Aus",
     "es": "Desactivado",
     "zh": "关",
-    "pt": "Desligado"
+    "pt": "Desligado",
+    "vi": "Off",
+    "ja": "Off",
+    "ko": "Off",
+    "fr": "Off",
+    "th": "Off"
   },
   "stateAuto": {
     "en": "Auto",
     "de": "Automatisch",
     "es": "Automático",
     "zh": "自动",
-    "pt": "Automático"
+    "pt": "Automático",
+    "vi": "Auto",
+    "ja": "Auto",
+    "ko": "Auto",
+    "fr": "Auto",
+    "th": "Auto"
   },
   "inputAlways": {
     "en": "Always show",
     "de": "Immer anzeigen",
     "es": "Mostrar siempre",
     "zh": "始终显示",
-    "pt": "Mostrar sempre"
+    "pt": "Mostrar sempre",
+    "vi": "Always show",
+    "ja": "Always show",
+    "ko": "Always show",
+    "fr": "Always show",
+    "th": "Always show"
   },
   "inputNever": {
     "en": "Never show",
     "de": "Nie anzeigen",
     "es": "No mostrar nunca",
     "zh": "从不显示",
-    "pt": "Nunca mostrar"
+    "pt": "Nunca mostrar",
+    "vi": "Never show",
+    "ja": "Never show",
+    "ko": "Never show",
+    "fr": "Never show",
+    "th": "Never show"
   },
   "inputWhenConnected": {
     "en": "Only show when connected",
     "de": "Nur anzeigen, wenn verbunden",
     "es": "Mostrar solo cuando esté conectada",
     "zh": "仅在连接时显示",
-    "pt": "Mostrar só quando conectada"
+    "pt": "Mostrar só quando conectada",
+    "vi": "Only show when connected",
+    "ja": "Only show when connected",
+    "ko": "Only show when connected",
+    "fr": "Only show when connected",
+    "th": "Only show when connected"
   },
   "renameInput": {
     "en": "Rename",
     "de": "Umbenennen",
     "es": "Cambiar nombre",
     "zh": "重命名",
-    "pt": "Renomear"
+    "pt": "Renomear",
+    "vi": "Rename",
+    "ja": "Rename",
+    "ko": "Rename",
+    "fr": "Rename",
+    "th": "Rename"
   },
   "inputName": {
     "en": "Input name",
     "de": "Name des Eingangs",
     "es": "Nombre de la entrada",
     "zh": "输入源名称",
-    "pt": "Nome da entrada"
+    "pt": "Nome da entrada",
+    "vi": "Input name",
+    "ja": "Input name",
+    "ko": "Input name",
+    "fr": "Input name",
+    "th": "Input name"
   },
   "inputNameHint": {
     "en": "Show a custom name instead of the port",
     "de": "Eigenen Namen statt des Anschlusses anzeigen",
     "es": "Mostrar un nombre propio en lugar del puerto",
     "zh": "显示自定义名称而不是端口",
-    "pt": "Mostrar um nome próprio no lugar da porta"
+    "pt": "Mostrar um nome próprio no lugar da porta",
+    "vi": "Show a custom name instead of the port",
+    "ja": "Show a custom name instead of the port",
+    "ko": "Show a custom name instead of the port",
+    "fr": "Show a custom name instead of the port",
+    "th": "Show a custom name instead of the port"
   },
   "clearName": {
     "en": "Clear name",
     "de": "Name löschen",
     "es": "Borrar nombre",
     "zh": "清除名称",
-    "pt": "Limpar nome"
+    "pt": "Limpar nome",
+    "vi": "Clear name",
+    "ja": "Clear name",
+    "ko": "Clear name",
+    "fr": "Clear name",
+    "th": "Clear name"
   },
   "back": {
     "en": "Back",
     "de": "Zurück",
     "es": "Atrás",
     "zh": "返回",
-    "pt": "Voltar"
+    "pt": "Voltar",
+    "vi": "Back",
+    "ja": "Back",
+    "ko": "Back",
+    "fr": "Back",
+    "th": "Back"
   },
   "background": {
     "en": "Background",
     "de": "Hintergrund",
     "es": "Fondo",
     "zh": "背景",
-    "pt": "Plano de fundo"
+    "pt": "Plano de fundo",
+    "vi": "Background",
+    "ja": "Background",
+    "ko": "Background",
+    "fr": "Background",
+    "th": "Background"
   },
   "interface": {
     "en": "General",
     "de": "Allgemein",
     "es": "General",
     "zh": "通用",
-    "pt": "Geral"
+    "pt": "Geral",
+    "vi": "General",
+    "ja": "General",
+    "ko": "General",
+    "fr": "General",
+    "th": "General"
   },
   "system": {
     "en": "System",
     "de": "System",
     "es": "Sistema",
     "zh": "系统",
-    "pt": "Sistema"
+    "pt": "Sistema",
+    "vi": "System",
+    "ja": "System",
+    "ko": "System",
+    "fr": "System",
+    "th": "System"
   },
   "favorites": {
     "en": "Favorites",
     "de": "Favoriten",
     "es": "Favoritos",
     "zh": "收藏",
-    "pt": "Favoritos"
+    "pt": "Favoritos",
+    "vi": "Favorites",
+    "ja": "Favorites",
+    "ko": "Favorites",
+    "fr": "Favorites",
+    "th": "Favorites"
   },
   "favoriteApps": {
     "en": "Favorite apps",
     "de": "Favoriten",
     "es": "Favoritos",
     "zh": "收藏",
-    "pt": "Favoritos"
+    "pt": "Favoritos",
+    "vi": "Favorite apps",
+    "ja": "Favorite apps",
+    "ko": "Favorite apps",
+    "fr": "Favorite apps",
+    "th": "Favorite apps"
   },
   "allApps": {
     "en": "All",
     "de": "Alle",
     "es": "Todas",
     "zh": "全部",
-    "pt": "Todos"
+    "pt": "Todos",
+    "vi": "All",
+    "ja": "All",
+    "ko": "All",
+    "fr": "All",
+    "th": "All"
   },
   "weather": {
     "en": "Weather",
     "de": "Wetter",
     "es": "Tiempo",
     "zh": "天气",
-    "pt": "Clima"
+    "pt": "Clima",
+    "vi": "Weather",
+    "ja": "Weather",
+    "ko": "Weather",
+    "fr": "Weather",
+    "th": "Weather"
   },
   "location": {
     "en": "Location",
     "de": "Standort",
     "es": "Ubicación",
     "zh": "地点",
-    "pt": "Localização"
+    "pt": "Localização",
+    "vi": "Location",
+    "ja": "Location",
+    "ko": "Location",
+    "fr": "Location",
+    "th": "Location"
   },
   "manageWeatherLocation": {
     "en": "Set up location",
     "de": "Standort einrichten",
     "es": "Configurar ubicación",
     "zh": "设置地点",
-    "pt": "Configurar localização"
+    "pt": "Configurar localização",
+    "vi": "Set up location",
+    "ja": "Set up location",
+    "ko": "Set up location",
+    "fr": "Set up location",
+    "th": "Set up location"
   },
   "locationResults": {
     "en": "Location results",
     "de": "Suchergebnisse",
     "es": "Resultados",
     "zh": "地点搜索结果",
-    "pt": "Resultados de localização"
+    "pt": "Resultados de localização",
+    "vi": "Location results",
+    "ja": "Location results",
+    "ko": "Location results",
+    "fr": "Location results",
+    "th": "Location results"
   },
   "appNames": {
     "en": "App names",
     "de": "App-Namen",
     "es": "Nombres de apps",
     "zh": "应用名称",
-    "pt": "Nomes dos apps"
+    "pt": "Nomes dos apps",
+    "vi": "App names",
+    "ja": "App names",
+    "ko": "App names",
+    "fr": "App names",
+    "th": "App names"
   },
   "showOnHome": {
     "en": "Show on Home",
     "de": "Auf der Startseite anzeigen",
     "es": "Mostrar en Inicio",
     "zh": "在主页显示",
-    "pt": "Mostrar no Início"
+    "pt": "Mostrar no Início",
+    "vi": "Show on Home",
+    "ja": "Show on Home",
+    "ko": "Show on Home",
+    "fr": "Show on Home",
+    "th": "Show on Home"
   },
   "showOnApps": {
     "en": "Show on Apps",
     "de": "In Apps anzeigen",
     "es": "Mostrar en Aplicaciones",
     "zh": "在应用页显示",
-    "pt": "Mostrar em Apps"
+    "pt": "Mostrar em Apps",
+    "vi": "Show on Apps",
+    "ja": "Show on Apps",
+    "ko": "Show on Apps",
+    "fr": "Show on Apps",
+    "th": "Show on Apps"
   },
   "clock24": {
     "en": "24-hour clock",
     "de": "24-Stunden-Uhr",
     "es": "Reloj de 24 horas",
     "zh": "24 小时制",
-    "pt": "Relógio de 24 horas"
+    "pt": "Relógio de 24 horas",
+    "vi": "24-hour clock",
+    "ja": "24-hour clock",
+    "ko": "24-hour clock",
+    "fr": "24-hour clock",
+    "th": "24-hour clock"
   },
   "clockFormat": {
     "en": "Clock format",
     "de": "Uhrzeitformat",
     "es": "Formato de hora",
     "zh": "时钟格式",
-    "pt": "Formato do relógio"
+    "pt": "Formato do relógio",
+    "vi": "Clock format",
+    "ja": "Clock format",
+    "ko": "Clock format",
+    "fr": "Clock format",
+    "th": "Clock format"
   },
   "clock": {
     "en": "Clock",
     "de": "Uhr",
     "es": "Reloj",
     "zh": "时钟",
-    "pt": "Relógio"
+    "pt": "Relógio",
+    "vi": "Clock",
+    "ja": "Clock",
+    "ko": "Clock",
+    "fr": "Clock",
+    "th": "Clock"
   },
   "timeFormat": {
     "en": "Time format",
     "de": "Zeitformat",
     "es": "Formato de visualización",
     "zh": "时间显示",
-    "pt": "Formato de exibição"
+    "pt": "Formato de exibição",
+    "vi": "Time format",
+    "ja": "Time format",
+    "ko": "Time format",
+    "fr": "Time format",
+    "th": "Time format"
   },
   "hour12": {
     "en": "12-hour",
     "de": "12 Stunden",
     "es": "12 horas",
     "zh": "12 小时制",
-    "pt": "12 horas"
+    "pt": "12 horas",
+    "vi": "12-hour",
+    "ja": "12-hour",
+    "ko": "12-hour",
+    "fr": "12-hour",
+    "th": "12-hour"
   },
   "hour24": {
     "en": "24-hour",
     "de": "24 Stunden",
     "es": "24 horas",
     "zh": "24 小时制",
-    "pt": "24 horas"
+    "pt": "24 horas",
+    "vi": "24-hour",
+    "ja": "24-hour",
+    "ko": "24-hour",
+    "fr": "24-hour",
+    "th": "24-hour"
   },
   "reducedMotion": {
     "en": "Reduced motion",
     "de": "Bewegungen reduzieren",
     "es": "Reducir movimiento",
     "zh": "减少动态效果",
-    "pt": "Reduzir animações"
+    "pt": "Reduzir animações",
+    "vi": "Reduced motion",
+    "ja": "Reduced motion",
+    "ko": "Reduced motion",
+    "fr": "Reduced motion",
+    "th": "Reduced motion"
   },
   "refreshApps": {
     "en": "Refresh apps & inputs",
     "de": "Apps und Eingänge aktualisieren",
     "es": "Actualizar apps y entradas",
     "zh": "刷新应用和输入源",
-    "pt": "Atualizar apps e entradas"
+    "pt": "Atualizar apps e entradas",
+    "vi": "Refresh apps & inputs",
+    "ja": "Refresh apps & inputs",
+    "ko": "Refresh apps & inputs",
+    "fr": "Refresh apps & inputs",
+    "th": "Refresh apps & inputs"
   },
   "quitApp": {
     "en": "Quit app",
     "de": "App beenden",
     "es": "Salir de la app",
     "zh": "退出应用",
-    "pt": "Sair do app"
+    "pt": "Sair do app",
+    "vi": "Quit app",
+    "ja": "Quit app",
+    "ko": "Quit app",
+    "fr": "Quit app",
+    "th": "Quit app"
   },
   "language": {
     "en": "Language",
     "de": "Anzeigesprache",
     "es": "Idioma",
     "zh": "显示语言",
-    "pt": "Idioma"
+    "pt": "Idioma",
+    "vi": "Language",
+    "ja": "Language",
+    "ko": "Language",
+    "fr": "Language",
+    "th": "Language"
   },
   "greetingName": {
     "en": "Greeting name",
     "de": "Name in der Begrüßung",
     "es": "Nombre en el saludo",
     "zh": "问候称呼",
-    "pt": "Nome na saudação"
+    "pt": "Nome na saudação",
+    "vi": "Greeting name",
+    "ja": "Greeting name",
+    "ko": "Greeting name",
+    "fr": "Greeting name",
+    "th": "Greeting name"
   },
   "greeting": {
     "en": "Greeting",
     "de": "Begrüßung",
     "es": "Saludo",
     "zh": "问候语",
-    "pt": "Saudação"
+    "pt": "Saudação",
+    "vi": "Greeting",
+    "ja": "Greeting",
+    "ko": "Greeting",
+    "fr": "Greeting",
+    "th": "Greeting"
   },
   "name": {
     "en": "Name",
     "de": "Name",
     "es": "Nombre",
     "zh": "名称",
-    "pt": "Nome"
+    "pt": "Nome",
+    "vi": "Name",
+    "ja": "Name",
+    "ko": "Name",
+    "fr": "Name",
+    "th": "Name"
   },
   "greetingNightNamed": {
     "en": "Still up, {name}?",
     "de": "Noch wach, {name}?",
     "es": "¿Aún despiertos, {name}?",
     "zh": "{name}，还没睡吗？",
-    "pt": "Ainda acordado, {name}?"
+    "pt": "Ainda acordado, {name}?",
+    "vi": "Still up, {name}?",
+    "ja": "Still up, {name}?",
+    "ko": "Still up, {name}?",
+    "fr": "Still up, {name}?",
+    "th": "Still up, {name}?"
   },
   "morningNamed": {
     "en": "Good morning, {name}.",
     "de": "Guten Morgen, {name}.",
     "es": "Buenos días, {name}.",
     "zh": "{name}，早上好。",
-    "pt": "Bom dia, {name}."
+    "pt": "Bom dia, {name}.",
+    "vi": "Good morning, {name}.",
+    "ja": "Good morning, {name}.",
+    "ko": "Good morning, {name}.",
+    "fr": "Good morning, {name}.",
+    "th": "Good morning, {name}."
   },
   "afternoonNamed": {
     "en": "Good afternoon, {name}.",
     "de": "Guten Tag, {name}.",
     "es": "Buenas tardes, {name}.",
     "zh": "{name}，下午好。",
-    "pt": "Boa tarde, {name}."
+    "pt": "Boa tarde, {name}.",
+    "vi": "Good afternoon, {name}.",
+    "ja": "Good afternoon, {name}.",
+    "ko": "Good afternoon, {name}.",
+    "fr": "Good afternoon, {name}.",
+    "th": "Good afternoon, {name}."
   },
   "eveningNamed": {
     "en": "Good evening, {name}.",
     "de": "Guten Abend, {name}.",
     "es": "Buenas noches, {name}.",
     "zh": "{name}，晚上好。",
-    "pt": "Boa noite, {name}."
+    "pt": "Boa noite, {name}.",
+    "vi": "Good evening, {name}.",
+    "ja": "Good evening, {name}.",
+    "ko": "Good evening, {name}.",
+    "fr": "Good evening, {name}.",
+    "th": "Good evening, {name}."
   },
   "english": {
     "en": "English",
     "de": "English",
     "es": "English",
     "zh": "English",
-    "pt": "English"
+    "pt": "English",
+    "vi": "English",
+    "ja": "English",
+    "ko": "English",
+    "fr": "English",
+    "th": "English"
   },
   "german": {
     "en": "Deutsch",
     "de": "Deutsch",
     "es": "Deutsch",
     "zh": "Deutsch",
-    "pt": "Deutsch"
+    "pt": "Deutsch",
+    "vi": "Deutsch",
+    "ja": "Deutsch",
+    "ko": "Deutsch",
+    "fr": "Deutsch",
+    "th": "Deutsch"
   },
   "chinese": {
     "en": "简体中文",
     "de": "简体中文",
     "es": "简体中文",
     "zh": "简体中文",
-    "pt": "简体中文"
+    "pt": "简体中文",
+    "vi": "简体中文",
+    "ja": "简体中文",
+    "ko": "简体中文",
+    "fr": "简体中文",
+    "th": "简体中文"
   },
   "showWidget": {
     "en": "Show widget",
     "de": "Widget anzeigen",
     "es": "Mostrar widget",
     "zh": "显示天气组件",
-    "pt": "Mostrar widget"
+    "pt": "Mostrar widget",
+    "vi": "Show widget",
+    "ja": "Show widget",
+    "ko": "Show widget",
+    "fr": "Show widget",
+    "th": "Show widget"
   },
   "temperature": {
     "en": "Temperature",
     "de": "Temperatur",
     "es": "Temperatura",
     "zh": "温度",
-    "pt": "Temperatura"
+    "pt": "Temperatura",
+    "vi": "Temperature",
+    "ja": "Temperature",
+    "ko": "Temperature",
+    "fr": "Temperature",
+    "th": "Temperature"
   },
   "celsius": {
     "en": "Celsius",
     "de": "Celsius",
     "es": "Celsius",
     "zh": "摄氏度",
-    "pt": "Celsius"
+    "pt": "Celsius",
+    "vi": "Celsius",
+    "ja": "Celsius",
+    "ko": "Celsius",
+    "fr": "Celsius",
+    "th": "Celsius"
   },
   "fahrenheit": {
     "en": "Fahrenheit",
     "de": "Fahrenheit",
     "es": "Fahrenheit",
     "zh": "华氏度",
-    "pt": "Fahrenheit"
+    "pt": "Fahrenheit",
+    "vi": "Fahrenheit",
+    "ja": "Fahrenheit",
+    "ko": "Fahrenheit",
+    "fr": "Fahrenheit",
+    "th": "Fahrenheit"
   },
   "cityPostcode": {
     "en": "City or postcode",
     "de": "Stadt oder Postleitzahl",
     "es": "Ciudad o código postal",
     "zh": "城市或邮政编码",
-    "pt": "Cidade ou CEP"
+    "pt": "Cidade ou CEP",
+    "vi": "City or postcode",
+    "ja": "City or postcode",
+    "ko": "City or postcode",
+    "fr": "City or postcode",
+    "th": "City or postcode"
   },
   "searchLocations": {
     "en": "Search locations",
     "de": "Orte suchen",
     "es": "Buscar ubicaciones",
     "zh": "搜索地点",
-    "pt": "Buscar localização"
+    "pt": "Buscar localização",
+    "vi": "Search locations",
+    "ja": "Search locations",
+    "ko": "Search locations",
+    "fr": "Search locations",
+    "th": "Search locations"
   },
   "removeWeatherLocation": {
     "en": "Remove weather location",
     "de": "Wetterort entfernen",
     "es": "Eliminar ubicación del tiempo",
     "zh": "移除天气地点",
-    "pt": "Remover localização do clima"
+    "pt": "Remover localização do clima",
+    "vi": "Remove weather location",
+    "ja": "Remove weather location",
+    "ko": "Remove weather location",
+    "fr": "Remove weather location",
+    "th": "Remove weather location"
   },
   "enterCity": {
     "en": "Enter a city or postcode with at least two characters.",
     "de": "Gib mindestens zwei Zeichen für eine Stadt oder Postleitzahl ein.",
     "es": "Escribe una ciudad o un código postal con al menos dos caracteres.",
     "zh": "请输入至少两个字符的城市或邮政编码。",
-    "pt": "Digite uma cidade ou CEP com pelo menos dois caracteres."
+    "pt": "Digite uma cidade ou CEP com pelo menos dois caracteres.",
+    "vi": "Enter a city or postcode with at least two characters.",
+    "ja": "Enter a city or postcode with at least two characters.",
+    "ko": "Enter a city or postcode with at least two characters.",
+    "fr": "Enter a city or postcode with at least two characters.",
+    "th": "Enter a city or postcode with at least two characters."
   },
   "noLocations": {
     "en": "No locations found. Try another city or postcode.",
     "de": "Keine Orte gefunden. Versuche eine andere Stadt oder Postleitzahl.",
     "es": "Sin resultados. Prueba con otra ciudad o código postal.",
     "zh": "未找到地点，请尝试其他城市或邮政编码。",
-    "pt": "Nenhum lugar encontrado. Tente outra cidade ou CEP."
+    "pt": "Nenhum lugar encontrado. Tente outra cidade ou CEP.",
+    "vi": "No locations found. Try another city or postcode.",
+    "ja": "No locations found. Try another city or postcode.",
+    "ko": "No locations found. Try another city or postcode.",
+    "fr": "No locations found. Try another city or postcode.",
+    "th": "No locations found. Try another city or postcode."
   },
   "searchUnavailable": {
     "en": "Location search is unavailable. Check your connection and try again.",
     "de": "Die Ortssuche ist nicht verfügbar. Prüfe deine Verbindung und versuche es erneut.",
     "es": "Búsqueda no disponible. Revisa tu conexión e inténtalo de nuevo.",
     "zh": "地点搜索不可用。请检查网络连接后重试。",
-    "pt": "A busca de localização está indisponível. Verifique a conexão e tente de novo."
+    "pt": "A busca de localização está indisponível. Verifique a conexão e tente de novo.",
+    "vi": "Location search is unavailable. Check your connection and try again.",
+    "ja": "Location search is unavailable. Check your connection and try again.",
+    "ko": "Location search is unavailable. Check your connection and try again.",
+    "fr": "Location search is unavailable. Check your connection and try again.",
+    "th": "Location search is unavailable. Check your connection and try again."
   },
   "findApp": {
     "en": "Find an app",
     "de": "App suchen",
     "es": "Buscar una app",
     "zh": "搜索应用",
-    "pt": "Buscar um app"
+    "pt": "Buscar um app",
+    "vi": "Find an app",
+    "ja": "Find an app",
+    "ko": "Find an app",
+    "fr": "Find an app",
+    "th": "Find an app"
   },
   "clearCategory": {
     "en": "Clear category filter",
     "de": "Kategoriefilter löschen",
     "es": "Borrar filtro de categoría",
     "zh": "清除分类筛选",
-    "pt": "Limpar filtro de categoria"
+    "pt": "Limpar filtro de categoria",
+    "vi": "Clear category filter",
+    "ja": "Clear category filter",
+    "ko": "Clear category filter",
+    "fr": "Clear category filter",
+    "th": "Clear category filter"
   },
   "appCategories": {
     "en": "App categories",
     "de": "App-Kategorien",
     "es": "Categorías de apps",
     "zh": "应用分类",
-    "pt": "Categorias de apps"
+    "pt": "Categorias de apps",
+    "vi": "App categories",
+    "ja": "App categories",
+    "ko": "App categories",
+    "fr": "App categories",
+    "th": "App categories"
   },
   "hidden": {
     "en": "Hidden",
     "de": "Ausgeblendet",
     "es": "Ocultas",
     "zh": "已隐藏",
-    "pt": "Ocultos"
+    "pt": "Ocultos",
+    "vi": "Hidden",
+    "ja": "Hidden",
+    "ko": "Hidden",
+    "fr": "Hidden",
+    "th": "Hidden"
   },
   "noMatches": {
     "en": "Nothing here. Yet.",
     "de": "Hier ist noch nichts.",
     "es": "Nada por aquí. Todavía.",
     "zh": "这里还没有内容。",
-    "pt": "Nada por aqui. Ainda."
+    "pt": "Nada por aqui. Ainda.",
+    "vi": "Nothing here. Yet.",
+    "ja": "Nothing here. Yet.",
+    "ko": "Nothing here. Yet.",
+    "fr": "Nothing here. Yet.",
+    "th": "Nothing here. Yet."
   },
   "noHidden": {
     "en": "No hidden apps.",
     "de": "Keine ausgeblendeten Apps.",
     "es": "No hay apps ocultas.",
     "zh": "没有隐藏的应用。",
-    "pt": "Nenhum app oculto."
+    "pt": "Nenhum app oculto.",
+    "vi": "No hidden apps.",
+    "ja": "No hidden apps.",
+    "ko": "No hidden apps.",
+    "fr": "No hidden apps.",
+    "th": "No hidden apps."
   },
   "roomForNew": {
     "en": "A little room for something new.",
     "de": "Hier ist Platz für etwas Neues.",
     "es": "Un hueco para algo nuevo.",
     "zh": "这里可以放入新应用。",
-    "pt": "Um espacinho para algo novo."
+    "pt": "Um espacinho para algo novo.",
+    "vi": "A little room for something new.",
+    "ja": "A little room for something new.",
+    "ko": "A little room for something new.",
+    "fr": "A little room for something new.",
+    "th": "A little room for something new."
   },
   "findingApps": {
     "en": "Finding your apps…",
     "de": "Apps werden gesucht…",
     "es": "Buscando tus apps…",
     "zh": "正在查找应用…",
-    "pt": "Procurando seus apps…"
+    "pt": "Procurando seus apps…",
+    "vi": "Finding your apps…",
+    "ja": "Finding your apps…",
+    "ko": "Finding your apps…",
+    "fr": "Finding your apps…",
+    "th": "Finding your apps…"
   },
   "noCategoryApps": {
     "en": "Apps in this category will appear here.",
     "de": "Apps dieser Kategorie werden hier angezeigt.",
     "es": "Las apps de esta categoría aparecerán aquí.",
     "zh": "此分类中的应用会显示在这里。",
-    "pt": "Os apps desta categoria aparecerão aqui."
+    "pt": "Os apps desta categoria aparecerão aqui.",
+    "vi": "Apps in this category will appear here.",
+    "ja": "Apps in this category will appear here.",
+    "ko": "Apps in this category will appear here.",
+    "fr": "Apps in this category will appear here.",
+    "th": "Apps in this category will appear here."
   },
   "hiddenHint": {
     "en": "Apps you hide will appear here.",
     "de": "Ausgeblendete Apps erscheinen hier.",
     "es": "Las apps que ocultes aparecerán aquí.",
     "zh": "隐藏的应用会显示在这里。",
-    "pt": "Os apps que você ocultar aparecerão aqui."
+    "pt": "Os apps que você ocultar aparecerão aqui.",
+    "vi": "Apps you hide will appear here.",
+    "ja": "Apps you hide will appear here.",
+    "ko": "Apps you hide will appear here.",
+    "fr": "Apps you hide will appear here.",
+    "th": "Apps you hide will appear here."
   },
   "noMatchesHint": {
     "en": "No apps match “{query}”. Try another name.",
     "de": "Keine Apps entsprechen „{query}“. Versuche einen anderen Namen.",
     "es": "Ninguna app coincide con “{query}”. Prueba con otro nombre.",
     "zh": "没有与“{query}”匹配的应用。请尝试其他名称。",
-    "pt": "Nenhum app corresponde a “{query}”. Tente outro nome."
+    "pt": "Nenhum app corresponde a “{query}”. Tente outro nome.",
+    "vi": "No apps match “{query}”. Try another name.",
+    "ja": "No apps match “{query}”. Try another name.",
+    "ko": "No apps match “{query}”. Try another name.",
+    "fr": "No apps match “{query}”. Try another name.",
+    "th": "No apps match “{query}”. Try another name."
   },
   "greetingNight": {
     "en": "One more moment.",
     "de": "Einen Moment noch.",
     "es": "Un momento más.",
     "zh": "稍等片刻。",
-    "pt": "Mais um momento."
+    "pt": "Mais um momento.",
+    "vi": "One more moment.",
+    "ja": "One more moment.",
+    "ko": "One more moment.",
+    "fr": "One more moment.",
+    "th": "One more moment."
   },
   "morning": {
     "en": "Good morning.",
     "de": "Guten Morgen.",
     "es": "Buenos días.",
     "zh": "早上好。",
-    "pt": "Bom dia."
+    "pt": "Bom dia.",
+    "vi": "Good morning.",
+    "ja": "Good morning.",
+    "ko": "Good morning.",
+    "fr": "Good morning.",
+    "th": "Good morning."
   },
   "afternoon": {
     "en": "Good afternoon.",
     "de": "Guten Tag.",
     "es": "Buenas tardes.",
     "zh": "下午好。",
-    "pt": "Boa tarde."
+    "pt": "Boa tarde.",
+    "vi": "Good afternoon.",
+    "ja": "Good afternoon.",
+    "ko": "Good afternoon.",
+    "fr": "Good afternoon.",
+    "th": "Good afternoon."
   },
   "evening": {
     "en": "Good evening.",
     "de": "Guten Abend.",
     "es": "Buenas noches.",
     "zh": "晚上好。",
-    "pt": "Boa noite."
+    "pt": "Boa noite.",
+    "vi": "Good evening.",
+    "ja": "Good evening.",
+    "ko": "Good evening.",
+    "fr": "Good evening.",
+    "th": "Good evening."
   },
   "aLittleHelp": {
     "en": "Loading your apps…",
     "de": "Apps werden geladen…",
     "es": "Cargando tus apps…",
     "zh": "正在加载应用…",
-    "pt": "Carregando seus apps…"
+    "pt": "Carregando seus apps…",
+    "vi": "Loading your apps…",
+    "ja": "Loading your apps…",
+    "ko": "Loading your apps…",
+    "fr": "Loading your apps…",
+    "th": "Loading your apps…"
   },
   "makeFavorites": {
     "en": "Make room for your favorites.",
     "de": "Deine Favoriten verdienen einen Platz.",
     "es": "Haz sitio para tus favoritas.",
     "zh": "把喜欢的应用加入收藏。",
-    "pt": "Abra espaço para seus favoritos."
+    "pt": "Abra espaço para seus favoritos.",
+    "vi": "Make room for your favorites.",
+    "ja": "Make room for your favorites.",
+    "ko": "Make room for your favorites.",
+    "fr": "Make room for your favorites.",
+    "th": "Make room for your favorites."
   },
   "pinHint": {
     "en": "Find an app you love. Hold OK to pin it here.",
     "de": "Finde eine App und halte OK, um sie hier anzupinnen.",
     "es": "Encuentra una app que te guste. Mantén OK para fijarla aquí.",
     "zh": "找到喜欢的应用，长按 OK 将其固定在这里。",
-    "pt": "Encontre um app que você adora. Segure OK para fixá-lo aqui."
+    "pt": "Encontre um app que você adora. Segure OK para fixá-lo aqui.",
+    "vi": "Find an app you love. Hold OK to pin it here.",
+    "ja": "Find an app you love. Hold OK to pin it here.",
+    "ko": "Find an app you love. Hold OK to pin it here.",
+    "fr": "Find an app you love. Hold OK to pin it here.",
+    "th": "Find an app you love. Hold OK to pin it here."
   },
   "exploreApps": {
     "en": "Explore your apps",
     "de": "Apps entdecken",
     "es": "Explora tus apps",
     "zh": "浏览应用",
-    "pt": "Explorar seus apps"
+    "pt": "Explorar seus apps",
+    "vi": "Explore your apps",
+    "ja": "Explore your apps",
+    "ko": "Explore your apps",
+    "fr": "Explore your apps",
+    "th": "Explore your apps"
   },
   "moveApps": {
     "en": "Move apps",
     "de": "Apps verschieben",
     "es": "Mover apps",
     "zh": "移动应用",
-    "pt": "Mover apps"
+    "pt": "Mover apps",
+    "vi": "Move apps",
+    "ja": "Move apps",
+    "ko": "Move apps",
+    "fr": "Move apps",
+    "th": "Move apps"
   },
   "inputsHeading": {
     "en": "Inputs",
     "de": "Eingänge",
     "es": "Entradas",
     "zh": "输入源",
-    "pt": "Entradas"
+    "pt": "Entradas",
+    "vi": "Inputs",
+    "ja": "Inputs",
+    "ko": "Inputs",
+    "fr": "Inputs",
+    "th": "Inputs"
   },
   "noInputs": {
     "en": "No inputs to show.",
     "de": "Keine Eingänge verfügbar.",
     "es": "No hay entradas que mostrar.",
     "zh": "没有可用的输入源。",
-    "pt": "Nenhuma entrada para mostrar."
+    "pt": "Nenhuma entrada para mostrar.",
+    "vi": "No inputs to show.",
+    "ja": "No inputs to show.",
+    "ko": "No inputs to show.",
+    "fr": "No inputs to show.",
+    "th": "No inputs to show."
   },
   "findingInputs": {
     "en": "Finding your inputs…",
     "de": "Eingänge werden gesucht…",
     "es": "Buscando tus entradas…",
     "zh": "正在查找输入源…",
-    "pt": "Procurando suas entradas…"
+    "pt": "Procurando suas entradas…",
+    "vi": "Finding your inputs…",
+    "ja": "Finding your inputs…",
+    "ko": "Finding your inputs…",
+    "fr": "Finding your inputs…",
+    "th": "Finding your inputs…"
   },
   "physicalInputs": {
     "en": "Your TV’s physical HDMI inputs will appear here.",
     "de": "Die HDMI-Eingänge deines Fernsehers erscheinen hier.",
     "es": "Las entradas HDMI de tu tele aparecerán aquí.",
     "zh": "电视的 HDMI 输入源会显示在这里。",
-    "pt": "As entradas HDMI físicas da sua TV aparecerão aqui."
+    "pt": "As entradas HDMI físicas da sua TV aparecerão aqui.",
+    "vi": "Your TV’s physical HDMI inputs will appear here.",
+    "ja": "Your TV’s physical HDMI inputs will appear here.",
+    "ko": "Your TV’s physical HDMI inputs will appear here.",
+    "fr": "Your TV’s physical HDMI inputs will appear here.",
+    "th": "Your TV’s physical HDMI inputs will appear here."
   },
   "refreshInputs": {
     "en": "Refresh inputs",
     "de": "Eingänge aktualisieren",
     "es": "Actualizar entradas",
     "zh": "刷新输入源",
-    "pt": "Atualizar entradas"
+    "pt": "Atualizar entradas",
+    "vi": "Refresh inputs",
+    "ja": "Refresh inputs",
+    "ko": "Refresh inputs",
+    "fr": "Refresh inputs",
+    "th": "Refresh inputs"
   },
   "retry": {
     "en": "Try again",
     "de": "Erneut versuchen",
     "es": "Reintentar",
     "zh": "重试",
-    "pt": "Tentar de novo"
+    "pt": "Tentar de novo",
+    "vi": "Try again",
+    "ja": "Try again",
+    "ko": "Try again",
+    "fr": "Try again",
+    "th": "Try again"
   },
   "open": {
     "en": "Open",
     "de": "Öffnen",
     "es": "Abrir",
     "zh": "打开",
-    "pt": "Abrir"
+    "pt": "Abrir",
+    "vi": "Open",
+    "ja": "Open",
+    "ko": "Open",
+    "fr": "Open",
+    "th": "Open"
   },
   "select": {
     "en": "Select",
     "de": "Auswählen",
     "es": "Seleccionar",
     "zh": "选择",
-    "pt": "Selecionar"
+    "pt": "Selecionar",
+    "vi": "Select",
+    "ja": "Select",
+    "ko": "Select",
+    "fr": "Select",
+    "th": "Select"
   },
   "move": {
     "en": "Move",
     "de": "Verschieben",
     "es": "Mover",
     "zh": "移动",
-    "pt": "Mover"
+    "pt": "Mover",
+    "vi": "Move",
+    "ja": "Move",
+    "ko": "Move",
+    "fr": "Move",
+    "th": "Move"
   },
   "done": {
     "en": "Done",
     "de": "Fertig",
     "es": "Listo",
     "zh": "完成",
-    "pt": "Concluir"
+    "pt": "Concluir",
+    "vi": "Done",
+    "ja": "Done",
+    "ko": "Done",
+    "fr": "Done",
+    "th": "Done"
   },
   "close": {
     "en": "Close",
     "de": "Schließen",
     "es": "Cerrar",
     "zh": "关闭",
-    "pt": "Fechar"
+    "pt": "Fechar",
+    "vi": "Close",
+    "ja": "Close",
+    "ko": "Close",
+    "fr": "Close",
+    "th": "Close"
   },
   "homeLabel": {
     "en": "Home",
     "de": "Startseite",
     "es": "Inicio",
     "zh": "主页",
-    "pt": "Início"
+    "pt": "Início",
+    "vi": "Home",
+    "ja": "Home",
+    "ko": "Home",
+    "fr": "Home",
+    "th": "Home"
   },
   "options": {
     "en": "Hold OK for options",
     "de": "OK halten für Optionen",
     "es": "Mantén OK para ver opciones",
     "zh": "长按 OK 查看选项",
-    "pt": "Segure OK para opções"
+    "pt": "Segure OK para opções",
+    "vi": "Hold OK for options",
+    "ja": "Hold OK for options",
+    "ko": "Hold OK for options",
+    "fr": "Hold OK for options",
+    "th": "Hold OK for options"
   },
   "connected": {
     "en": "Connected",
     "de": "Verbunden",
     "es": "Conectado",
     "zh": "已连接",
-    "pt": "Conectado"
+    "pt": "Conectado",
+    "vi": "Connected",
+    "ja": "Connected",
+    "ko": "Connected",
+    "fr": "Connected",
+    "th": "Connected"
   },
   "noDevice": {
     "en": "No device connected",
     "de": "Kein Gerät verbunden",
     "es": "Ningún dispositivo conectado",
     "zh": "未连接设备",
-    "pt": "Nenhum dispositivo conectado"
+    "pt": "Nenhum dispositivo conectado",
+    "vi": "No device connected",
+    "ja": "No device connected",
+    "ko": "No device connected",
+    "fr": "No device connected",
+    "th": "No device connected"
   },
   "externalInput": {
     "en": "External input",
     "de": "Externer Eingang",
     "es": "Entrada externa",
     "zh": "外部输入源",
-    "pt": "Entrada externa"
+    "pt": "Entrada externa",
+    "vi": "External input",
+    "ja": "External input",
+    "ko": "External input",
+    "fr": "External input",
+    "th": "External input"
   },
   "addFavorite": {
     "en": "Add to favorites",
     "de": "Zu Favoriten hinzufügen",
     "es": "Añadir a favoritos",
     "zh": "添加到收藏",
-    "pt": "Adicionar aos favoritos"
+    "pt": "Adicionar aos favoritos",
+    "vi": "Add to favorites",
+    "ja": "Add to favorites",
+    "ko": "Add to favorites",
+    "fr": "Add to favorites",
+    "th": "Add to favorites"
   },
   "removeFavorite": {
     "en": "Remove from favorites",
     "de": "Aus Favoriten entfernen",
     "es": "Quitar de favoritos",
     "zh": "从收藏中移除",
-    "pt": "Remover dos favoritos"
+    "pt": "Remover dos favoritos",
+    "vi": "Remove from favorites",
+    "ja": "Remove from favorites",
+    "ko": "Remove from favorites",
+    "fr": "Remove from favorites",
+    "th": "Remove from favorites"
   },
   "hideApp": {
     "en": "Hide app",
     "de": "App ausblenden",
     "es": "Ocultar app",
     "zh": "隐藏应用",
-    "pt": "Ocultar app"
+    "pt": "Ocultar app",
+    "vi": "Hide app",
+    "ja": "Hide app",
+    "ko": "Hide app",
+    "fr": "Hide app",
+    "th": "Hide app"
   },
   "showApp": {
     "en": "Show app",
     "de": "App anzeigen",
     "es": "Mostrar app",
     "zh": "显示应用",
-    "pt": "Mostrar app"
+    "pt": "Mostrar app",
+    "vi": "Show app",
+    "ja": "Show app",
+    "ko": "Show app",
+    "fr": "Show app",
+    "th": "Show app"
   },
   "favorite": {
     "en": "Favorite",
     "de": "Favorit",
     "es": "Favorita",
     "zh": "收藏",
-    "pt": "Favorito"
+    "pt": "Favorito",
+    "vi": "Favorite",
+    "ja": "Favorite",
+    "ko": "Favorite",
+    "fr": "Favorite",
+    "th": "Favorite"
   },
   "tvSettings": {
     "en": "TV settings",
     "de": "TV-Einstellungen",
     "es": "Ajustes del televisor",
     "zh": "电视设置",
-    "pt": "Configurações da TV"
+    "pt": "Configurações da TV",
+    "vi": "TV settings",
+    "ja": "TV settings",
+    "ko": "TV settings",
+    "fr": "TV settings",
+    "th": "TV settings"
   },
   "loadingWeather": {
     "en": "Loading weather…",
     "de": "Wetter wird geladen…",
     "es": "Cargando el tiempo…",
     "zh": "正在加载天气…",
-    "pt": "Carregando clima…"
+    "pt": "Carregando clima…",
+    "vi": "Loading weather…",
+    "ja": "Loading weather…",
+    "ko": "Loading weather…",
+    "fr": "Loading weather…",
+    "th": "Loading weather…"
   },
   "weatherUnavailable": {
     "en": "Weather unavailable",
     "de": "Wetter nicht verfügbar",
     "es": "Tiempo no disponible",
     "zh": "天气不可用",
-    "pt": "Clima indisponível"
+    "pt": "Clima indisponível",
+    "vi": "Weather unavailable",
+    "ja": "Weather unavailable",
+    "ko": "Weather unavailable",
+    "fr": "Weather unavailable",
+    "th": "Weather unavailable"
   },
   "setWeatherLocation": {
     "en": "Set weather location",
     "de": "Wetterort festlegen",
     "es": "Fijar ubicación del tiempo",
     "zh": "设置天气地点",
-    "pt": "Definir localização do clima"
+    "pt": "Definir localização do clima",
+    "vi": "Set weather location",
+    "ja": "Set weather location",
+    "ko": "Set weather location",
+    "fr": "Set weather location",
+    "th": "Set weather location"
   },
   "configureWeather": {
     "en": "Configure weather location",
     "de": "Wetterort konfigurieren",
     "es": "Configurar ubicación del tiempo",
     "zh": "配置天气地点",
-    "pt": "Configurar localização do clima"
+    "pt": "Configurar localização do clima",
+    "vi": "Configure weather location",
+    "ja": "Configure weather location",
+    "ko": "Configure weather location",
+    "fr": "Configure weather location",
+    "th": "Configure weather location"
   },
   "weatherInLocation": {
     "en": "Weather in {city}. Configure weather location.",
     "de": "Wetter in {city}. Wetterort konfigurieren.",
     "es": "El tiempo en {city}. Configura la ubicación.",
     "zh": "{city}的天气。配置天气地点。",
-    "pt": "Clima em {city}. Configurar localização do clima."
+    "pt": "Clima em {city}. Configurar localização do clima.",
+    "vi": "Weather in {city}. Configure weather location.",
+    "ja": "Weather in {city}. Configure weather location.",
+    "ko": "Weather in {city}. Configure weather location.",
+    "fr": "Weather in {city}. Configure weather location.",
+    "th": "Weather in {city}. Configure weather location."
   },
   "lastReading": {
     "en": "Last saved reading",
     "de": "Letzter gespeicherter Wert",
     "es": "Último dato guardado",
     "zh": "上次保存的数据",
-    "pt": "Última leitura salva"
+    "pt": "Última leitura salva",
+    "vi": "Last saved reading",
+    "ja": "Last saved reading",
+    "ko": "Last saved reading",
+    "fr": "Last saved reading",
+    "th": "Last saved reading"
   },
   "selectClose": {
     "en": "Select",
     "de": "Auswählen",
     "es": "Elegir",
     "zh": "选择",
-    "pt": "Selecionar"
+    "pt": "Selecionar",
+    "vi": "Select",
+    "ja": "Select",
+    "ko": "Select",
+    "fr": "Select",
+    "th": "Select"
   },
   "closeDialog": {
     "en": "Close",
     "de": "Schließen",
     "es": "Cerrar",
     "zh": "关闭",
-    "pt": "Fechar"
+    "pt": "Fechar",
+    "vi": "Close",
+    "ja": "Close",
+    "ko": "Close",
+    "fr": "Close",
+    "th": "Close"
   },
   "dismissNotification": {
     "en": "Dismiss notification",
     "de": "Meldung schließen",
     "es": "Descartar aviso",
     "zh": "关闭通知",
-    "pt": "Dispensar notificação"
+    "pt": "Dispensar notificação",
+    "vi": "Dismiss notification",
+    "ja": "Dismiss notification",
+    "ko": "Dismiss notification",
+    "fr": "Dismiss notification",
+    "th": "Dismiss notification"
   },
   "opening": {
     "en": "Opening…",
     "de": "Wird geöffnet…",
     "es": "Abriendo…",
     "zh": "正在打开…",
-    "pt": "Abrindo…"
+    "pt": "Abrindo…",
+    "vi": "Opening…",
+    "ja": "Opening…",
+    "ko": "Opening…",
+    "fr": "Opening…",
+    "th": "Opening…"
   },
   "desktopPreview": {
     "en": "Desktop preview · {app} will open on your TV.",
     "de": "Desktop-Vorschau · {app} wird auf deinem Fernseher geöffnet.",
     "es": "Vista previa · {app} se abrirá en tu tele.",
     "zh": "桌面预览 · {app}将在电视上打开。",
-    "pt": "Prévia no computador · {app} abrirá na sua TV."
+    "pt": "Prévia no computador · {app} abrirá na sua TV.",
+    "vi": "Desktop preview · {app} will open on your TV.",
+    "ja": "Desktop preview · {app} will open on your TV.",
+    "ko": "Desktop preview · {app} will open on your TV.",
+    "fr": "Desktop preview · {app} will open on your TV.",
+    "th": "Desktop preview · {app} will open on your TV."
   },
   "favoriteRemoved": {
     "en": "{app} removed from favorites.",
     "de": "{app} aus Favoriten entfernt.",
     "es": "{app} eliminada de favoritos.",
     "zh": "已从收藏中移除 {app}。",
-    "pt": "{app} removido dos favoritos."
+    "pt": "{app} removido dos favoritos.",
+    "vi": "{app} removed from favorites.",
+    "ja": "{app} removed from favorites.",
+    "ko": "{app} removed from favorites.",
+    "fr": "{app} removed from favorites.",
+    "th": "{app} removed from favorites."
   },
   "favoriteAdded": {
     "en": "{app} added to favorites.",
     "de": "{app} zu Favoriten hinzugefügt.",
     "es": "{app} añadida a favoritos.",
     "zh": "已将 {app} 添加到收藏。",
-    "pt": "{app} adicionado aos favoritos."
+    "pt": "{app} adicionado aos favoritos.",
+    "vi": "{app} added to favorites.",
+    "ja": "{app} added to favorites.",
+    "ko": "{app} added to favorites.",
+    "fr": "{app} added to favorites.",
+    "th": "{app} added to favorites."
   },
   "appRestored": {
     "en": "{app} is back in your library.",
     "de": "{app} ist wieder in deiner Bibliothek.",
     "es": "{app} vuelve a estar en tu biblioteca.",
     "zh": "{app}已恢复到应用库。",
-    "pt": "{app} voltou para a sua biblioteca."
+    "pt": "{app} voltou para a sua biblioteca.",
+    "vi": "{app} is back in your library.",
+    "ja": "{app} is back in your library.",
+    "ko": "{app} is back in your library.",
+    "fr": "{app} is back in your library.",
+    "th": "{app} is back in your library."
   },
   "appHidden": {
     "en": "{app} hidden. You can restore it from Apps.",
     "de": "{app} ausgeblendet. Du kannst sie unter Apps wiederherstellen.",
     "es": "{app} oculta. Puedes recuperarla en Aplicaciones.",
     "zh": "已隐藏 {app}。你可以在“应用”中恢复。",
-    "pt": "{app} oculto. Você pode restaurá-lo em Apps."
+    "pt": "{app} oculto. Você pode restaurá-lo em Apps.",
+    "vi": "{app} hidden. You can restore it from Apps.",
+    "ja": "{app} hidden. You can restore it from Apps.",
+    "ko": "{app} hidden. You can restore it from Apps.",
+    "fr": "{app} hidden. You can restore it from Apps.",
+    "th": "{app} hidden. You can restore it from Apps."
   },
   "refreshNotice": {
     "en": "Refreshing your apps and inputs…",
     "de": "Apps und Eingänge werden aktualisiert…",
     "es": "Actualizando tus apps y entradas…",
     "zh": "正在刷新应用和输入源…",
-    "pt": "Atualizando seus apps e entradas…"
+    "pt": "Atualizando seus apps e entradas…",
+    "vi": "Refreshing your apps and inputs…",
+    "ja": "Refreshing your apps and inputs…",
+    "ko": "Refreshing your apps and inputs…",
+    "fr": "Refreshing your apps and inputs…",
+    "th": "Refreshing your apps and inputs…"
   },
   "savedError": {
     "en": "Your changes couldn’t be saved.",
     "de": "Änderungen konnten nicht gespeichert werden.",
     "es": "No se pudieron guardar los cambios.",
     "zh": "无法保存更改。",
-    "pt": "Não foi possível salvar as alterações. O armazenamento pode estar cheio."
+    "pt": "Não foi possível salvar as alterações. O armazenamento pode estar cheio.",
+    "vi": "Your changes couldn’t be saved.",
+    "ja": "Your changes couldn’t be saved.",
+    "ko": "Your changes couldn’t be saved.",
+    "fr": "Your changes couldn’t be saved.",
+    "th": "Your changes couldn’t be saved."
   },
   "tvUnreachable": {
     "en": "Your TV couldn’t be reached.",
     "de": "Der Fernseher ist nicht erreichbar.",
     "es": "No se puede conectar con tu tele.",
     "zh": "无法连接电视。",
-    "pt": "Não foi possível acessar a TV."
+    "pt": "Não foi possível acessar a TV.",
+    "vi": "Your TV couldn’t be reached.",
+    "ja": "Your TV couldn’t be reached.",
+    "ko": "Your TV couldn’t be reached.",
+    "fr": "Your TV couldn’t be reached.",
+    "th": "Your TV couldn’t be reached."
   },
   "appOpenError": {
     "en": "This app couldn’t be opened.",
     "de": "Diese App konnte nicht geöffnet werden.",
     "es": "No se pudo abrir esta app.",
     "zh": "无法打开此应用。",
-    "pt": "Não foi possível abrir este app."
+    "pt": "Não foi possível abrir este app.",
+    "vi": "This app couldn’t be opened.",
+    "ja": "This app couldn’t be opened.",
+    "ko": "This app couldn’t be opened.",
+    "fr": "This app couldn’t be opened.",
+    "th": "This app couldn’t be opened."
   },
   "dismissSearch": {
     "en": "Clear search",
     "de": "Suche löschen",
     "es": "Borrar búsqueda",
     "zh": "清除搜索",
-    "pt": "Limpar busca"
+    "pt": "Limpar busca",
+    "vi": "Clear search",
+    "ja": "Clear search",
+    "ko": "Clear search",
+    "fr": "Clear search",
+    "th": "Clear search"
   },
   "languageMenu": {
     "en": "Language",
     "de": "Anzeigesprache",
     "es": "Idioma",
     "zh": "显示语言",
-    "pt": "Idioma"
+    "pt": "Idioma",
+    "vi": "Language",
+    "ja": "Language",
+    "ko": "Language",
+    "fr": "Language",
+    "th": "Language"
   },
   "slate": {
     "en": "Slate",
     "de": "Schiefer",
     "es": "Pizarra",
     "zh": "石板",
-    "pt": "Ardósia"
+    "pt": "Ardósia",
+    "vi": "Slate",
+    "ja": "Slate",
+    "ko": "Slate",
+    "fr": "Slate",
+    "th": "Slate"
   },
   "midnight": {
     "en": "Midnight",
     "de": "Mitternacht",
     "es": "Medianoche",
     "zh": "午夜",
-    "pt": "Meia-noite"
+    "pt": "Meia-noite",
+    "vi": "Midnight",
+    "ja": "Midnight",
+    "ko": "Midnight",
+    "fr": "Midnight",
+    "th": "Midnight"
   },
   "prism": {
     "en": "Prism",
     "de": "Prisma",
     "es": "Prisma",
     "zh": "棱镜",
-    "pt": "Prisma"
+    "pt": "Prisma",
+    "vi": "Prism",
+    "ja": "Prism",
+    "ko": "Prism",
+    "fr": "Prism",
+    "th": "Prism"
   },
   "monumentValley": {
     "en": "Monument Valley",
     "de": "Monument Valley",
     "es": "Monument Valley",
     "zh": "纪念碑谷",
-    "pt": "Monument Valley"
+    "pt": "Monument Valley",
+    "vi": "Monument Valley",
+    "ja": "Monument Valley",
+    "ko": "Monument Valley",
+    "fr": "Monument Valley",
+    "th": "Monument Valley"
   },
   "sanFrancisco": {
     "en": "San Francisco",
     "de": "San Francisco",
     "es": "San Francisco",
     "zh": "旧金山",
-    "pt": "São Francisco"
+    "pt": "São Francisco",
+    "vi": "San Francisco",
+    "ja": "San Francisco",
+    "ko": "San Francisco",
+    "fr": "San Francisco",
+    "th": "San Francisco"
   },
   "summit": {
     "en": "Summit",
     "de": "Gipfel",
     "es": "Cumbre",
     "zh": "山巅",
-    "pt": "Cume"
+    "pt": "Cume",
+    "vi": "Summit",
+    "ja": "Summit",
+    "ko": "Summit",
+    "fr": "Summit",
+    "th": "Summit"
   },
   "forest": {
     "en": "Forest",
     "de": "Wald",
     "es": "Bosque",
     "zh": "森林",
-    "pt": "Floresta"
+    "pt": "Floresta",
+    "vi": "Forest",
+    "ja": "Forest",
+    "ko": "Forest",
+    "fr": "Forest",
+    "th": "Forest"
   },
   "yosemite": {
     "en": "Yosemite",
     "de": "Yosemite",
     "es": "Yosemite",
     "zh": "优胜美地",
-    "pt": "Yosemite"
+    "pt": "Yosemite",
+    "vi": "Yosemite",
+    "ja": "Yosemite",
+    "ko": "Yosemite",
+    "fr": "Yosemite",
+    "th": "Yosemite"
   },
   "northernLights": {
     "en": "Northern lights",
     "de": "Nordlichter",
     "es": "Auroras boreales",
     "zh": "北极光",
-    "pt": "Aurora boreal"
+    "pt": "Aurora boreal",
+    "vi": "Northern lights",
+    "ja": "Northern lights",
+    "ko": "Northern lights",
+    "fr": "Northern lights",
+    "th": "Northern lights"
   },
   "dusk": {
     "en": "Dusk",
     "de": "Dämmerung",
     "es": "Atardecer",
     "zh": "黄昏",
-    "pt": "Crepúsculo"
+    "pt": "Crepúsculo",
+    "vi": "Dusk",
+    "ja": "Dusk",
+    "ko": "Dusk",
+    "fr": "Dusk",
+    "th": "Dusk"
   },
   "ocean": {
     "en": "Ocean",
     "de": "Ozean",
     "es": "Océano",
     "zh": "海洋",
-    "pt": "Oceano"
+    "pt": "Oceano",
+    "vi": "Ocean",
+    "ja": "Ocean",
+    "ko": "Ocean",
+    "fr": "Ocean",
+    "th": "Ocean"
   },
   "ember": {
     "en": "Ember",
     "de": "Glut",
     "es": "Brasa",
     "zh": "余烬",
-    "pt": "Brasa"
+    "pt": "Brasa",
+    "vi": "Ember",
+    "ja": "Ember",
+    "ko": "Ember",
+    "fr": "Ember",
+    "th": "Ember"
   },
   "lagoon": {
     "en": "Lagoon",
     "de": "Lagune",
     "es": "Laguna",
     "zh": "潟湖",
-    "pt": "Lagoa"
+    "pt": "Lagoa",
+    "vi": "Lagoon",
+    "ja": "Lagoon",
+    "ko": "Lagoon",
+    "fr": "Lagoon",
+    "th": "Lagoon"
   },
   "mist": {
     "en": "Mist",
     "de": "Nebel",
     "es": "Niebla",
     "zh": "薄雾",
-    "pt": "Névoa"
+    "pt": "Névoa",
+    "vi": "Mist",
+    "ja": "Mist",
+    "ko": "Mist",
+    "fr": "Mist",
+    "th": "Mist"
   },
   "canyon": {
     "en": "Canyon",
     "de": "Canyon",
     "es": "Cañón",
     "zh": "峡谷",
-    "pt": "Cânion"
+    "pt": "Cânion",
+    "vi": "Canyon",
+    "ja": "Canyon",
+    "ko": "Canyon",
+    "fr": "Canyon",
+    "th": "Canyon"
   },
   "aurora": {
     "en": "Aurora",
     "de": "Aurora",
     "es": "Aurora",
     "zh": "极光",
-    "pt": "Aurora"
+    "pt": "Aurora",
+    "vi": "Aurora",
+    "ja": "Aurora",
+    "ko": "Aurora",
+    "fr": "Aurora",
+    "th": "Aurora"
   },
   "liveTV": {
     "en": "Live TV",
     "de": "Live-TV",
     "es": "TV en directo",
     "zh": "电视直播",
-    "pt": "TV ao vivo"
+    "pt": "TV ao vivo",
+    "vi": "Live TV",
+    "ja": "Live TV",
+    "ko": "Live TV",
+    "fr": "Live TV",
+    "th": "Live TV"
   },
   "homebrew": {
     "en": "Homebrew",
     "de": "Homebrew",
     "es": "Homebrew",
     "zh": "自制应用商店",
-    "pt": "Homebrew"
+    "pt": "Homebrew",
+    "vi": "Homebrew",
+    "ja": "Homebrew",
+    "ko": "Homebrew",
+    "fr": "Homebrew",
+    "th": "Homebrew"
   },
   "browser": {
     "en": "Browser",
     "de": "Browser",
     "es": "Navegador",
     "zh": "浏览器",
-    "pt": "Navegador"
+    "pt": "Navegador",
+    "vi": "Browser",
+    "ja": "Browser",
+    "ko": "Browser",
+    "fr": "Browser",
+    "th": "Browser"
   },
   "categoryStreaming": {
     "en": "Streaming",
     "de": "Streaming",
     "es": "Streaming",
     "zh": "流媒体",
-    "pt": "Streaming"
+    "pt": "Streaming",
+    "vi": "Streaming",
+    "ja": "Streaming",
+    "ko": "Streaming",
+    "fr": "Streaming",
+    "th": "Streaming"
   },
   "categoryMusic": {
     "en": "Music",
     "de": "Musik",
     "es": "Música",
     "zh": "音乐",
-    "pt": "Música"
+    "pt": "Música",
+    "vi": "Music",
+    "ja": "Music",
+    "ko": "Music",
+    "fr": "Music",
+    "th": "Music"
   },
   "categoryGaming": {
     "en": "Gaming",
     "de": "Spiele",
     "es": "Juegos",
     "zh": "游戏",
-    "pt": "Jogos"
+    "pt": "Jogos",
+    "vi": "Gaming",
+    "ja": "Gaming",
+    "ko": "Gaming",
+    "fr": "Gaming",
+    "th": "Gaming"
   },
   "categoryUtilities": {
     "en": "Utilities",
     "de": "Werkzeuge",
     "es": "Utilidades",
     "zh": "工具",
-    "pt": "Utilitários"
+    "pt": "Utilitários",
+    "vi": "Utilities",
+    "ja": "Utilities",
+    "ko": "Utilities",
+    "fr": "Utilities",
+    "th": "Utilities"
   },
   "clearSkies": {
     "en": "Clear skies",
     "de": "Klarer Himmel",
     "es": "Despejado",
     "zh": "晴朗",
-    "pt": "Céu limpo"
+    "pt": "Céu limpo",
+    "vi": "Clear skies",
+    "ja": "Clear skies",
+    "ko": "Clear skies",
+    "fr": "Clear skies",
+    "th": "Clear skies"
   },
   "clearNight": {
     "en": "Clear night",
     "de": "Klare Nacht",
     "es": "Noche despejada",
     "zh": "晴朗的夜晚",
-    "pt": "Noite limpa"
+    "pt": "Noite limpa",
+    "vi": "Clear night",
+    "ja": "Clear night",
+    "ko": "Clear night",
+    "fr": "Clear night",
+    "th": "Clear night"
   },
   "mostlyClear": {
     "en": "Mostly clear",
     "de": "Überwiegend klar",
     "es": "Casi despejado",
     "zh": "大致晴朗",
-    "pt": "Quase limpo"
+    "pt": "Quase limpo",
+    "vi": "Mostly clear",
+    "ja": "Mostly clear",
+    "ko": "Mostly clear",
+    "fr": "Mostly clear",
+    "th": "Mostly clear"
   },
   "partlyCloudy": {
     "en": "Partly cloudy",
     "de": "Teilweise bewölkt",
     "es": "Parcialmente nublado",
     "zh": "局部多云",
-    "pt": "Parcialmente nublado"
+    "pt": "Parcialmente nublado",
+    "vi": "Partly cloudy",
+    "ja": "Partly cloudy",
+    "ko": "Partly cloudy",
+    "fr": "Partly cloudy",
+    "th": "Partly cloudy"
   },
   "overcast": {
     "en": "Overcast",
     "de": "Bedeckt",
     "es": "Cubierto",
     "zh": "阴天",
-    "pt": "Nublado"
+    "pt": "Nublado",
+    "vi": "Overcast",
+    "ja": "Overcast",
+    "ko": "Overcast",
+    "fr": "Overcast",
+    "th": "Overcast"
   },
   "fog": {
     "en": "Fog",
     "de": "Nebel",
     "es": "Niebla",
     "zh": "雾",
-    "pt": "Neblina"
+    "pt": "Neblina",
+    "vi": "Fog",
+    "ja": "Fog",
+    "ko": "Fog",
+    "fr": "Fog",
+    "th": "Fog"
   },
   "drizzle": {
     "en": "Drizzle",
     "de": "Nieselregen",
     "es": "Llovizna",
     "zh": "毛毛雨",
-    "pt": "Garoa"
+    "pt": "Garoa",
+    "vi": "Drizzle",
+    "ja": "Drizzle",
+    "ko": "Drizzle",
+    "fr": "Drizzle",
+    "th": "Drizzle"
   },
   "rain": {
     "en": "Rain",
     "de": "Regen",
     "es": "Lluvia",
     "zh": "雨",
-    "pt": "Chuva"
+    "pt": "Chuva",
+    "vi": "Rain",
+    "ja": "Rain",
+    "ko": "Rain",
+    "fr": "Rain",
+    "th": "Rain"
   },
   "snow": {
     "en": "Snow",
     "de": "Schnee",
     "es": "Nieve",
     "zh": "雪",
-    "pt": "Neve"
+    "pt": "Neve",
+    "vi": "Snow",
+    "ja": "Snow",
+    "ko": "Snow",
+    "fr": "Snow",
+    "th": "Snow"
   },
   "thunderstorms": {
     "en": "Thunderstorms",
     "de": "Gewitter",
     "es": "Tormentas",
     "zh": "雷暴",
-    "pt": "Tempestades"
+    "pt": "Tempestades",
+    "vi": "Thunderstorms",
+    "ja": "Thunderstorms",
+    "ko": "Thunderstorms",
+    "fr": "Thunderstorms",
+    "th": "Thunderstorms"
   },
   "currentWeather": {
     "en": "Current weather",
     "de": "Aktuelles Wetter",
     "es": "Tiempo actual",
     "zh": "当前天气",
-    "pt": "Clima atual"
+    "pt": "Clima atual",
+    "vi": "Current weather",
+    "ja": "Current weather",
+    "ko": "Current weather",
+    "fr": "Current weather",
+    "th": "Current weather"
   },
   "searching": {
     "en": "Searching…",
     "de": "Suche läuft…",
     "es": "Buscando…",
     "zh": "正在搜索…",
-    "pt": "Buscando…"
+    "pt": "Buscando…",
+    "vi": "Searching…",
+    "ja": "Searching…",
+    "ko": "Searching…",
+    "fr": "Searching…",
+    "th": "Searching…"
   },
   "space": {
     "en": "Space",
     "de": "Leerzeichen",
     "es": "Espacio",
     "zh": "空格",
-    "pt": "Espaço"
+    "pt": "Espaço",
+    "vi": "Space",
+    "ja": "Space",
+    "ko": "Space",
+    "fr": "Space",
+    "th": "Space"
   },
   "delete": {
     "en": "Delete",
     "de": "Löschen",
     "es": "Eliminar",
     "zh": "删除",
-    "pt": "Apagar"
+    "pt": "Apagar",
+    "vi": "Delete",
+    "ja": "Delete",
+    "ko": "Delete",
+    "fr": "Delete",
+    "th": "Delete"
   },
   "clear": {
     "en": "Clear",
     "de": "Leeren",
     "es": "Borrar",
     "zh": "清除",
-    "pt": "Limpar"
+    "pt": "Limpar",
+    "vi": "Clear",
+    "ja": "Clear",
+    "ko": "Clear",
+    "fr": "Clear",
+    "th": "Clear"
   },
   "hiddenLabel": {
     "en": "Hidden",
     "de": "Ausgeblendet",
     "es": "Oculta",
     "zh": "已隐藏",
-    "pt": "Ocultos"
+    "pt": "Ocultos",
+    "vi": "Hidden",
+    "ja": "Hidden",
+    "ko": "Hidden",
+    "fr": "Hidden",
+    "th": "Hidden"
   },
   "scrollTestApp": {
     "en": "Scroll test",
     "de": "Scroll-Test",
     "es": "Prueba de desplazamiento",
     "zh": "滚动测试",
-    "pt": "Teste de rolagem"
+    "pt": "Teste de rolagem",
+    "vi": "Scroll test",
+    "ja": "Scroll test",
+    "ko": "Scroll test",
+    "fr": "Scroll test",
+    "th": "Scroll test"
   },
   "scrollTestOnly": {
     "en": "Test card for scrolling; no app to launch.",
     "de": "Testkarte zum Scrollen; keine App zum Öffnen.",
     "es": "Tarjeta de prueba; no hay app que abrir.",
     "zh": "滚动测试卡片，没有可启动的应用。",
-    "pt": "Card de teste para rolagem; não abre nenhum app."
+    "pt": "Card de teste para rolagem; não abre nenhum app.",
+    "vi": "Test card for scrolling; no app to launch.",
+    "ja": "Test card for scrolling; no app to launch.",
+    "ko": "Test card for scrolling; no app to launch.",
+    "fr": "Test card for scrolling; no app to launch.",
+    "th": "Test card for scrolling; no app to launch."
   },
   "appsRetryHint": {
     "en": "Luma will try again on its own.",
     "de": "Luma versucht es gleich selbst noch einmal.",
     "es": "Luma lo volverá a intentar sola.",
     "zh": "Luma 会自动重试。",
-    "pt": "A Luma vai tentar de novo sozinha."
+    "pt": "A Luma vai tentar de novo sozinha.",
+    "vi": "Luma will try again on its own.",
+    "ja": "Luma will try again on its own.",
+    "ko": "Luma will try again on its own.",
+    "fr": "Luma will try again on its own.",
+    "th": "Luma will try again on its own."
   }
 }

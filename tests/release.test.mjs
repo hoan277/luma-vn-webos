@@ -51,8 +51,8 @@ test('version sync changes only release versions and is idempotent', async (t) =
   assert.equal(
     after[3],
     before[3].replaceAll(
-      `com.denisefremov.luma_${previous}_arm.ipk`,
-      'com.denisefremov.luma_3.1.0_arm.ipk',
+      `com.lumavn.launcher_${previous}_arm.ipk`,
+      'com.lumavn.launcher_3.1.0_arm.ipk',
     ),
   );
   assert.deepEqual((await syncVersions(directory, { check: true })).changed, []);
@@ -90,22 +90,44 @@ test('the real release command combines changesets and synchronizes every file',
   ]) {
     await fs.copyFile(path.join(root, filename), path.join(directory, filename));
   }
-  await fs.symlink(path.join(root, 'node_modules'), path.join(directory, 'node_modules'), 'dir');
+  try {
+    await fs.symlink(
+      path.join(root, 'node_modules'),
+      path.join(directory, 'node_modules'),
+      process.platform === 'win32' ? 'junction' : 'dir',
+    );
+  } catch (error) {
+    if (error.code !== 'EPERM') throw error;
+    await fs.cp(path.join(root, 'node_modules'), path.join(directory, 'node_modules'), {
+      recursive: true,
+      dereference: true,
+    });
+  }
   await fs.writeFile(
     path.join(directory, '.changeset/fix.md'),
-    '---\n"lg-luma": patch\n---\n\nFix release behavior.\n',
+    '---\n"luma-vn": patch\n---\n\nFix release behavior.\n',
   );
   await fs.writeFile(
     path.join(directory, '.changeset/feature.md'),
-    '---\n"lg-luma": minor\n---\n\nAdd a release feature.\n',
+    '---\n"luma-vn": minor\n---\n\nAdd a release feature.\n',
   );
-  const result = spawnSync('pnpm', ['version:release'], {
+  const pnpmCmd = process.platform === 'win32'
+    ? path.join(process.env.APPDATA ?? '', 'npm/pnpm.cmd')
+    : 'pnpm';
+  const result = spawnSync(process.platform === 'win32' ? 'cmd.exe' : pnpmCmd, [
+    ...(process.platform === 'win32' ? ['/d', '/c', pnpmCmd] : []),
+    'version:release',
+  ], {
     cwd: directory,
     encoding: 'utf8',
-    timeout: 30000,
+    timeout: 120000,
     env: { ...process.env, CI: 'true' },
   });
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(
+    result.status,
+    0,
+    `${result.error ? `${result.error.stack}\n` : ''}${result.stdout}\n${result.stderr}`,
+  );
   assert.equal((await syncVersions(directory, { check: true })).version, '1.3.0');
   const changelog = await fs.readFile(path.join(directory, 'CHANGELOG.md'), 'utf8');
   assert.match(changelog, /1\.3\.0/);

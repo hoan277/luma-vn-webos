@@ -1,8 +1,8 @@
 {
-  "name": "lg-luma",
-  "version": "2.2.162",
+  "name": "luma-vn",
+  "version": "1.0.0",
   "private": true,
-  "description": "A modern, remote-first webOS launcher.",
+  "description": "Luma VN - Native remote-first webOS launcher for Vietnamese users.",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.34.5",

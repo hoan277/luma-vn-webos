@@ -21,9 +21,15 @@ pub enum Language {
     Zh,
     Es,
     Pt,
+    Vi,
+    Ja,
+    Ko,
+    Fr,
+    Th,
 }
 impl Language {
-    pub const ALL: [Self; 5] = [Self::En, Self::De, Self::Zh, Self::Es, Self::Pt];
+    pub const ALL: [Self; 10] =
+        [Self::En, Self::De, Self::Zh, Self::Es, Self::Pt, Self::Vi, Self::Ja, Self::Ko, Self::Fr, Self::Th];
     pub fn code(self) -> &'static str {
         match self {
             Self::En => "en",
@@ -31,6 +37,11 @@ impl Language {
             Self::Zh => "zh",
             Self::Es => "es",
             Self::Pt => "pt",
+            Self::Vi => "vi",
+            Self::Ja => "ja",
+            Self::Ko => "ko",
+            Self::Fr => "fr",
+            Self::Th => "th",
         }
     }
     pub fn name(self) -> &'static str {
@@ -40,6 +51,11 @@ impl Language {
             Self::Zh => "简体中文",
             Self::Es => "Español",
             Self::Pt => "Português (Brasil)",
+            Self::Vi => "Tiếng Việt",
+            Self::Ja => "日本語",
+            Self::Ko => "한국어",
+            Self::Fr => "Français",
+            Self::Th => "ไทย",
         }
     }
     pub fn index(self) -> usize {
@@ -49,6 +65,11 @@ impl Language {
             Self::Zh => 2,
             Self::Es => 3,
             Self::Pt => 4,
+            Self::Vi => 5,
+            Self::Ja => 6,
+            Self::Ko => 7,
+            Self::Fr => 8,
+            Self::Th => 9,
         }
     }
     pub fn t(self, key: &str) -> &str {
@@ -128,6 +149,76 @@ impl Language {
                 now.day()
             )
             .to_uppercase(),
+            Self::Vi => format!(
+                "{}, {} tháng {}, {}",
+                [
+                    "Thứ Hai",
+                    "Thứ Ba",
+                    "Thứ Tư",
+                    "Thứ Năm",
+                    "Thứ Sáu",
+                    "Thứ Bảy",
+                    "Chủ nhật"
+                ][weekday],
+                now.day(),
+                now.month() as u8,
+                now.year()
+            )
+            .to_uppercase(),
+            Self::Ja => format!(
+                "{}月{}日({})",
+                now.month() as u8,
+                now.day(),
+                ["月", "火", "水", "木", "金", "土", "日"][weekday]
+            ),
+            Self::Ko => format!(
+                "{}월 {}일 ({})",
+                now.month() as u8,
+                now.day(),
+                ["월", "화", "수", "목", "금", "토", "일"][weekday]
+            ),
+            Self::Fr => format!(
+                "{}, {} {}",
+                [
+                    "lundi",
+                    "mardi",
+                    "mercredi",
+                    "jeudi",
+                    "vendredi",
+                    "samedi",
+                    "dimanche"
+                ][weekday],
+                now.day(),
+                [
+                    "janvier",
+                    "février",
+                    "mars",
+                    "avril",
+                    "mai",
+                    "juin",
+                    "juillet",
+                    "août",
+                    "septembre",
+                    "octobre",
+                    "novembre",
+                    "décembre"
+                ][month]
+            )
+            .to_uppercase(),
+            Self::Th => format!(
+                "วัน{}ที่ {} {}",
+                [
+                    "จันทร์",
+                    "อังคาร",
+                    "พุธ",
+                    "พฤหัสบดี",
+                    "ศุกร์",
+                    "เสาร์",
+                    "อาทิตย์"
+                ][weekday],
+                now.day(),
+                now.month() as u8
+            ),
             Self::De => format!(
                 "{}, {}. {}",
                 [
@@ -233,7 +324,7 @@ impl Language {
     }
     fn clock_base(self, now: OffsetDateTime, hour24: bool) -> String {
         if hour24 {
-            return if self == Self::En {
+            return if matches!(self, Self::En | Self::Vi | Self::Fr | Self::Th) {
                 format!("{:02}:{:02}", now.hour(), now.minute())
             } else {
                 format!("{}:{:02}", now.hour(), now.minute())
@@ -249,6 +340,22 @@ impl Language {
                 if now.hour() >= 12 { "下午" } else { "上午" },
                 now.minute()
             )
+        } else if self == Self::Ja {
+            format!(
+                "{}{}:{:02}",
+                if now.hour() >= 12 { "午後" } else { "午前" },
+                hour,
+                now.minute()
+            )
+        } else if self == Self::Ko {
+            format!(
+                "{} {}:{:02}",
+                if now.hour() >= 12 { "오후" } else { "오전" },
+                hour,
+                now.minute()
+            )
+        } else if matches!(self, Self::Vi | Self::Fr | Self::Th) {
+            format!("{hour}:{:02}", now.minute())
         } else {
             format!(
                 "{hour}:{:02} {}",
@@ -267,7 +374,12 @@ pub fn deserialize_language<'de, D: Deserializer<'de>>(
             Some("zh") => Language::Zh,
             Some("es") => Language::Es,
             Some("pt") => Language::Pt,
-            _ => Language::En,
+            Some("vi") => Language::Vi,
+            Some("ja") => Language::Ja,
+            Some("ko") => Language::Ko,
+            Some("fr") => Language::Fr,
+            Some("th") => Language::Th,
+            _ => Language::Vi,
         },
     )
 }

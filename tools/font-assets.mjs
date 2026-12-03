@@ -24,6 +24,26 @@ const files = [
     'notosanssc/OFL.txt',
     '1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9',
   ],
+  [
+    'noto-sans-th.ttf',
+    'notosansthai/NotoSansThai%5Bwdth%2Cwght%5D.ttf',
+    '5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8',
+  ],
+  [
+    'noto-sans-th-OFL.txt',
+    'notosansthai/OFL.txt',
+    '2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0',
+  ],
+  [
+    'noto-sans-jp.ttf',
+    'notosansjp/NotoSansJP%5Bwght%5D.ttf',
+    'c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f',
+  ],
+  [
+    'noto-sans-jp-OFL.txt',
+    'notosansjp/OFL.txt',
+    '1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9',
+  ],
 ];
 await fs.mkdir(directory, { recursive: true });
 for (const [name, source, hash] of files) {

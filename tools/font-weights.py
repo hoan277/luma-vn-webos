@@ -59,6 +59,23 @@ cjk = fallback(sys.argv[2],
                "Luma CJK", "font-cjk")
 # Noto Sans SC carries no Hangul syllables; Korean comes from Noto Sans KR.
 hangul = fallback(sys.argv[3], is_hangul, "Luma KR", "font-kr")
+def thai_keep(codepoint):
+    return 0x0E00 <= codepoint <= 0x0E7F
+
+def jp_keep(codepoint):
+    return (0x3040 <= codepoint <= 0x30FF
+            or 0x31F0 <= codepoint <= 0x31FF
+            or 0xFF66 <= codepoint <= 0xFF9D
+            or 0x3000 <= codepoint <= 0x303F
+            or 0x4E00 <= codepoint <= 0x4FFF)
+
+thai = fallback(sys.argv[4], thai_keep, "Luma Thai", "font-thai")
+jp = fallback(sys.argv[5], jp_keep, "Luma JP", "font-jp")
 for weight in (400, 500):
-    metrics[f"fallback-{weight}"] = {**cjk[weight], **hangul[weight]}
+    metrics[f"fallback-{weight}"] = {
+        **cjk[weight],
+        **hangul[weight],
+        **thai[weight],
+        **jp[weight],
+    }
 (directory / "font-metrics.json").write_text(json.dumps(metrics, ensure_ascii=False), encoding="utf8")

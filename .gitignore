@@ -6,3 +6,8 @@ dist/
 .env
 .env.*
 target/
+luma-webos-launcher-main/
+lg-luma-plus-main/
+smart-tv-manager-master/
+implementation_plan.md
+log.md

@@ -95,6 +95,8 @@ export function normalizeAndVerifyPackage(bytes, manifest) {
     'assets/font-metrics.json',
     'assets/font-license.txt',
     'assets/font-cjk-license.txt',
+    'assets/font-thai-license.txt',
+    'assets/font-jp-license.txt',
     'assets/font-catalog.json',
     'assets/font-catalog-metrics.json',
     'assets/version.txt',
@@ -103,9 +105,9 @@ export function normalizeAndVerifyPackage(bytes, manifest) {
       `assets/font-display-${weight}.ttf`,
     ]),
     'assets/font-cjk-400.ttf',
-    'assets/font-cjk-500.ttf',
     'assets/font-kr-400.ttf',
-    'assets/font-kr-500.ttf',
+    'assets/font-thai-400.ttf',
+    'assets/font-jp-400.ttf',
     ...[
       'dunes',
       'midnight',
@@ -116,20 +118,10 @@ export function normalizeAndVerifyPackage(bytes, manifest) {
       'prism',
       'yosemite',
       'northern-lights',
-      'dusk',
-      'ocean',
-      'ember',
-      'lagoon',
-      'mist',
-      'canyon',
-      'aurora',
     ].flatMap((name) => [
       `assets/wallpapers/${name}.jpg`,
       `assets/thumbnails/${name}.jpg`,
-      `splash/${name}.png`,
     ]),
-    ...Array.from({ length: 289 }, (_, index) => `assets/video-thumbnails/${index}.jpg`),
-    ...Array.from({ length: 289 }, (_, index) => `assets/video-stills/${index}.jpg`),
     ...vectorAssets.assets.map((name) => {
       if (typeof name !== 'string' || !/^(logos|ui-icons)\/[a-z0-9-]+\.lvec$/.test(name))
         throw new Error('Invalid packaged vector asset path.');
@@ -194,8 +186,21 @@ export function normalizeAndVerifyPackage(bytes, manifest) {
     parts.push(entry.header, entry.data);
     if (entry.data.length % 2) parts.push(Buffer.from('\n'));
   }
+  const out = Buffer.concat(parts);
+  const hardLimit = 100 * 1024 * 1024;
+  const targetBudget = 40 * 1024 * 1024;
+  if (out.length >= hardLimit) {
+    throw new Error(
+      `IPK size ${(out.length / 1024 / 1024).toFixed(2)} MiB exceeds 100 MiB hard limit.`,
+    );
+  }
+  if (out.length > targetBudget) {
+    console.warn(
+      `Warning: IPK size ${(out.length / 1024 / 1024).toFixed(2)} MiB exceeds 40 MiB target budget.`,
+    );
+  }
   console.log(
-    `Verified IPK contents: ${owned.length} Luma entries; app metadata, assets and modes checked.`,
+    `Verified IPK contents: ${owned.length} Luma entries (${(out.length / 1024 / 1024).toFixed(2)} MiB); app metadata, assets and modes checked.`,
   );
-  return Buffer.concat(parts);
+  return out;
 }

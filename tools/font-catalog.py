@@ -9,7 +9,7 @@ SOURCE.mkdir(exist_ok=True,parents=True); OUT.mkdir(exist_ok=True,parents=True)
 HEADING=['archivo','inter','unbounded','montserrat','manrope','onest','rubik','exo2','raleway','oswald','russoone','jost','playfairdisplay','prata','fraunces','spacegrotesk','syne','bebasneue','nunito']
 TEXT=['inter','manrope','onest','golostext','rubik','montserrat','ibmplexsans','notosans','sourcesans3','roboto','ptsans','opensans','nunitosans','jost','nunito']
 FAMILIES=list(dict.fromkeys(HEADING+TEXT))
-UC=list(range(0x20,0x250))+list(range(0x400,0x530))+list(range(0x1C80,0x1C90))+list(range(0x2000,0x2070))+list(range(0x20A0,0x20D0))+[0x2116,0x2122,0x2190,0x2192,0x2212,0x2713,0x2714,0x25CF,0x20BF]
+UC=list(range(0x20,0x250))+list(range(0x1EA0,0x1EFF))+list(range(0x400,0x530))+list(range(0x1C80,0x1C90))+list(range(0x2000,0x2070))+list(range(0x20A0,0x20D0))+list(range(0x0E00,0x0E7F))+list(range(0x3040,0x3100))+list(range(0x4E00,0x5000))+[0x2116,0x2122,0x2190,0x2192,0x2212,0x2713,0x2714,0x25CF,0x20BF]
 REQUIRED='КинопоискДенисПривет'
 NAMES={'archivo':'Archivo Expanded','inter':'Inter','unbounded':'Unbounded','montserrat':'Montserrat','manrope':'Manrope','onest':'Onest','rubik':'Rubik','exo2':'Exo 2','raleway':'Raleway','oswald':'Oswald','russoone':'Russo One','jost':'Jost','playfairdisplay':'Playfair Display','prata':'Prata','fraunces':'Fraunces','spacegrotesk':'Space Grotesk','syne':'Syne','bebasneue':'Bebas Neue','golostext':'Golos Text','ibmplexsans':'IBM Plex Sans','notosans':'Noto Sans','sourcesans3':'Source Sans 3','roboto':'Roboto','ptsans':'PT Sans','opensans':'Open Sans','nunitosans':'Nunito Sans','nunito':'Nunito'}
 def req(url):

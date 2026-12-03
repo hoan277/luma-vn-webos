@@ -1,13 +1,13 @@
 {
-  "id": "com.denisefremov.luma",
-  "version": "2.2.162",
-  "vendor": "Luma",
+  "id": "com.lumavn.launcher",
+  "version": "1.0.0",
+  "vendor": "Luma VN",
   "type": "native",
   "main": "luma",
-  "title": "Luma",
+  "title": "Luma VN",
   "icon": "app-icon.png",
   "largeIcon": "app-icon-large.png",
-  "appDescription": "A native, remote-first webOS launcher with customizable home screens, media, games, widgets, and wallpapers.",
+  "appDescription": "A remote-first native webOS launcher for Vietnam with RSS News & Football, Gold/Fuel/Stocks/FX, Lunar Calendar, and Today Card.",
   "resolution": "1920x1080",
   "appCategory": ["home"],
   "requiredACG": [

@@ -29,24 +29,36 @@ await sharp(path.join(source, 'moonlight-brand.svg'))
 // Decode the existing licensed font, rather than introducing a different font.
 const font = path.join(out, 'font.woff2');
 await fs.copyFile(path.join(source, 'fonts/inter-latin.woff2'), font);
-const decoded = spawnSync('woff2_decompress', [font], { encoding: 'utf8' });
-if (decoded.error || decoded.status !== 0) {
-  throw new Error('Font conversion needs woff2_decompress. Run pnpm assets inside nix develop.', {
+const decoded = spawnSync(
+  'python',
+  [
+    '-c',
+    'import sys; from fontTools.ttLib import TTFont; TTFont(sys.argv[1]).save(sys.argv[2])',
+    font,
+    path.join(out, 'font.ttf'),
+  ],
+  { encoding: 'utf8' },
+);
+if (decoded.error || decoded.status !== 0)
+  throw new Error('Font conversion needs Python/fontTools.', {
     cause: decoded.error ?? new Error(decoded.stderr),
   });
-}
 await fs.rm(font);
 const cjk = path.join(source, 'fonts/noto-sans-sc.ttf');
 const hangul = path.join(source, 'fonts/noto-sans-kr.ttf');
+const thai = path.join(source, 'fonts/noto-sans-th.ttf');
+const jp = path.join(source, 'fonts/noto-sans-jp.ttf');
 try {
   await fs.access(cjk);
   await fs.access(hangul);
+  await fs.access(thai);
+  await fs.access(jp);
 } catch {
-  throw new Error('Prepare the bundled Chinese and Korean fonts with pnpm assets:fonts first.');
+  throw new Error('Prepare the bundled CJK, Thai and Japanese fonts with pnpm assets:fonts first.');
 }
 const weights = spawnSync(
-  'python3',
-  [path.join(import.meta.dirname, 'font-weights.py'), out, cjk, hangul],
+  'python',
+  [path.join(import.meta.dirname, 'font-weights.py'), out, cjk, hangul, thai, jp],
   {
     encoding: 'utf8',
   },
@@ -58,16 +70,18 @@ if (weights.error || weights.status !== 0) {
 }
 await fs.copyFile(path.join(source, 'fonts/ofl.txt'), path.join(out, 'font-license.txt'));
 await fs.copyFile(path.join(source, 'fonts/noto-ofl.txt'), path.join(out, 'font-cjk-license.txt'));
+await fs.copyFile(path.join(source, 'fonts/noto-sans-th-OFL.txt'), path.join(out, 'font-thai-license.txt'));
+await fs.copyFile(path.join(source, 'fonts/noto-sans-jp-OFL.txt'), path.join(out, 'font-jp-license.txt'));
 // Build reproducible static OFL faces for Cinema, Editorial, Geometric and Classic.
 const pairs = spawnSync(
-  'python3',
+  'python',
   [path.join(import.meta.dirname, 'font-pairs.py'), path.join(source, 'fonts'), out],
   { encoding: 'utf8' },
 );
 if (pairs.error || pairs.status !== 0)
   throw new Error('Static paired fonts failed: ' + (pairs.stderr || pairs.error));
 // Build licensed independent font catalogue; keep font source retrieval separate and pinned.
-const catalog = spawnSync('python3', [path.join(import.meta.dirname, 'font-catalog.py')], {
+const catalog = spawnSync('python', [path.join(import.meta.dirname, 'font-catalog.py')], {
   encoding: 'utf8',
 });
 if (catalog.error || catalog.status !== 0)
@@ -76,9 +90,22 @@ if (catalog.error || catalog.status !== 0)
   );
 console.log(catalog.stdout);
 
+const CORE_WALLPAPERS = new Set([
+  'slate',
+  'midnight',
+  'prism',
+  'dunes',
+  'san-francisco',
+  'summit',
+  'forest',
+  'yosemite',
+  'northern-lights',
+]);
+
 for (const file of await fs.readdir(path.join(source, 'wallpapers'))) {
   if (!/\.(jpg|svg)$/.test(file)) continue;
   const id = path.parse(file).name;
+  if (!CORE_WALLPAPERS.has(id)) continue;
   const input = path.join(source, 'wallpapers', file);
   for (const scale of highResolution ? [1, 2] : [1]) {
     const width = 1920 * scale;
@@ -128,8 +155,7 @@ for (const file of await fs.readdir(path.join(source, 'wallpapers'))) {
     .jpeg({ quality: 82 })
     .toFile(path.join(out, 'thumbnails', `${id}.jpg`));
 }
-// Compact offline posters for all 289 original online sources.
-// Only images are packaged, never full-resolution video files.
+// Compact offline posters for video gallery (keep thumbnails; limit full-res stills to keep IPK <= 40 MB).
 await fs.mkdir(path.join(out, 'video-thumbnails'), { recursive: true });
 for (const poster of await fs.readdir(path.join(source, 'video-thumbnails'))) {
   if (/^[0-9]+[.]jpg$/.test(poster)) {
@@ -139,28 +165,18 @@ for (const poster of await fs.readdir(path.join(source, 'video-thumbnails'))) {
     );
   }
 }
-// Full-resolution first frames for short video-to-video handoffs. Only JPEG
-// stills, NOT downloaded original videos. Gallery retains tiny thumbnails.
+const maxVideoStills = process.argv.includes('--all-stills') ? 289 : 12;
 await fs.mkdir(path.join(out, 'video-stills'), { recursive: true });
 for (const poster of await fs.readdir(path.join(source, 'video-stills'))) {
-  if (/^[0-9]+[.]jpg$/.test(poster)) {
+  const match = /^([0-9]+)[.]jpg$/.exec(poster);
+  if (match && Number(match[1]) < maxVideoStills) {
     await fs.copyFile(
       path.join(source, 'video-stills', poster),
       path.join(out, 'video-stills', poster),
     );
   }
 }
-// webOS shows `splashBackground` (a static image, scaled to 1080p) until the window opens. One
-// 1080p PNG per background lets the package start on the user's wallpaper instead of a grey card.
-for (const file of await fs.readdir(path.join(out, 'wallpapers'))) {
-  if (!file.endsWith('.jpg') || file.includes('@2x')) continue;
-  await sharp(path.join(out, 'wallpapers', file))
-    .resize(1920, 1080, { fit: 'cover' })
-    .png({ compressionLevel: 9 })
-    .toFile(path.join(out, 'splash', file.replace(/\.jpg$/, '.png')));
-}
-// Launch splash is plain black: a wallpaper flashing before the video wallpaper
-// starts reads as a glitch.
+// Package only the default launch splash (`black.png`) to save ~30–45 MB in the IPK.
 await sharp({ create: { width: 1920, height: 1080, channels: 3, background: '#000000' } })
   .png({ compressionLevel: 9 })
   .toFile(path.join(out, 'splash', 'black.png'));

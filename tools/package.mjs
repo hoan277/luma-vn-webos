@@ -11,12 +11,12 @@ const manifest = JSON.parse(await fs.readFile(path.join(root, 'appinfo.json'), '
 const project = JSON.parse(await fs.readFile(path.join(root, 'package.json'), 'utf8'));
 if (
   project.version !== manifest.version ||
-  manifest.id !== 'com.denisefremov.luma' ||
+  manifest.id !== 'com.lumavn.launcher' ||
   manifest.type !== 'native' ||
   manifest.main !== 'luma'
 ) {
   throw new Error(
-    'Native package metadata must use com.denisefremov.luma, main luma, and synchronized versions.',
+    'Native package metadata must use com.lumavn.launcher, main luma, and synchronized versions.',
   );
 }
 const binary = path.join(root, 'target/armv7-unknown-linux-gnueabi/release/luma');
@@ -90,10 +90,9 @@ await fs.copyFile(
   path.join(stage, 'app-icon-large.png'),
 );
 await fs.copyFile(path.join(root, 'tv/autostart.sh'), path.join(stage, 'autostart.sh'));
-// Splash images: one per background, plus splash.png (plain black) read by webOS.
+// Splash image: package only the default black launch splash to keep IPK under 40 MB.
 await fs.mkdir(path.join(stage, 'splash'), { recursive: true });
-for (const file of await fs.readdir(path.join(out, 'assets/splash')))
-  await fs.copyFile(path.join(out, 'assets/splash', file), path.join(stage, 'splash', file));
+await fs.copyFile(path.join(out, 'assets/splash/black.png'), path.join(stage, 'splash/black.png'));
 await fs.copyFile(path.join(out, 'assets/splash/black.png'), path.join(stage, 'splash.png'));
 await fs.chmod(path.join(stage, 'autostart.sh'), 0o755);
 for (const file of ['home.sh', 'home.cjs']) {

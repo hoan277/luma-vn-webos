@@ -2,6 +2,7 @@
 //! SDL only supplies the context. No browser, LVGL or Qt runtime.
 use crate::{
     font::Font,
+    glyph_atlas::{Contours, Shelves},
     raster::{Size, Viewport},
     state::Rect,
     typography::{HeadingFont, TextFont},
@@ -113,8 +114,10 @@ impl PosterLoader {
     }
 }
 pub const WHITE: Color = [0.96, 0.96, 0.96, 1.];
-const GLYPH_GEOMETRY_BUDGET: usize = 8 * 1024 * 1024;
-const TEXT_GEOMETRY_BUDGET: usize = 32 * 1024 * 1024;
+/// The glyph atlas's side: one byte per pixel, 4 MiB.
+const ATLAS_SIZE: u32 = 2048;
+/// GLES2's one-channel texture format; desktop core profile uses GL_RED.
+const LUMINANCE: GLenum = 0x1909;
 const TEXTURE_BUDGET: usize = 48 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -214,9 +217,33 @@ impl Drop for Texture {
     }
 }
 
-struct Glyph {
-    geometry: Vec<luma_vector_geometry::Vertex>,
-    frame: u64,
+/// A shaped glyph cached in the shared 2048x2048 atlas by `(FontId, GlyphId, pixel_size)`.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct GlyphKey {
+    font: u16,
+    glyph_id: u16,
+    size: u32,
+    scale: u32,
+    embolden_x100: u16,
+}
+
+/// Where a glyph's bitmap sits in the atlas, and where it goes from the pen in pixels.
+#[derive(Clone, Copy)]
+struct AtlasGlyph {
+    uv: [f32; 4],
+    left: i32,
+    top: i32,
+    width: u32,
+    height: u32,
+}
+
+#[derive(Clone, Copy)]
+struct PlacedGlyph {
+    glyph_id: u16,
+    x: f32,
+    baseline: f32,
+    font: u16,
+    embolden: f32,
 }
 
 /// The two-stop colour ramp of a quad.
@@ -256,9 +283,8 @@ struct TextKey {
 }
 
 struct TextRun {
-    mesh: Option<vector::Mesh>,
+    glyphs: Vec<PlacedGlyph>,
     missing_glyphs: usize,
-    failures: usize,
     frame: u64,
 }
 
@@ -308,7 +334,7 @@ impl RenderStats {
         Self {
             target,
             viewport: Viewport::new(target),
-            font_antialiasing: "vector grayscale coverage",
+            font_antialiasing: "glyph atlas grayscale coverage",
             multisample_samples: 0,
             max_logical_font_px: 0.,
             max_physical_font_px: 0.,
@@ -350,11 +376,6 @@ enum BatchKind {
         rect: Rect,
         tint: Color,
     },
-    Text {
-        key: TextKey,
-        origin: [f32; 2],
-        tint: Color,
-    },
 }
 
 struct Batch {
@@ -367,10 +388,15 @@ struct Batch {
 pub struct Renderer {
     program: GLuint,
     vector_program: GLuint,
-    text_program: GLuint,
+    gles: bool,
+    text_embolden: f32,
     buffer: GLuint,
     vao: GLuint,
     white: Texture,
+    atlas: Texture,
+    shelves: Shelves,
+    atlas_glyphs: HashMap<GlyphKey, Option<AtlasGlyph>>,
+    atlas_full: bool,
     aerial_texture: Option<Texture>,
     font_directory: PathBuf,
     effects_fbo: GLuint,
@@ -382,11 +408,11 @@ pub struct Renderer {
     text_pct: u8,
     fonts: HashMap<u16, Font>,
     failed_fonts: HashSet<u16>,
-    glyphs: HashMap<(char, u16), Glyph>,
     text_runs: HashMap<TextKey, TextRun>,
     textures: HashMap<String, Option<Texture>>,
     stills: StillLoader,
     posters: PosterLoader,
+    glass_worker: crate::glass::Worker,
     vectors: HashMap<String, Option<vector::Mesh>>,
     artwork_variants: HashMap<String, String>,
     vertices: Vec<f32>,
@@ -405,7 +431,7 @@ pub struct Renderer {
     prof_old: bool,
     // Areas that opaque draws later in this frame will overwrite (see render).
     holes: Vec<Rect>,
-    // Blurred 240x135 RGBA of each frost source, for baked plate variants.
+    // Blurred 480x270 RGBA of each frost source, for baked plate variants.
     frost_pixels: HashMap<String, Vec<u8>>,
     // Latest uploaded snapshot path of each Home Assistant camera.
     cameras: HashMap<String, String>,
@@ -470,48 +496,35 @@ impl Renderer {
                 return Err(error);
             }
         };
-        let text_program = match link(
-            &(vertex_prefix + include_str!("shaders/text.vert")),
-            &(fragment_prefix + include_str!("shaders/vector.frag")),
-            &[c"a_position", c"a_offset", c"a_origin", c"a_coverage"],
-        ) {
-            Ok(program) => program,
-            Err(error) => {
-                unsafe {
-                    gl::DeleteProgram(program);
-                    gl::DeleteProgram(vector_program);
-                }
-                return Err(error);
-            }
-        };
+        let white = texture(1, 1, &[255; 4]);
+        let atlas_size = ATLAS_SIZE.min(max_texture_size.max(256) as u32);
+        let atlas = atlas_texture(atlas_size, gles);
+        // Shared vertex buffer + VAO for the paint batch pipeline.
         let mut buffer = 0;
         let mut vao = 0;
         unsafe {
-            if !gles {
-                gl::GenVertexArrays(1, &mut vao);
-                gl::BindVertexArray(vao);
-            }
             gl::GenBuffers(1, &mut buffer);
-            gl::Enable(gl::BLEND);
-            // Preserve an opaque destination alpha. Using BlendFunc for both
-            // channels makes translucent UI darken again in PNG/window compositing.
-            gl::BlendFuncSeparate(
-                gl::SRC_ALPHA,
-                gl::ONE_MINUS_SRC_ALPHA,
-                gl::ONE,
-                gl::ONE_MINUS_SRC_ALPHA,
-            );
-            gl::Disable(gl::DEPTH_TEST);
-            gl::PixelStorei(gl::UNPACK_ALIGNMENT, 1);
+            gl::GenVertexArrays(1, &mut vao);
+            gl::BindVertexArray(vao);
+            gl::BindBuffer(gl::ARRAY_BUFFER, buffer);
         }
-        let white = texture(1, 1, &[255; 4]);
+        let text_embolden = std::env::var("LUMA_EMBOLDEN")
+            .ok()
+            .and_then(|v| v.parse::<f32>().ok())
+            .filter(|v| v.is_finite())
+            .unwrap_or(0.25);
         Ok(Self {
             program,
             vector_program,
-            text_program,
+            gles,
+            text_embolden,
             buffer,
             vao,
             white,
+            atlas,
+            shelves: Shelves::new(atlas_size),
+            atlas_glyphs: HashMap::new(),
+            atlas_full: false,
             aerial_texture: None,
             font_directory: directory.into(),
             effects_fbo: 0,
@@ -523,11 +536,11 @@ impl Renderer {
             text_pct: 100,
             fonts,
             failed_fonts: HashSet::new(),
-            glyphs: HashMap::new(),
             text_runs: HashMap::new(),
             textures: HashMap::new(),
             stills: StillLoader::new(),
             posters: PosterLoader::new(),
+            glass_worker: crate::glass::Worker::default(),
             vectors: HashMap::new(),
             artwork_variants: HashMap::new(),
             vertices: Vec::with_capacity(65536),
@@ -591,48 +604,71 @@ impl Renderer {
         }
     }
 
-    fn glyph(&mut self, c: char, font: u16) -> Result<&[luma_vector_geometry::Vertex], String> {
-        let key = (c, font);
-        if !self.glyphs.contains_key(&key) {
-            let geometry = self.fonts[&font].geometry(c)?;
-            self.glyphs.insert(
-                key,
-                Glyph {
-                    geometry,
-                    frame: self.frame,
-                },
-            );
-            self.stats.glyph_tessellations += 1;
+    /// Rasterize a shaped `(FontId, GlyphId, pixel_size)` into the shared 2048x2048 atlas.
+    fn atlas_glyph(&mut self, key: GlyphKey) -> Option<AtlasGlyph> {
+        if let Some(glyph) = self.atlas_glyphs.get(&key) {
+            return *glyph;
         }
-        let glyph = self.glyphs.get_mut(&key).unwrap();
-        glyph.frame = self.frame;
-        Ok(&glyph.geometry)
+        if self.atlas_full {
+            return None;
+        }
+        let (size, scale) = (f32::from_bits(key.size), f32::from_bits(key.scale));
+        let physical = size * scale;
+        let font = &self.fonts[&key.font];
+        let mut contours = Contours::new(physical / font.units_per_em().max(1.));
+        let extra = f32::from(key.embolden_x100) / 100.;
+        let base_embolden = if self.stats.multisample_samples > 1 {
+            0.
+        } else {
+            self.text_embolden * ((28. - physical) / 12.).clamp(0., 1.)
+        };
+        let bitmap = font
+            .outline_glyph(key.glyph_id, &mut contours)
+            .then(|| contours.rasterize(base_embolden + extra))
+            .flatten();
+        let glyph = match bitmap {
+            None => None,
+            Some(bitmap) => {
+                let Some([x, y]) = self.shelves.allocate(bitmap.width, bitmap.height) else {
+                    self.atlas_full = true;
+                    return None;
+                };
+                unsafe {
+                    gl::BindTexture(gl::TEXTURE_2D, self.atlas.id);
+                    gl::TexSubImage2D(
+                        gl::TEXTURE_2D,
+                        0,
+                        x as i32,
+                        y as i32,
+                        bitmap.width as i32,
+                        bitmap.height as i32,
+                        if self.gles { LUMINANCE } else { gl::RED },
+                        gl::UNSIGNED_BYTE,
+                        bitmap.pixels.as_ptr().cast(),
+                    );
+                }
+                let side = self.shelves.size() as f32;
+                Some(AtlasGlyph {
+                    uv: [
+                        x as f32 / side,
+                        y as f32 / side,
+                        (x + bitmap.width) as f32 / side,
+                        (y + bitmap.height) as f32 / side,
+                    ],
+                    left: bitmap.left,
+                    top: bitmap.top,
+                    width: bitmap.width,
+                    height: bitmap.height,
+                })
+            }
+        };
+        self.stats.glyph_tessellations += 1;
+        self.atlas_glyphs.insert(key, glyph);
+        glyph
     }
 
     fn trim_text_geometry(&mut self) {
-        let glyph_bytes =
-            |glyph: &Glyph| glyph.geometry.len() * size_of::<luma_vector_geometry::Vertex>();
-        let mut bytes: usize = self.glyphs.values().map(glyph_bytes).sum();
-        if bytes > GLYPH_GEOMETRY_BUDGET || self.glyphs.len() > 4096 {
-            let mut old: Vec<_> = self
-                .glyphs
-                .iter()
-                .filter(|(_, glyph)| glyph.frame != self.frame)
-                .map(|(key, glyph)| (*key, glyph.frame))
-                .collect();
-            old.sort_by_key(|(_, frame)| *frame);
-            for (key, _) in old {
-                if bytes <= GLYPH_GEOMETRY_BUDGET && self.glyphs.len() <= 4096 {
-                    break;
-                }
-                if let Some(glyph) = self.glyphs.remove(&key) {
-                    bytes -= glyph_bytes(&glyph);
-                }
-            }
-        }
-        let run_bytes = |run: &TextRun| run.mesh.as_ref().map_or(0, |mesh| mesh.bytes);
-        let mut bytes: usize = self.text_runs.values().map(run_bytes).sum();
-        if bytes > TEXT_GEOMETRY_BUDGET || self.text_runs.len() > 512 {
+        if self.text_runs.len() > 512 {
             let mut old: Vec<_> = self
                 .text_runs
                 .iter()
@@ -641,18 +677,17 @@ impl Renderer {
                 .collect();
             old.sort_by_key(|(_, frame)| *frame);
             for (key, _) in old {
-                if bytes <= TEXT_GEOMETRY_BUDGET && self.text_runs.len() <= 512 {
+                if self.text_runs.len() <= 512 {
                     break;
                 }
-                if let Some(run) = self.text_runs.remove(&key) {
-                    bytes -= run_bytes(&run);
-                }
+                self.text_runs.remove(&key);
             }
         }
-        self.stats.cached_glyphs = self.glyphs.len();
-        self.stats.glyph_geometry_bytes = self.glyphs.values().map(glyph_bytes).sum();
+        self.stats.cached_glyphs = self.atlas_glyphs.len();
+        self.stats.glyph_geometry_bytes = self.shelves.used() as usize;
         self.stats.cached_text_runs = self.text_runs.len();
-        self.stats.text_geometry_bytes = self.text_runs.values().map(run_bytes).sum();
+        let side = self.shelves.size() as usize;
+        self.stats.text_geometry_bytes = side * side;
     }
 
     fn quad(
@@ -917,33 +952,46 @@ impl Renderer {
         };
         let text_ready = display && self.ensure_font(text_id);
         let legacy_ready = font_id != legacy_id && self.ensure_font(legacy_id);
-        let cjk_id = if style.weight >= 500 { 2500 } else { 2400 };
-        let hangul_id = cjk_id + 1000;
+        // Single weight 400 for CJK/KR/Thai/JP + atlas embolden when weight >= 500.
+        let cjk_id = 2400;
+        let hangul_id = 3400;
+        let thai_id = 4400;
+        let jp_id = 5400;
         if !self.ensure_font(font_id) {
             self.stats.glyph_failures += text.chars().count();
             return;
         }
-        let (mut needs_cjk, mut needs_hangul) = (false, false);
+        let (mut needs_cjk, mut needs_hangul, mut needs_thai, mut needs_jp) =
+            (false, false, false, false);
         for c in text.chars() {
+            if is_japanese_kana(c) {
+                needs_jp = true;
+            }
             if !c.is_ascii_control()
                 && self.fonts[&font_id].lookup_glyph_index(c) == 0
                 && (!text_ready || self.fonts[&text_id].lookup_glyph_index(c) == 0)
                 && (!legacy_ready || self.fonts[&legacy_id].lookup_glyph_index(c) == 0)
             {
-                if is_hangul(c) {
+                if is_thai(c) {
+                    needs_thai = true;
+                } else if is_hangul(c) {
                     needs_hangul = true;
+                } else if is_japanese_kana(c) {
+                    needs_jp = true;
                 } else {
                     needs_cjk = true;
                 }
             }
         }
-        // Each fallback loads only when a run needs it, so Korean text never
-        // pulls in the larger Chinese font and vice versa.
-        let cjk_ready = needs_cjk && self.ensure_font(cjk_id);
+        let thai_ready = needs_thai && self.ensure_font(thai_id);
+        let jp_ready = needs_jp && self.ensure_font(jp_id);
         let hangul_ready = needs_hangul && self.ensure_font(hangul_id);
+        let cjk_ready = (needs_cjk || (needs_jp && !jp_ready)) && self.ensure_font(cjk_id);
         let fonts = &self.fonts;
         let choose_font = |c: char| {
-            if fonts[&font_id].lookup_glyph_index(c) != 0 {
+            if is_thai(c) && thai_ready && fonts[&thai_id].lookup_glyph_index(c) != 0 {
+                thai_id
+            } else if fonts[&font_id].lookup_glyph_index(c) != 0 {
                 font_id
             } else if text_ready && fonts[&text_id].lookup_glyph_index(c) != 0 {
                 text_id
@@ -951,6 +999,8 @@ impl Renderer {
                 legacy_id
             } else if is_hangul(c) {
                 if hangul_ready { hangul_id } else { font_id }
+            } else if needs_jp && jp_ready && fonts[&jp_id].lookup_glyph_index(c) != 0 {
+                jp_id
             } else if cjk_ready {
                 cjk_id
             } else {
@@ -975,12 +1025,10 @@ impl Renderer {
         let advance = |c: char| {
             if c == '\n' {
                 0.
+            } else if style.tabular_nums && c.is_ascii_digit() {
+                max_digit + tracking
             } else {
-                if style.tabular_nums && c.is_ascii_digit() {
-                    max_digit + tracking
-                } else {
-                    fonts[&choose_font(c)].metrics(c, size_f).advance_width + tracking
-                }
+                fonts[&choose_font(c)].metrics(c, size_f).advance_width + tracking
             }
         };
         let mut lines: Vec<String> = Vec::new();
@@ -1015,7 +1063,6 @@ impl Renderer {
             lines.push(line.trim_end().into());
         }
         // Replace clipped trailing text with a measured ellipsis, not half a glyph.
-        // Row height is fixed by the semantic role, never by the chosen font.
         let visible_lines = (rect.h / line_height).floor().max(1.) as usize;
         if lines.len() > visible_lines {
             lines.truncate(visible_lines);
@@ -1032,37 +1079,57 @@ impl Renderer {
             }
         }
         let mut placed = Vec::new();
-        for (index, line) in lines.iter().enumerate() {
+        let mut missing_glyphs = 0;
+        for (index, line_str) in lines.iter().enumerate() {
             let top = rect.y + index as f32 * line_height;
             if index > 0 && top + line_height > rect.y + rect.h + 1. {
                 break;
             }
-            let mut previous = None;
-            let width: f32 = line
-                .chars()
-                .map(|c| {
-                    let kern = previous
-                        .and_then(|p| font.horizontal_kern(p, c, size_f))
-                        .unwrap_or(0.);
-                    previous = Some(c);
-                    advance(c) + kern
+            // Split line into contiguous font segments and shape each with rustybuzz.
+            let mut segments: Vec<(u16, String)> = Vec::new();
+            for c in line_str.chars() {
+                let selected = choose_font(c);
+                if fonts[&selected].lookup_glyph_index(c) == 0 && !c.is_whitespace() {
+                    missing_glyphs += 1;
+                }
+                if let Some((last_font, buf)) = segments.last_mut()
+                    && *last_font == selected
+                {
+                    buf.push(c);
+                } else {
+                    segments.push((selected, c.to_string()));
+                }
+            }
+            let shaped_segments: Vec<(u16, String, Vec<crate::font::ShapedGlyph>)> = segments
+                .into_iter()
+                .map(|(fid, seg)| {
+                    let shaped = fonts[&fid].shape(&seg, size_f);
+                    (fid, seg, shaped)
+                })
+                .collect();
+            let line_width: f32 = shaped_segments
+                .iter()
+                .flat_map(|(_, seg, shaped)| {
+                    shaped.iter().map(move |g| {
+                        let ch = seg[g.cluster..].chars().next();
+                        if style.tabular_nums && ch.is_some_and(|c| c.is_ascii_digit()) {
+                            max_digit + tracking
+                        } else {
+                            g.x_advance + tracking
+                        }
+                    })
                 })
                 .sum();
             let mut x = rect.x
                 + if style.align_right {
-                    rect.w - width
+                    rect.w - line_width
                 } else if centered {
-                    (rect.w - width) / 2.
+                    (rect.w - line_width) / 2.
                 } else {
                     0.
                 };
-            let mut previous = None;
-            for c in line.chars() {
-                if let Some(previous) = previous {
-                    x += font.horizontal_kern(previous, c, size_f).unwrap_or(0.);
-                }
-                let selected = choose_font(c);
-                let baseline = if selected == font_id {
+            for (selected, seg, shaped) in shaped_segments {
+                let seg_baseline = if selected == font_id {
                     baseline
                 } else {
                     fonts[&selected]
@@ -1071,71 +1138,39 @@ impl Renderer {
                             (line_height - m.ascent + m.descent) / 2. + m.ascent
                         })
                 };
-                let digit_offset = if style.tabular_nums && c.is_ascii_digit() {
-                    (max_digit - fonts[&selected].metrics(c, size_f).advance_width) / 2.
+                let embolden = if style.weight >= 550 && (2000..20000).contains(&selected) {
+                    0.35
                 } else {
                     0.
                 };
-                placed.push((c, x + digit_offset, top + baseline, selected));
-                x += advance(c);
-                previous = Some(c);
-            }
-        }
-        let mut vertices = Vec::new();
-        let mut missing_glyphs = 0;
-        let mut failures = 0;
-        let multisampled = self.stats.multisample_samples > 1;
-        for (c, x, baseline, selected) in placed {
-            if self.fonts[&selected].lookup_glyph_index(c) == 0 && !c.is_whitespace() {
-                missing_glyphs += 1;
-            }
-            match self.glyph(c, selected) {
-                Ok(geometry) => {
-                    for triangle in geometry.as_chunks::<3>().0 {
-                        // True sample coverage needs only the original fill.
-                        // Exclude the boundary fringe, not just its alpha.
-                        if multisampled && triangle.iter().any(|vertex| vertex.coverage < 1.) {
-                            continue;
-                        }
-                        for vertex in triangle {
-                            vertices.extend_from_slice(&[
-                                vertex.position.x * size_f,
-                                vertex.position.y * size_f,
-                                if multisampled { 0. } else { vertex.offset[0] },
-                                if multisampled { 0. } else { vertex.offset[1] },
-                                x,
-                                baseline,
-                                0.,
-                                0.,
-                                vertex.coverage,
-                            ]);
-                        }
-                    }
-                }
-                Err(error) => {
-                    eprintln!("Luma glyph {c:?}: {error}");
-                    failures += 1;
+                for g in shaped {
+                    let ch = seg[g.cluster..].chars().next();
+                    let is_tab_digit = style.tabular_nums && ch.is_some_and(|c| c.is_ascii_digit());
+                    let digit_offset = if is_tab_digit {
+                        (max_digit - g.x_advance) / 2.
+                    } else {
+                        0.
+                    };
+                    placed.push(PlacedGlyph {
+                        glyph_id: g.glyph_id,
+                        x: x + digit_offset + g.x_offset,
+                        baseline: top + seg_baseline - g.y_offset,
+                        font: selected,
+                        embolden,
+                    });
+                    x += if is_tab_digit {
+                        max_digit + tracking
+                    } else {
+                        g.x_advance + tracking
+                    };
                 }
             }
         }
-        let mesh = if vertices.is_empty() {
-            None
-        } else {
-            match vector::Mesh::upload(1., 1., &vertices) {
-                Ok(mesh) => Some(mesh),
-                Err(error) => {
-                    eprintln!("Luma text: {error}");
-                    failures += 1;
-                    None
-                }
-            }
-        };
         self.text_runs.insert(
             key.clone(),
             TextRun {
-                mesh,
+                glyphs: placed,
                 missing_glyphs,
-                failures,
                 frame: self.frame,
             },
         );
@@ -1143,19 +1178,99 @@ impl Renderer {
     }
 
     fn submit_text(&mut self, key: TextKey, origin: [f32; 2], tint: Color) {
-        let run = self.text_runs.get_mut(&key).unwrap();
+        let Some(run) = self.text_runs.get_mut(&key) else {
+            return;
+        };
         run.frame = self.frame;
         self.stats.missing_glyphs += run.missing_glyphs;
-        self.stats.glyph_failures += run.failures;
-        if let Some(mesh) = &run.mesh {
-            self.stats.text_triangles += mesh.vertices as usize / 3;
-            self.batches.push(Batch {
-                kind: BatchKind::Text { key, origin, tint },
-                clip: self.clip,
-                fade: self.fade,
-                round: self.round,
-            });
+        let glyphs = std::mem::take(&mut run.glyphs);
+        let viewport = self.stats.viewport;
+        let (sx, sy) = (
+            viewport.width as f32 / 1920.,
+            viewport.height as f32 / 1080.,
+        );
+        let size = key.layout[0];
+        for g in &glyphs {
+            let Some(glyph) = self.atlas_glyph(GlyphKey {
+                font: g.font,
+                glyph_id: g.glyph_id,
+                size,
+                scale: sy.to_bits(),
+                embolden_x100: (g.embolden * 100.).round() as u16,
+            }) else {
+                continue;
+            };
+            let pen = [
+                ((origin[0] + g.x) * sx).round(),
+                ((origin[1] + g.baseline) * sy).round(),
+            ];
+            let rect = Rect::new(
+                (pen[0] + glyph.left as f32) / sx,
+                (pen[1] + glyph.top as f32) / sy,
+                glyph.width as f32 / sx,
+                glyph.height as f32 / sy,
+            );
+            self.glyph_quad(rect, glyph.uv, tint);
         }
+        if let Some(run) = self.text_runs.get_mut(&key) {
+            run.glyphs = glyphs;
+        }
+    }
+
+    fn glyph_quad(&mut self, rect: Rect, uv: [f32; 4], color: Color) {
+        if rect.w <= 0. || rect.h <= 0. || color[3] <= 0.001 {
+            return;
+        }
+        let start = self.vertices.len() / 14;
+        for (x, y) in [(0., 0.), (1., 0.), (0., 1.), (0., 1.), (1., 0.), (1., 1.)] {
+            self.vertices.extend_from_slice(&[
+                rect.x + x * rect.w,
+                rect.y + y * rect.h,
+                uv[0] + x * (uv[2] - uv[0]),
+                uv[1] + y * (uv[3] - uv[1]),
+                color[0],
+                color[1],
+                color[2],
+                color[3],
+                0.,
+                0.,
+                0.,
+                0.,
+                -3.,
+                0.,
+            ]);
+        }
+        self.stats.text_triangles += 2;
+        if let Some(batch) = self.batches.last_mut()
+            && batch.clip == self.clip
+            && batch.fade == self.fade
+            && batch.round == self.round
+            && let BatchKind::Paint {
+                texture,
+                count,
+                crisp,
+                underlay,
+                ..
+            } = &mut batch.kind
+            && *texture == self.atlas.id
+            && *crisp
+            && !*underlay
+        {
+            *count += 6;
+            return;
+        }
+        self.batches.push(Batch {
+            kind: BatchKind::Paint {
+                texture: self.atlas.id,
+                start,
+                count: 6,
+                crisp: true,
+                underlay: false,
+            },
+            clip: self.clip,
+            fade: self.fade,
+            round: self.round,
+        });
     }
 
     fn image(&mut self, path: &str, mut rect: Rect, radius: f32, contain: bool, tint: Color) {
@@ -1486,8 +1601,10 @@ impl Renderer {
                         .clamp(0., 255.) as u8;
                 }
             }
-            self.textures
-                .insert(baked_key.clone(), Some(texture(240, 135, &baked)));
+            self.textures.insert(
+                baked_key.clone(),
+                Some(texture(crate::glass::WIDTH, crate::glass::HEIGHT, &baked)),
+            );
         }
         let Some(Some(baked)) = self.textures.get_mut(&baked_key) else {
             return;
@@ -1758,225 +1875,12 @@ impl Renderer {
         }
         self.frame += 1;
         self.upload_stills(None);
-        self.vertices.clear();
-        self.batches.clear();
-        self.clip = None;
-        self.fade = None;
-        self.round = None;
-        // Composited before every UI draw: video can no longer disappear behind
-        // an unrelated window/plane, and is clipped by the exact same framebuffer.
-        if video
-            && !cfg!(all(
-                feature = "webos",
-                target_os = "linux",
-                target_arch = "arm"
-            ))
-            && let Some(ref aerial) = self.aerial_texture
-        {
-            let id = aerial.id;
-            self.quad(
-                Rect::new(0., 0., 1920., 1080.),
-                [0., 0., 1., 1.],
-                0.,
-                0.,
-                [1.; 4],
-                id,
-            );
-        }
-        let covers = if self.prof_old {
-            Vec::new()
-        } else {
-            // Only artwork already uploaded counts: a missing or still
-            // loading photo draws nothing, and must not uncover a hole.
-            opaque_covers(commands, |path| {
-                if let Some(source) = opaque_frost(path) {
-                    return matches!(self.textures.get(&format!("{source}#frost")), Some(Some(_)));
-                }
-                let path = self.artwork_variants.get(path).map_or(path, String::as_str);
-                matches!(self.textures.get(path), Some(Some(_)))
-            })
-        };
-        let mut merged_next = false;
-        for (index, command) in commands.iter().enumerate() {
-            if std::mem::take(&mut merged_next) {
-                continue;
-            }
-            // Paint of this command under a later opaque cover is overwritten
-            // anyway: skip those fragments (text and icons are unaffected).
-            self.holes.clear();
-            if matches!(
-                command,
-                Draw::Shape(..)
-                    | Draw::RoundedGradient(..)
-                    | Draw::DiagonalGradient(..)
-                    | Draw::HGradient(..)
-                    | Draw::Shadow(..)
-            ) {
-                let reach = command_bounds(command);
-                let mut found: Vec<Rect> = covers
-                    .iter()
-                    .filter(|(at, cover)| *at > index && reach.is_some_and(|r| overlaps(r, *cover)))
-                    .map(|(_, cover)| *cover)
-                    .collect();
-                found.sort_by(|a, b| (b.w * b.h).total_cmp(&(a.w * a.h)));
-                found.truncate(3);
-                self.holes = found;
-            }
-            // Fill-rate peepholes for 4K: identical pixels, fewer fragments.
-            let plain = self.fade.is_none() && self.round.is_none() && !self.prof_old;
-            match (command, commands.get(index + 1)) {
-                // Two flat full-screen tints (video dim + Settings scrim) are
-                // one tint: the same "over" result in a single screen fill.
-                // Radius -1 selects the plain shader path: no edge AA, so the
-                // split Home bands below meet without a seam.
-                (Draw::Shape(a, 0., 0., under), Some(Draw::Shape(b, 0., 0., over)))
-                    if plain && covers_screen(*a) && covers_screen(*b) =>
-                {
-                    self.quad(
-                        Rect::new(0., 0., 1920., 1080.),
-                        [0., 0., 1., 1.],
-                        -1.,
-                        0.,
-                        tint_over(*under, *over),
-                        self.white.id,
-                    );
-                    merged_next = true;
-                    continue;
-                }
-                // A full-screen tint under a full-width bottom gradient (Home
-                // floor): tint alone above it, both composed into one gradient below.
-                (
-                    Draw::Shape(a, 0., 0., under),
-                    Some(Draw::RoundedGradient(floor, 0., top, bottom)),
-                ) if plain
-                    && covers_screen(*a)
-                    && floor.x <= 0.
-                    && floor.x + floor.w >= 1920.
-                    && floor.y > 0.
-                    && floor.y + floor.h >= 1080. =>
-                {
-                    let white = self.white.id;
-                    self.quad(
-                        Rect::new(0., 0., 1920., floor.y),
-                        [0., 0., 1., 1.],
-                        -1.,
-                        0.,
-                        *under,
-                        white,
-                    );
-                    self.gradient_quad(
-                        Rect::new(0., floor.y, 1920., 1080. - floor.y),
-                        [0., 0., 1., 1.],
-                        -1.,
-                        0.,
-                        Ramp::Vertical(tint_over(*under, *top), tint_over(*under, *bottom)),
-                        white,
-                    );
-                    merged_next = true;
-                    continue;
-                }
-                // Frost + the plate's translucent fill become one opaque quad
-                // with the fill baked into the 240x135 frost texture.
-                (
-                    Draw::TintedImage(path, rect, radius, false, tint),
-                    Some(Draw::Shape(fill_rect, fill_radius, border, fill)),
-                ) if plain
-                    && *border == 0.
-                    && fill_rect == rect
-                    && fill_radius == radius
-                    && tint[3] >= 0.999
-                    && let Some(source) = opaque_frost(path) =>
-                {
-                    self.frost(source, *rect, *radius, *tint, Some(*fill));
-                    merged_next = true;
-                    continue;
-                }
-                // An opaque full-screen photo under a black scrim: darken the
-                // photo itself instead of filling the whole screen twice.
-                (
-                    Draw::Image(path, rect, radius, false),
-                    Some(Draw::Shape(scrim, 0., border, color)),
-                ) if plain
-                    && *border == 0.
-                    && covers_screen(*rect)
-                    && covers_screen(*scrim)
-                    && color[..3].iter().all(|c| *c <= 0.001)
-                    && is_jpeg(path) =>
-                {
-                    let keep = 1. - color[3].clamp(0., 1.);
-                    self.image(path, *rect, *radius, false, [keep, keep, keep, 1.]);
-                    merged_next = true;
-                    continue;
-                }
-                _ => {}
-            }
-            match command {
-                Draw::Shape(rect, radius, border, color) => self.quad(
-                    *rect,
-                    [0., 0., 1., 1.],
-                    *radius,
-                    *border,
-                    *color,
-                    self.white.id,
-                ),
-                Draw::RoundedGradient(rect, radius, top, bottom) => self.gradient_quad(
-                    *rect,
-                    [0., 0., 1., 1.],
-                    *radius,
-                    0.,
-                    Ramp::Vertical(*top, *bottom),
-                    self.white.id,
-                ),
-                Draw::HGradient(rect, radius, left, right) => self.gradient_quad(
-                    *rect,
-                    [0., 0., 1., 1.],
-                    *radius,
-                    0.,
-                    Ramp::Horizontal(*left, *right),
-                    self.white.id,
-                ),
-                Draw::DiagonalGradient(rect, radius, first, second) => self.gradient_quad(
-                    *rect,
-                    [0., 0., 1., 1.],
-                    *radius,
-                    0.,
-                    Ramp::Diagonal(*first, *second),
-                    self.white.id,
-                ),
-                Draw::DiagonalGradientBorder(rect, radius, border, first, second) => self
-                    .gradient_quad(
-                        *rect,
-                        [0., 0., 1., 1.],
-                        *radius,
-                        *border,
-                        Ramp::Diagonal(*first, *second),
-                        self.white.id,
-                    ),
-                Draw::Sheen(rect, radius, progress, color) => {
-                    self.sheen(*rect, *radius, *progress, *color)
-                }
-                Draw::Shadow(rect, radius, blur, color) => self.quad(
-                    rect.inset(-*blur),
-                    [0., 0., 1., 1.],
-                    *radius,
-                    -*blur,
-                    *color,
-                    self.white.id,
-                ),
-                Draw::Text(text, rect, size, color, centered) => {
-                    self.text(text, *rect, *size, *color, *centered)
-                }
-                Draw::Image(path, rect, radius, contain) => {
-                    self.image(path, *rect, *radius, *contain, [1.; 4])
-                }
-                Draw::TintedImage(path, rect, radius, contain, tint) => {
-                    self.image(path, *rect, *radius, *contain, *tint)
-                }
-                Draw::AppImage(image, rect, tint) => self.app_image(image, *rect, *tint),
-                Draw::Clip(clip) => self.clip = *clip,
-                Draw::RoundClip(round) => self.round = *round,
-                Draw::EdgeFade(fade) => self.fade = *fade,
-            }
+        self.build_commands(commands, video);
+        if self.atlas_full {
+            self.shelves.clear();
+            self.atlas_glyphs.clear();
+            self.atlas_full = false;
+            self.build_commands(commands, video);
         }
         self.stats.build_ms = started.elapsed().as_secs_f64() * 1000.;
         let Viewport {
@@ -2002,7 +1906,7 @@ impl Renderer {
         // Never incur synchronization stalls in a normal TV session.
         let trace_gl = self.prof_finish
             || (cfg!(feature = "webos")
-                && std::path::Path::new("/media/developer/com.denisefremov.luma/profile-gl")
+                && std::path::Path::new("/media/developer/com.lumavn.launcher/profile-gl")
                     .exists());
         self.stats.cached_effect = hybrid && !refresh;
         let mut original_fbo = 0;
@@ -2082,8 +1986,8 @@ impl Renderer {
                         let bit = match &batch.kind {
                             BatchKind::Paint { underlay: true, .. } => 16,
                             BatchKind::Paint { texture, .. } if *texture == self.white.id => 1,
+                            BatchKind::Paint { texture, .. } if *texture == self.atlas.id => 4,
                             BatchKind::Paint { .. } => 2,
-                            BatchKind::Text { .. } => 4,
                             BatchKind::Vector { .. } => 8,
                         };
                         if self.prof_skip & bit != 0 {
@@ -2094,7 +1998,7 @@ impl Renderer {
                         // The same cheap alpha mask applies to shapes, textures,
                         // icons and text; the unmasked wallpaper remains beneath.
                         let fade = batch.fade.unwrap_or([0., 0., 0., 0.]);
-                        for program in [self.program, self.vector_program, self.text_program] {
+                        for program in [self.program, self.vector_program] {
                             gl::UseProgram(program);
                             gl::Uniform4f(
                                 gl::GetUniformLocation(program, c"u_edge_fade".as_ptr()),
@@ -2169,20 +2073,6 @@ impl Renderer {
                                 self.vector_program,
                                 mesh,
                                 [rect.w / mesh.width, rect.h / mesh.height, rect.x, rect.y],
-                                *tint,
-                            );
-                            paint_bound = false;
-                        }
-                        BatchKind::Text { key, origin, tint } => {
-                            let Some(mesh) =
-                                self.text_runs.get(key).and_then(|run| run.mesh.as_ref())
-                            else {
-                                continue;
-                            };
-                            self.draw_mesh(
-                                self.text_program,
-                                mesh,
-                                [1., 1., origin[0], origin[1]],
                                 *tint,
                             );
                             paint_bound = false;
@@ -2730,6 +2620,10 @@ fn load_font(directory: &Path, id: u16) -> Result<Font, String> {
         let weight = (id - 20000) % 1000;
         let role = if weight >= 700 { "heading" } else { "text" };
         format!("font-catalog-{fam}-{role}-{weight}.ttf")
+    } else if id == 4400 {
+        "font-thai-400.ttf".to_string()
+    } else if id == 5400 {
+        "font-jp-400.ttf".to_string()
     } else if id >= 3000 {
         format!("font-kr-{}.ttf", id - 3000)
     } else if id >= 2000 {
@@ -2788,6 +2682,59 @@ fn frost_pixels(image: &image::DynamicImage) -> image::RgbaImage {
         }
     }
     blurred
+}
+
+/// The glyph atlas: one channel, cleared, sampled at its texels' centres.
+fn atlas_texture(side: u32, gles: bool) -> Texture {
+    let zeros = vec![0u8; side as usize * side as usize];
+    let mut id = 0;
+    unsafe {
+        gl::GenTextures(1, &mut id);
+        gl::BindTexture(gl::TEXTURE_2D, id);
+        gl::TexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MIN_FILTER, gl::LINEAR as i32);
+        gl::TexParameteri(gl::TEXTURE_2D, gl::TEXTURE_MAG_FILTER, gl::LINEAR as i32);
+        gl::TexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_S, gl::CLAMP_TO_EDGE as i32);
+        gl::TexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_T, gl::CLAMP_TO_EDGE as i32);
+        let (internal, format) = if gles {
+            (gl::LUMINANCE, gl::LUMINANCE)
+        } else {
+            (gl::R8, gl::RED)
+        };
+        gl::TexImage2D(
+            gl::TEXTURE_2D,
+            0,
+            internal as i32,
+            side as i32,
+            side as i32,
+            0,
+            format,
+            gl::UNSIGNED_BYTE,
+            zeros.as_ptr().cast(),
+        );
+    }
+    Texture {
+        id,
+        width: side,
+        height: side,
+        frame: 0,
+    }
+}
+
+/// Thai block U+0E00..U+0E7F (combining marks need rustybuzz shaping + NotoSansThai).
+fn is_thai(c: char) -> bool {
+    matches!(c, '\u{0E00}'..='\u{0E7F}')
+}
+
+/// Japanese kana: Hiragana, Katakana, halfwidth Katakana, prolonged sound mark.
+fn is_japanese_kana(c: char) -> bool {
+    matches!(
+        c,
+        '\u{3040}'..='\u{309F}'
+            | '\u{30A0}'..='\u{30FF}'
+            | '\u{31F0}'..='\u{31FF}'
+            | '\u{FF66}'..='\u{FF9D}'
+            | '\u{30FC}'
+    )
 }
 
 fn texture(width: u32, height: u32, pixels: &[u8]) -> Texture {
