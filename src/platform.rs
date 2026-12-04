@@ -50,16 +50,31 @@ pub enum Request {
     Signals,
     /// Documented TV quick settings: volume or network status.
     Quick(crate::tv_quick::Action),
+    /// Open a web document in the TV's own browser. The companion web app is
+    /// the only sanctioned web surface: many sites block `X-Frame-Options`/
+    /// `CSP` framing, so the article is opened in the browser rather than an
+    /// in-app iframe the renderer cannot host anyway.
+    OpenUrl(String),
+    /// Read a text aloud with the TV's default TTS (`com.webos.service.tts`
+    /// `speak`), clearing the previous queue. Fire-and-forget: the UI flips
+    /// its read-aloud affordance the moment the effect is created, and a TV
+    /// TTS failure only matters to the log.
+    TtsSpeak(String),
+    /// Stop a running read-aloud immediately (`com.webos.service.tts` `stop`).
+    TtsStop,
 }
 pub enum Response {
     Inventory(Result<(Inventory, Option<String>), String>),
     Launched(Result<(), String>),
+    OpenUrl(Result<(), String>),
     /// `None` when Homebrew Channel has no root: Luma runs as a plain app.
     Root(Result<Option<RootStatus>, String>),
     /// (HDMI port number, picture present).
     Signals(Vec<(u8, bool)>),
     /// TV quick-settings result.
     Quick(Result<crate::tv_quick::Outcome, String>),
+    /// TV TTS `speak` / `stop` result.
+    Tts(Result<(), String>),
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -155,6 +170,44 @@ impl Platform {
                         }
                         continue;
                     }
+                    Request::OpenUrl(url) => Response::OpenUrl(if webos {
+                        // The webOS browser is an app, not a persistent service:
+                        // launch it with a `uri` parameter so the article opens
+                        // in the user's browser. If the app is not installed the
+                        // launch reports the missing-app error.
+                        call(
+                            "luna://com.webos.applicationManager/launch",
+                            json!({ "id": "com.webos.app.browser", "params": { "uri": url } }),
+                        )
+                        .map(|_| ())
+                        .map_err(|error| {
+                            format!("The TV browser could not open the link: {error}")
+                        })
+                    } else {
+                        Err("The TV browser opens on a real TV".into())
+                    }),
+                    Request::TtsSpeak(text) => Response::Tts(if webos {
+                        // The TV's own default TTS: `speak` with the queue
+                        // cleared so a new read-aloud never queues behind an
+                        // old one. No external library - a straight Luna call.
+                        call(
+                            "luna://com.webos.service.tts/speak",
+                            json!({ "text": text, "clear": true }),
+                        )
+                        .map(|_| ())
+                        .map_err(|error| {
+                            format!("The TV TTS could not read the text: {error}")
+                        })
+                    } else {
+                        Err("TV text-to-speech runs on a real TV".into())
+                    }),
+                    Request::TtsStop => Response::Tts(if webos {
+                        call("luna://com.webos.service.tts/stop", json!({}))
+                            .map(|_| ())
+                            .map_err(|error| format!("The TV TTS could not stop: {error}"))
+                    } else {
+                        Ok(())
+                    }),
                     Request::Launch(id) => Response::Launched(if webos {
                         if crate::scroll_preview::is_placeholder(&id) {
                             Err("Scroll preview cards cannot be launched".into())

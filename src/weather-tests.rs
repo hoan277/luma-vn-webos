@@ -235,7 +235,11 @@ fn malformed_weather_preferences_do_not_lose_existing_favorites() {
     assert!(preferences.show_weather);
     let old: Preferences = serde_json::from_value(json!({"background":"forest"})).unwrap();
     assert!(old.show_weather);
-    assert!(old.weather_location.is_none());
+    assert_eq!(
+        old.weather_location.map(|location| location.name),
+        Some("Hà Nội".into())
+    );
+    assert_eq!(old.language, Language::Vi);
 }
 
 #[test]

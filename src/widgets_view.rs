@@ -178,6 +178,537 @@ pub(super) fn home(out: &mut Scene, state: &State, assets: &Assets) {
     }
 }
 
+// ---------------------------------------------------------------- news home
+
+/// Home news module: one lead story and three briefs per slide, plus the
+/// refresh/interval/expand row. Returns its bottom edge in screen space.
+pub(super) fn news_home(out: &mut Scene, state: &State, assets: &Assets, scroll: f32) -> f32 {
+    let language = state.preferences.language;
+    let x = crate::state::HOME_STRIP_LEFT;
+    let w = phrase_width(state);
+    let top = PHRASE_TOP - scroll;
+    let news = state.news_items();
+    let slide_size = crate::widgets_state::NEWS_SLIDE_SIZE;
+    let slides = news.len().div_ceil(slide_size);
+    let slide = state.news_slide.min(slides.saturating_sub(1));
+    let start = slide * slide_size;
+    let end = (start + slide_size).min(news.len());
+
+    let cards_h = 450.;
+    let gap = 12.;
+    let big_w = (w * 0.56).round();
+    let right_x = x + big_w + gap;
+    let right_w = w - big_w - gap;
+    let small_gap = 10.;
+    let small_h = (cards_h - small_gap * 2.) / 3.;
+
+    if news.is_empty() {
+        let r = Rect::new(x, top, w, cards_h);
+        out.glass(r, 18.);
+        let has_feeds = state
+            .preferences
+            .widgets
+            .rss_feeds
+            .iter()
+            .any(|feed| feed.enabled && feed.group == crate::widgets_vn::rss::FeedGroup::News);
+        let message = if has_feeds {
+            language.t("newsLoading")
+        } else {
+            language.t("newsEmpty")
+        };
+        out.text(
+            message,
+            Rect::new(r.x + 24., r.y + 24., r.w - 48., 36.),
+            ts(assets, 21., 600),
+            WHITE,
+            false,
+        );
+    } else {
+        let (feed, item) = news[start];
+        news_card(
+            out,
+            state,
+            assets,
+            start,
+            feed,
+            item,
+            Rect::new(x, top, big_w, cards_h),
+            true,
+        );
+        for (offset, (feed, item)) in news[start + 1..end].iter().enumerate() {
+            let index = start + 1 + offset;
+            news_card(
+                out,
+                state,
+                assets,
+                index,
+                feed,
+                item,
+                Rect::new(
+                    right_x,
+                    top + offset as f32 * (small_h + small_gap),
+                    right_w,
+                    small_h,
+                ),
+                false,
+            );
+        }
+    }
+
+    let row_y = top + cards_h + 10.;
+    let row_h = 34.;
+    news_controls(out, state, assets, x, row_y, w, row_h, slides, slide);
+    row_y + row_h
+}
+
+#[allow(clippy::too_many_arguments)]
+fn news_controls(
+    out: &mut Scene,
+    state: &State,
+    assets: &Assets,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+    slides: usize,
+    slide: usize,
+) {
+    let language = state.preferences.language;
+    let style = ts(assets, 15., 600);
+    let interval = language.format(
+        "newsMinutes",
+        &[(
+            "count",
+            &state.preferences.widgets.news_refresh_minutes.to_string(),
+        )],
+    );
+    let all = language.t("newsAll").to_owned();
+    let refresh = language.t("newsRefresh").to_owned();
+    let all_w = width(assets, &all, style) + 50.;
+    let refresh_w = width(assets, &refresh, style) + 50.;
+    let interval_w = width(assets, &interval, style) + 30.;
+
+    let mut right = x + w;
+    let all_r = Rect::new(right - all_w, y, all_w, h);
+    right -= all_w + 8.;
+    let refresh_r = Rect::new(right - refresh_w, y, refresh_w, h);
+    right -= refresh_w + 8.;
+    let interval_r = Rect::new(right - interval_w, y, interval_w, h);
+    right -= interval_w + 10.;
+
+    let mut left = x;
+    if slides > 1 {
+        let prev = Rect::new(left, y, h, h);
+        news_icon_pill(
+            out,
+            state,
+            assets,
+            prev,
+            &Target::NewsSlidePrev,
+            "chevron-left",
+        );
+        left += h + 6.;
+        let page = format!("{}/{}", slide + 1, slides);
+        let pw = width(assets, &page, style);
+        out.text(
+            &page,
+            Rect::new(left, y + 7., pw + 2., h - 12.),
+            style,
+            c(0xffffff, 0.78),
+            false,
+        );
+        left += pw + 6.;
+        let next = Rect::new(left, y, h, h);
+        news_icon_pill(out, state, assets, next, &Target::NewsSlideNext, "right");
+        left += h + 12.;
+    }
+
+    let updated = news_updated(state).unwrap_or_else(|| "—".to_owned());
+    let updated = language.format("newsUpdated", &[("time", &updated)]);
+    let avail = (right - left - 8.).max(40.);
+    out.text(
+        crate::view::tvos_settings_view::ellipsis_for_smart(assets, &updated, style, avail),
+        Rect::new(left, y + 7., avail, h - 12.),
+        style,
+        c(0xffffff, 0.6),
+        false,
+    );
+
+    news_pill(
+        out,
+        state,
+        assets,
+        interval_r,
+        &Target::NewsRefreshInterval,
+        &interval,
+        None,
+    );
+    news_pill(
+        out,
+        state,
+        assets,
+        refresh_r,
+        &Target::NewsRefresh,
+        &refresh,
+        Some("refresh"),
+    );
+    news_pill(
+        out,
+        state,
+        assets,
+        all_r,
+        &Target::NewsExpand,
+        &all,
+        Some("list"),
+    );
+}
+
+fn news_pill(
+    out: &mut Scene,
+    state: &State,
+    assets: &Assets,
+    r: Rect,
+    target: &Target,
+    label: &str,
+    icon: Option<&str>,
+) {
+    let level = state.focus_level(target);
+    out.shape(r, r.h / 2., c(0x10151c, 0.76));
+    out.border(r, r.h / 2., 1., c(0xffffff, 0.13));
+    let _ = choice(out, state, r, r.h / 2., false, level);
+    let ink = blend(WHITE, accent_ink(state), level);
+    let icon_w = if icon.is_some() { 22. } else { 0. };
+    if let Some(name) = icon {
+        out.icon(
+            assets,
+            name,
+            Rect::new(r.x + 12., r.y + (r.h - 18.) / 2., 18., 18.),
+            ink,
+        );
+    }
+    out.text(
+        label,
+        Rect::new(
+            r.x + 12. + icon_w,
+            r.y + (r.h - 20.) / 2.,
+            r.w - 24. - icon_w,
+            22.,
+        ),
+        ts(assets, 15., 600),
+        ink,
+        false,
+    );
+    out.control(target.clone(), r, false);
+}
+
+fn news_icon_pill(
+    out: &mut Scene,
+    state: &State,
+    assets: &Assets,
+    r: Rect,
+    target: &Target,
+    icon: &str,
+) {
+    let level = state.focus_level(target);
+    out.shape(r, r.h / 2., c(0x10151c, 0.76));
+    out.border(r, r.h / 2., 1., c(0xffffff, 0.13));
+    let _ = choice(out, state, r, r.h / 2., false, level);
+    let ink = blend(WHITE, accent_ink(state), level);
+    out.icon(
+        assets,
+        icon,
+        Rect::new(r.x + 8., r.y + 8., r.w - 16., r.h - 16.),
+        ink,
+    );
+    out.control(target.clone(), r, false);
+}
+
+fn news_updated(state: &State) -> Option<String> {
+    let mut latest: Option<u64> = None;
+    for feed in state
+        .preferences
+        .widgets
+        .rss_feeds
+        .iter()
+        .filter(|feed| feed.enabled && feed.group == crate::widgets_vn::rss::FeedGroup::News)
+    {
+        if let Some(cached) = state
+            .vn_data
+            .feeds
+            .get(&feed.id)
+            .and_then(|snapshot| snapshot.cached.as_ref())
+        {
+            latest = Some(latest.map_or(cached.fetched_at, |at| at.max(cached.fetched_at)));
+        }
+    }
+    latest.map(|timestamp| {
+        let local =
+            time::OffsetDateTime::from_unix_timestamp(i64::try_from(timestamp).unwrap_or(0))
+                .unwrap_or(time::OffsetDateTime::UNIX_EPOCH)
+                .to_offset(time::UtcOffset::from_hms(7, 0, 0).unwrap());
+        format!("{:02}:{:02}", local.hour(), local.minute())
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+fn news_card(
+    out: &mut Scene,
+    state: &State,
+    assets: &Assets,
+    index: usize,
+    feed: &crate::widgets_vn::rss::Feed,
+    item: &crate::widgets_vn::rss::Item,
+    rect: Rect,
+    large: bool,
+) {
+    let target = Target::NewsItem(index);
+    let level = state.focus_level(&target);
+    let rest = (1. - level).clamp(0., 1.);
+    out.shadow(rect, 18., 30., 10., 0.35);
+    out.shape(rect, 18., c(0x0c1016, 0.96));
+    if let Some(path) = item.cached_thumbnail.as_ref() {
+        out.image(path.clone(), rect, 18., false);
+    } else {
+        news_placeholder(out, assets, feed, rect, large);
+    }
+    out.draw.push(Draw::RoundedGradient(
+        Rect::new(rect.x, rect.y + rect.h * 0.3, rect.w, rect.h * 0.7),
+        18.,
+        c(0, 0.),
+        c(0, 0.88),
+    ));
+
+    let source_style = ts(assets, if large { 13. } else { 10.5 }, 600);
+    let source = crate::view::tvos_settings_view::ellipsis_for_smart(
+        assets,
+        &feed.title,
+        source_style,
+        rect.w - (if large { 52. } else { 40. }),
+    );
+    let source_w = width(assets, &source, source_style) + 18.;
+    let source_y = rect.y + if large { 14. } else { 9. };
+    out.shape(
+        Rect::new(
+            rect.x + 12.,
+            source_y,
+            source_w,
+            if large { 26. } else { 20. },
+        ),
+        if large { 13. } else { 10. },
+        c(0, 0.55 * rest),
+    );
+    out.text(
+        &source,
+        Rect::new(
+            rect.x + 21.,
+            source_y + if large { 4. } else { 2. },
+            source_w,
+            if large { 20. } else { 17. },
+        ),
+        source_style,
+        c(0xffffff, 0.9 * rest),
+        false,
+    );
+
+    // Plain short description, shown beneath the title on the resting card
+    // (two lines, ellipsized when long) and reused by the focused overlay.
+    let description = plain_news_text(&item.description);
+    if large {
+        let title_style = ts(assets, 24., 700).leading(1.14);
+        let title_h = (assets.lines(&item.title, title_style, rect.w - 36.).max(1) as f32
+            * title_style.size
+            * title_style.line_height
+            + 1.)
+            .max(60.);
+        let description_y = rect.y + rect.h - 84.;
+        out.text(
+            &item.title,
+            Rect::new(
+                rect.x + 18.,
+                description_y - 8. - title_h,
+                rect.w - 36.,
+                title_h,
+            ),
+            title_style,
+            c(0xffffff, rest),
+            false,
+        );
+        if !description.is_empty() {
+            out.text(
+                &description,
+                Rect::new(rect.x + 18., description_y, rect.w - 36., 44.),
+                ts(assets, 15., 500).leading(1.24),
+                c(0xffffff, 0.86 * rest),
+                false,
+            );
+        }
+    } else {
+        // Resting small card: title clamped to two lines, then a two-line
+        // short description; long text is word-wrapped and ellipsized.
+        out.text(
+            &item.title,
+            Rect::new(rect.x + 14., rect.y + 58., rect.w - 28., 34.),
+            ts(assets, 13., 700).leading(1.12),
+            c(0xffffff, rest),
+            false,
+        );
+        if !description.is_empty() {
+            out.text(
+                &description,
+                Rect::new(rect.x + 14., rect.y + 96., rect.w - 28., 30.),
+                ts(assets, 11., 500).leading(1.16),
+                c(0xffffff, 0.8 * rest),
+                false,
+            );
+        }
+    }
+
+    if level > 0. {
+        out.shape(rect, 18., c(0x05080d, 0.82 * level));
+        out.text(
+            &source,
+            Rect::new(
+                rect.x + 21.,
+                source_y + if large { 4. } else { 2. },
+                source_w,
+                if large { 20. } else { 17. },
+            ),
+            source_style,
+            c(0xffffff, 0.9 * level),
+            false,
+        );
+        if large {
+            let title_style = ts(assets, 24., 700).leading(1.14);
+            let title_h = (assets.lines(&item.title, title_style, rect.w - 36.0).max(1) as f32
+                * title_style.size
+                * title_style.line_height
+                + 1.)
+                .max(76.);
+            let description_y = rect.y + 52. + title_h + 8.;
+            out.text(
+                &item.title,
+                Rect::new(rect.x + 18., rect.y + 52., rect.w - 36., title_h),
+                title_style,
+                c(0xffffff, level),
+                false,
+            );
+            if !description.is_empty() {
+                out.text(
+                    description,
+                    Rect::new(
+                        rect.x + 18.,
+                        description_y,
+                        rect.w - 36.,
+                        (rect.y + rect.h - 52. - description_y).max(0.),
+                    ),
+                    ts(assets, 16., 500).leading(1.3),
+                    c(0xffffff, 0.88 * level),
+                    false,
+                );
+            }
+            out.text(
+                state.preferences.language.t("newsReadHint"),
+                Rect::new(rect.x + 18., rect.y + rect.h - 32., rect.w - 36., 20.),
+                ts(assets, 13., 600),
+                c(0xffffff, 0.62 * level),
+                true,
+            );
+        } else {
+            // Focused small card: title clamped to two lines, then a two-line
+            // short description; long text word-wraps and is ellipsized.
+            out.text(
+                &item.title,
+                Rect::new(rect.x + 14., rect.y + 30., rect.w - 28., 34.),
+                ts(assets, 13., 700).leading(1.12),
+                c(0xffffff, level),
+                false,
+            );
+            if !description.is_empty() {
+                out.text(
+                    &description,
+                    Rect::new(rect.x + 14., rect.y + 66., rect.w - 28., 28.),
+                    ts(assets, 10.5, 500).leading(1.16),
+                    c(0xffffff, 0.86 * level),
+                    false,
+                );
+            }
+        }
+    }
+
+    out.control(target, rect, true);
+    out.focus_ring(rect, 18., level, state);
+}
+
+fn news_placeholder(
+    out: &mut Scene,
+    assets: &Assets,
+    feed: &crate::widgets_vn::rss::Feed,
+    rect: Rect,
+    large: bool,
+) {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    feed.title.hash(&mut hasher);
+    let palette = [
+        (0x1f3b57, 0x2d6a8a),
+        (0x3a2a4d, 0x6b4f8a),
+        (0x37331f, 0x7a6a32),
+        (0x1f3f34, 0x2f7a5c),
+    ];
+    let (first, second) = palette[(hasher.finish() as usize) % palette.len()];
+    out.draw.push(Draw::DiagonalGradient(
+        rect,
+        18.,
+        c(first, 1.),
+        c(second, 1.),
+    ));
+    let initial: String = feed
+        .title
+        .chars()
+        .next()
+        .map(|ch| ch.to_uppercase().collect())
+        .unwrap_or_default();
+    if !initial.is_empty() {
+        out.text(
+            initial,
+            Rect::new(
+                rect.x + if large { 24. } else { 14. },
+                rect.y + if large { 60. } else { 22. },
+                rect.w - 40.,
+                if large { 120. } else { 50. },
+            ),
+            ts(assets, if large { 96. } else { 40. }, 700),
+            c(0xffffff, 0.18),
+            false,
+        );
+    }
+}
+
+fn plain_news_text(value: &str) -> String {
+    let mut out = String::with_capacity(value.len());
+    let mut in_tag = false;
+    for ch in value.chars() {
+        match ch {
+            '<' => in_tag = true,
+            '>' => {
+                in_tag = false;
+                out.push(' ');
+            }
+            _ if in_tag => {}
+            _ => out.push(ch),
+        }
+    }
+    let decoded = out
+        .replace("&nbsp;", " ")
+        .replace("&amp;", "&")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&apos;", "'")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">");
+    decoded.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 pub(super) fn dashboard(
     out: &mut Scene,
     state: &State,
@@ -220,8 +751,13 @@ pub(super) fn dashboard(
     let summaries = today_summaries(state);
     let left = card.x + 580.;
     let gap = 18.;
-    let width = (card.w - 604. - gap * 3.) / 4.;
-    for (index, (label, value)) in summaries.iter().enumerate() {
+    let summary_count: usize = if state.preferences.home_mode == crate::model::HomeMode::Full {
+        4
+    } else {
+        3
+    };
+    let width = (card.w - 604. - gap * (summary_count - 1) as f32) / summary_count as f32;
+    for (index, (label, value)) in summaries.iter().take(summary_count).enumerate() {
         let rect = Rect::new(
             left + index as f32 * (width + gap),
             card.y + 24.,
@@ -229,7 +765,7 @@ pub(super) fn dashboard(
             120.,
         );
         out.text(
-            *label,
+            label.as_str(),
             Rect::new(rect.x, rect.y, rect.w, 28.),
             ts(assets, 15., 600),
             c(0xffffff, 0.55),
@@ -263,7 +799,13 @@ pub(super) fn dashboard(
     }
     let width = 568.;
     let height = 276.;
-    for (index, configured) in blocks.iter().take(6).enumerate() {
+    let show_news = state.preferences.home_mode == crate::model::HomeMode::Full;
+    for (index, configured) in blocks
+        .iter()
+        .filter(|configured| show_news || configured.kind != Kind::News)
+        .take(6)
+        .enumerate()
+    {
         let col = index % 3;
         let row = index / 3;
         let rect = Rect::new(
@@ -276,7 +818,8 @@ pub(super) fn dashboard(
     }
 }
 
-fn today_summaries(state: &State) -> [(&'static str, String); 4] {
+fn today_summaries(state: &State) -> [(String, String); 4] {
+    let lang = state.preferences.language;
     let gold = state
         .vn_data
         .gold
@@ -285,7 +828,7 @@ fn today_summaries(state: &State) -> [(&'static str, String); 4] {
         .and_then(|cached| cached.value.first())
         .and_then(|price| price.sell_vnd.or(price.buy_vnd))
         .map_or_else(
-            || "Unavailable".into(),
+            || lang.t("vnUnavailable").to_owned(),
             |value| format!("{} ₫", format_vnd(value)),
         );
     let fuel = state
@@ -295,7 +838,7 @@ fn today_summaries(state: &State) -> [(&'static str, String); 4] {
         .as_ref()
         .and_then(|cached| cached.value.first())
         .map_or_else(
-            || "Unavailable".into(),
+            || lang.t("vnUnavailable").to_owned(),
             |price| format!("{} ₫/L", format_vnd(price.price_vnd)),
         );
     let exchange = state
@@ -305,7 +848,7 @@ fn today_summaries(state: &State) -> [(&'static str, String); 4] {
         .as_ref()
         .and_then(|cached| cached.value.iter().find(|rate| rate.code == "USD"))
         .and_then(|rate| rate.sell.or(rate.transfer).or(rate.buy))
-        .map_or_else(|| "Unavailable".into(), |value| format_vnd(value));
+        .map_or_else(|| lang.t("vnUnavailable").to_owned(), |value| format_vnd(value));
     let news = state
         .preferences
         .widgets
@@ -315,12 +858,12 @@ fn today_summaries(state: &State) -> [(&'static str, String); 4] {
         .find_map(|feed| state.vn_data.feeds.get(&feed.id))
         .and_then(|snapshot| snapshot.cached.as_ref())
         .and_then(|cached| cached.value.first())
-        .map_or_else(|| "No headlines".into(), |item| item.title.clone());
+        .map_or_else(|| lang.t("vnNoHeadlines").to_owned(), |item| item.title.clone());
     [
-        ("Gold", gold),
-        ("Fuel", fuel),
-        ("USD/VND", exchange),
-        ("Top story", news),
+        (lang.t("vnGold").to_owned(), gold),
+        (lang.t("vnFuel").to_owned(), fuel),
+        (lang.t("vnUsdVnd").to_owned(), exchange),
+        (lang.t("vnTopStory").to_owned(), news),
     ]
 }
 
@@ -332,26 +875,28 @@ fn network_status_modal(out: &mut Scene, state: &State, assets: &Assets) {
     out.shadow(panel, 34., 80., 30., 0.56);
     out.glass(panel, 34.);
     out.text(
-        "Data status",
+        state.preferences.language.t("dataStatusTitle"),
         Rect::new(416., 158., 700., 54.),
         td(assets, 38.),
         WHITE,
         false,
     );
     out.text(
-        "Market data and enabled RSS feeds",
+        state.preferences.language.t("dataStatusSub"),
         Rect::new(416., 214., 800., 34.),
         ts(assets, 18., 500),
         c(0xffffff, 0.62),
         false,
     );
     let now = now_unix();
+    let language = state.preferences.language;
     let mut index = 0usize;
     status_row(
         out,
+        state,
         assets,
         index,
-        "Gold",
+        &language.t("vnGold"),
         &state.vn_data.gold,
         GOLD_TTL,
         MAX_GOLD_AGE,
@@ -359,9 +904,10 @@ fn network_status_modal(out: &mut Scene, state: &State, assets: &Assets) {
     index += 1;
     status_row(
         out,
+        state,
         assets,
         index,
-        "Fuel",
+        &language.t("vnFuel"),
         &state.vn_data.fuel,
         FUEL_TTL,
         MAX_FUEL_AGE,
@@ -369,9 +915,10 @@ fn network_status_modal(out: &mut Scene, state: &State, assets: &Assets) {
     index += 1;
     status_row(
         out,
+        state,
         assets,
         index,
-        "Exchange rates",
+        &language.t("vnExchange"),
         &state.vn_data.fx,
         FX_TTL,
         MAX_FX_AGE,
@@ -379,9 +926,10 @@ fn network_status_modal(out: &mut Scene, state: &State, assets: &Assets) {
     index += 1;
     status_row(
         out,
+        state,
         assets,
         index,
-        "Vietnam stocks",
+        &language.t("vnStocks"),
         &state.vn_data.stocks,
         stock_ttl(now),
         MAX_STOCKS_AGE,
@@ -398,6 +946,7 @@ fn network_status_modal(out: &mut Scene, state: &State, assets: &Assets) {
         let snapshot = state.vn_data.feeds.get(&feed.id).unwrap_or(&empty);
         status_row(
             out,
+            state,
             assets,
             index,
             &feed.title,
@@ -411,7 +960,7 @@ fn network_status_modal(out: &mut Scene, state: &State, assets: &Assets) {
     let close = Rect::new(1340., 866., 164., 54.);
     out.shape(refresh, 18., c(0x6a8ee8, 0.9));
     out.text(
-        "Refresh all",
+        state.preferences.language.t("dataRefreshAll"),
         refresh.inset(12.),
         ts(assets, 18., 650),
         WHITE,
@@ -419,7 +968,13 @@ fn network_status_modal(out: &mut Scene, state: &State, assets: &Assets) {
     );
     out.control(Target::NetworkStatusRefresh, refresh, false);
     out.shape(close, 18., c(0xffffff, 0.11));
-    out.text("Close", close.inset(12.), ts(assets, 18., 550), WHITE, true);
+    out.text(
+        state.preferences.language.t("dataClose"),
+        close.inset(12.),
+        ts(assets, 18., 550),
+        WHITE,
+        true,
+    );
     out.control(Target::NetworkStatusClose, close, false);
     let focus = if state.focus == Target::NetworkStatusClose {
         close
@@ -431,6 +986,7 @@ fn network_status_modal(out: &mut Scene, state: &State, assets: &Assets) {
 
 fn status_row<T>(
     out: &mut Scene,
+    state: &State,
     assets: &Assets,
     index: usize,
     label: &str,
@@ -438,6 +994,7 @@ fn status_row<T>(
     ttl: std::time::Duration,
     max_age: std::time::Duration,
 ) {
+    let language = state.preferences.language;
     let y = 266. + index as f32 * 46.;
     let row = Rect::new(416., y, 1088., 40.);
     out.shape(row, 10., c(0xffffff, 0.045));
@@ -453,7 +1010,7 @@ fn status_row<T>(
         c(0xffffff, 0.9),
         false,
     );
-    let (label, color) = vn_status(snapshot, ttl, max_age);
+    let (label, color) = vn_status(language, snapshot, ttl, max_age);
     out.text(
         label,
         Rect::new(row.x + 760., row.y + 3., 128., 34.),
@@ -462,8 +1019,13 @@ fn status_row<T>(
         false,
     );
     let age = snapshot.age_seconds(now_unix()).map_or_else(
-        || "No cached data".to_owned(),
-        |seconds| format!("{}m ago", seconds / 60),
+        || language.t("vnNoData").to_owned(),
+        |seconds| {
+            language.format(
+                "vnAgoMinutes",
+                &[("count", &((seconds / 60).to_string()))],
+            )
+        },
     );
     out.text(
         &age,
@@ -965,10 +1527,10 @@ fn days(
         if i > 0 && size > 20. {
             out.shape(Rect::new(r.x, y, r.w, 1.), 0., c(0xffffff, 0.10));
         }
-        let label = if i == 0 {
-            "Today"
+        let label: String = if i == 0 {
+            state.preferences.language.t("weatherToday").to_owned()
         } else {
-            w::WEEKDAYS[d.weekday as usize % 7]
+            w::WEEKDAYS[d.weekday as usize % 7].to_owned()
         };
         let th = size * 1.4;
         out.text(
@@ -1287,24 +1849,27 @@ fn crypto_block(out: &mut Scene, state: &State, assets: &Assets, size: Size, r: 
     }
 }
 fn vn_status<T>(
+    language: crate::i18n::Language,
     snapshot: &crate::widgets_vn::data::Snapshot<T>,
     ttl: std::time::Duration,
     max_age: std::time::Duration,
-) -> (&'static str, Color) {
+) -> (String, Color) {
     use crate::widgets_vn::data::Freshness;
-    match snapshot.freshness(now_unix(), ttl, max_age) {
-        Freshness::Fresh => ("LIVE", c(GREEN, 1.)),
-        Freshness::Stale => ("CACHE", c(0xffd27d, 1.)),
-        Freshness::Loading => ("LOADING", c(0xffffff, 0.72)),
-        Freshness::Error => ("OFFLINE", c(RED, 1.)),
-    }
+    let key = match snapshot.freshness(now_unix(), ttl, max_age) {
+        Freshness::Fresh => ("vnStatusLive", c(GREEN, 1.)),
+        Freshness::Stale => ("vnStatusCache", c(0xffd27d, 1.)),
+        Freshness::Loading => ("vnStatusLoading", c(0xffffff, 0.72)),
+        Freshness::Error => ("vnStatusOffline", c(RED, 1.)),
+    };
+    (language.t(key.0).to_owned(), key.1)
 }
 
 fn now_unix() -> u64 {
     time::OffsetDateTime::now_utc().unix_timestamp().max(0) as u64
 }
 
-fn market_status(state: &State) -> (&'static str, Color) {
+fn market_status(state: &State) -> (String, Color) {
+    let lang = state.preferences.language;
     use crate::widgets_vn::data::{Freshness, *};
     let now = now_unix();
     let statuses = [
@@ -1316,15 +1881,16 @@ fn market_status(state: &State) -> (&'static str, Color) {
             .stocks
             .freshness(now, stock_ttl(now), MAX_STOCKS_AGE),
     ];
-    if statuses.contains(&Freshness::Error) {
-        ("OFFLINE", c(RED, 1.))
+    let key = if statuses.contains(&Freshness::Error) {
+        ("vnStatusOffline", c(RED, 1.))
     } else if statuses.contains(&Freshness::Stale) {
-        ("CACHE", c(0xffd27d, 1.))
+        ("vnStatusCache", c(0xffd27d, 1.))
     } else if statuses.contains(&Freshness::Loading) {
-        ("LOADING", c(0xffffff, 0.72))
+        ("vnStatusLoading", c(0xffffff, 0.72))
     } else {
-        ("LIVE", c(GREEN, 1.))
-    }
+        ("vnStatusLive", c(GREEN, 1.))
+    };
+    (lang.t(key.0).to_owned(), key.1)
 }
 
 fn format_vnd(value: f64) -> String {
@@ -1367,10 +1933,13 @@ fn vn_line(state: &State, label: &str) -> Option<String> {
                 return None;
             }
             data.fuel.cached.as_ref()?.value.first().map(|price| {
+                let lang = state.preferences.language;
                 if let Some(region2) = price.region2_price_vnd {
                     format!(
-                        "V1 {} · V2 {} ₫/L",
+                        "{} {} · {} {} ₫/L",
+                        lang.t("vnV1"),
                         format_vnd(price.price_vnd),
+                        lang.t("vnV2"),
                         format_vnd(region2)
                     )
                 } else {
@@ -1415,7 +1984,7 @@ fn vn_line(state: &State, label: &str) -> Option<String> {
 fn vietnam_block(out: &mut Scene, state: &State, assets: &Assets, size: Size, r: Rect) {
     out.glass(r, RADIUS);
     out.text(
-        "VN MARKET",
+        "Giá cả",
         Rect::new(r.x + 22., r.y + 18., r.w - 44., 32.),
         ts(assets, 20., 700),
         WHITE,
@@ -1430,7 +1999,7 @@ fn vietnam_block(out: &mut Scene, state: &State, assets: &Assets, size: Size, r:
         false,
     );
     let keys: &[&str] = match size {
-        Size::S => &["GOLD", "USD"],
+        Size::M => &["GOLD", "FUEL", "USD"],
         _ => &["GOLD", "FUEL", "USD", "STOCKS"],
     };
     let line_height = if size == Size::S { 48. } else { 51. };
@@ -1492,6 +2061,7 @@ fn news_block(out: &mut Scene, state: &State, assets: &Assets, size: Size, r: Re
         return;
     };
     let (status, color) = vn_status(
+        state.preferences.language,
         snapshot,
         std::time::Duration::from_secs(20 * 60),
         std::time::Duration::from_secs(48 * 60 * 60),
@@ -1532,27 +2102,33 @@ fn news_block(out: &mut Scene, state: &State, assets: &Assets, size: Size, r: Re
         );
         return;
     };
-    let count = if size == Size::S {
-        1
-    } else if size == Size::M {
-        3
-    } else {
-        5
+    let count = match size {
+        Size::S => 1,
+        Size::M => 2,
+        _ => 3,
     };
+    let row_h = (r.h - 72.) / count as f32;
     for (index, item) in cached.value.iter().take(count).enumerate() {
-        let y = r.y + 64. + index as f32 * 46.;
+        let y = r.y + 64. + index as f32 * row_h;
+        let title_style = ts(assets, 17., 500).leading(1.14);
         out.text(
-            crate::view::tvos_settings_view::ellipsis_for_smart(
-                assets,
-                &item.title,
-                ts(assets, 18., 500),
-                r.w - 44.,
-            ),
-            Rect::new(r.x + 22., y, r.w - 44., 38.),
-            ts(assets, 18., 500),
+            &item.title,
+            Rect::new(r.x + 22., y, r.w - 44., 40.),
+            title_style,
             WHITE,
             false,
         );
+        let description = plain_news_text(&item.description);
+        if !description.is_empty() {
+            let description_style = ts(assets, 13., 500).leading(1.16);
+            out.text(
+                description,
+                Rect::new(r.x + 22., y + 42., r.w - 44., 32.),
+                description_style,
+                c(0xffffff, 0.72),
+                false,
+            );
+        }
     }
 }
 
@@ -1882,7 +2458,7 @@ fn smart_block(
             out.glass(r, RADIUS);
             let Some(e) = smart_devices(state).first().copied() else {
                 out.text(
-                    "No devices yet",
+                    state.preferences.language.t("noDevicesYet"),
                     Rect::new(r.x + 22., r.y + r.h / 2. - 14., r.w - 44., 28.),
                     ts(assets, 20., 500),
                     c(0xffffff, 0.7),
@@ -2269,6 +2845,9 @@ pub(super) fn detail(out: &mut Scene, state: &State, assets: &Assets) {
         Detail::Crypto { coin } => crypto_detail(out, state, assets, coin),
         Detail::Vietnam => vietnam_detail(out, state, assets),
         Detail::News { feed } => news_detail(out, state, assets, feed),
+        Detail::NewsAll => news_all_detail(out, state, assets),
+        Detail::NewsArticle { index } => news_article_detail(out, state, assets, index),
+        Detail::NewsDigest => news_digest_detail(out, state, assets),
     }
     if let Some(opened) = state.widget_detail_started
         && !state.preferences.reduced_motion
@@ -2284,12 +2863,13 @@ fn vietnam_detail(out: &mut Scene, state: &State, assets: &Assets) {
     out.glass(panel, 40.);
     close(out, state, assets, 1744., 96.);
     out.text(
-        "Vietnam market",
+        state.preferences.language.t("vnMarket"),
         Rect::new(112., 100., 900., 64.),
         td(assets, 46.),
         WHITE,
         false,
     );
+    let lang = state.preferences.language;
     use crate::widgets_vn::data::{
         FUEL_TTL, FX_TTL, GOLD_TTL, MAX_FUEL_AGE, MAX_FX_AGE, MAX_GOLD_AGE, MAX_STOCKS_AGE,
         stock_ttl,
@@ -2298,7 +2878,7 @@ fn vietnam_detail(out: &mut Scene, state: &State, assets: &Assets) {
         out,
         state,
         assets,
-        "Gold",
+        lang.t("vnGold"),
         "GOLD",
         &state.vn_data.gold,
         GOLD_TTL,
@@ -2309,7 +2889,7 @@ fn vietnam_detail(out: &mut Scene, state: &State, assets: &Assets) {
         out,
         state,
         assets,
-        "Fuel",
+        lang.t("vnFuel"),
         "FUEL",
         &state.vn_data.fuel,
         FUEL_TTL,
@@ -2320,7 +2900,7 @@ fn vietnam_detail(out: &mut Scene, state: &State, assets: &Assets) {
         out,
         state,
         assets,
-        "Exchange rates",
+        lang.t("vnExchange"),
         "USD",
         &state.vn_data.fx,
         FX_TTL,
@@ -2331,7 +2911,7 @@ fn vietnam_detail(out: &mut Scene, state: &State, assets: &Assets) {
         out,
         state,
         assets,
-        "Stocks",
+        lang.t("vnStocks"),
         "STOCKS",
         &state.vn_data.stocks,
         stock_ttl(now_unix()),
@@ -2352,7 +2932,7 @@ fn vn_detail_row<T>(
     index: usize,
 ) {
     let y = 220. + index as f32 * 170.;
-    let (status, color) = vn_status(snapshot, ttl, max_age);
+    let (status, color) = vn_status(state.preferences.language, snapshot, ttl, max_age);
     out.text(
         title,
         Rect::new(112., y, 520., 46.),
@@ -2455,6 +3035,7 @@ fn news_detail(out: &mut Scene, state: &State, assets: &Assets, feed_index: usiz
         return;
     };
     let (status, color) = vn_status(
+        state.preferences.language,
         snapshot,
         std::time::Duration::from_secs(20 * 60),
         std::time::Duration::from_secs(48 * 60 * 60),
@@ -2495,26 +3076,486 @@ fn news_detail(out: &mut Scene, state: &State, assets: &Assets, feed_index: usiz
         );
         return;
     };
-    for (index, item) in cached.value.iter().take(12).enumerate() {
-        let y = 270. + index as f32 * 60.;
-        let thumbnail = Rect::new(112., y, 92., 52.);
+    for (index, item) in cached.value.iter().take(8).enumerate() {
+        let y = 270. + index as f32 * 92.;
+        let thumbnail = Rect::new(112., y + 4., 88., 70.);
         if let Some(path) = item.cached_thumbnail.as_ref() {
             out.image(path.clone(), thumbnail, 8., false);
         } else {
             out.shape(thumbnail, 8., c(0xffffff, 0.06));
         }
+        let tx = 216.;
+        let tw = 1490.;
+        // Title: at least two lines, ellipsized only beyond them.
+        let title_style = ts(assets, 20., 500).leading(1.16);
         out.text(
-            crate::view::tvos_settings_view::ellipsis_for_smart(
-                assets,
-                &item.title,
-                ts(assets, 22., 500),
-                1450.,
-            ),
-            Rect::new(232., y + 6., 1450., 38.),
-            ts(assets, 22., 500),
+            &item.title,
+            Rect::new(tx, y + 4., tw, 48.),
+            title_style,
             WHITE,
             false,
         );
+        // Short description: at least two lines, ellipsized only beyond them.
+        let blurb = plain_news_text(&item.description);
+        if !blurb.is_empty() {
+            let desc_style = ts(assets, 13., 500).leading(1.18);
+            out.text(
+                &blurb,
+                Rect::new(tx, y + 52., tw, 34.),
+                desc_style,
+                c(0xffffff, 0.74),
+                false,
+            );
+        }
+    }
+}
+
+fn news_all_detail(out: &mut Scene, state: &State, assets: &Assets) {
+    let panel = Rect::new(48., 48., 1824., 984.);
+    out.shadow(panel, 40., 80., 30., 0.5);
+    out.glass(panel, 40.);
+    close(out, state, assets, 1744., 96.);
+    let language = state.preferences.language;
+    out.text(
+        language.t("newsAll"),
+        Rect::new(112., 100., 700., 64.),
+        td(assets, 46.),
+        WHITE,
+        false,
+    );
+    let news = state.news_items();
+    if news.is_empty() {
+        out.text(
+            language.t("newsEmpty"),
+            Rect::new(112., 220., 1500., 50.),
+            ts(assets, 28., 500),
+            c(0xffffff, 0.78),
+            false,
+        );
+        return;
+    }
+    let now = now_unix();
+    // CSS-grid style auto-fill columns over every fetched RSS item: the content
+    // is taller than the panel, so it reflows across as many columns as the
+    // width allows and scrolls with the mouse wheel (never a fixed count).
+    let layout = news_all_layout(state, assets);
+    let scroll = state.news_all_scroll;
+    let clip = Rect::new(
+        layout.left - 40.,
+        layout.top - 6.,
+        1656. + 80.,
+        layout.viewport_h + 12.,
+    );
+    out.draw.push(Draw::Clip(Some(clip)));
+    for i in 0..layout.count {
+        let (x, y, w, h) = layout.cell(i);
+        let row_y = y - scroll;
+        // Cull rows scrolled fully out of the visible band.
+        if row_y + h < clip.y || row_y > clip.y + clip.h {
+            continue;
+        }
+        let (feed, item) = &news[i];
+        news_list_row(
+            out,
+            state,
+            assets,
+            feed,
+            item,
+            Rect::new(x, row_y, w, h),
+            now,
+        );
+    }
+    out.draw.push(Draw::Clip(None));
+}
+
+pub(super) fn news_all_layout(
+    state: &State,
+    assets: &Assets,
+) -> crate::widgets_state::NewsAllLayout {
+    let items = state.news_items();
+    let base = crate::widgets_state::NewsAllLayout::new(items.len());
+    let text_w = base.col_w - 128.;
+    let title_style = ts(assets, 14., 600).leading(1.12);
+    let desc_style = ts(assets, 11.5, 500).leading(1.18);
+    let mut row_heights: Vec<f32> = vec![108.0; items.len().div_ceil(base.cols).max(1)];
+    for (index, (_, item)) in items.iter().enumerate() {
+        let title_h = assets.lines(&item.title, title_style, text_w).max(1) as f32
+            * title_style.size
+            * title_style.line_height
+            + 1.;
+        let description = plain_news_text(&item.description);
+        let desc_h = if description.is_empty() {
+            0.
+        } else {
+            assets.lines(&description, desc_style, text_w).max(1) as f32
+                * desc_style.size
+                * desc_style.line_height
+                + 1.
+        };
+        let needed_h = (37. + title_h + desc_h).max(108.);
+        let row = index / base.cols;
+        row_heights[row] = row_heights[row].max(needed_h);
+    }
+    crate::widgets_state::NewsAllLayout::with_row_heights(items.len(), row_heights)
+}
+
+/// A wrapped list row: image, full title and description, plus relative time.
+fn news_list_row(
+    out: &mut Scene,
+    state: &State,
+    assets: &Assets,
+    _feed: &crate::widgets_vn::rss::Feed,
+    item: &crate::widgets_vn::rss::Item,
+    r: Rect,
+    now: u64,
+) {
+    out.shape(r, 14., c(0xffffff, 0.05));
+    out.border(r, 14., 1., c(0xffffff, 0.08));
+    let thumb = Rect::new(r.x + 10., r.y + 9., 96., r.h - 18.);
+    if let Some(path) = item.cached_thumbnail.as_ref() {
+        out.image(path.clone(), thumb, 8., false);
+    } else {
+        out.shape(thumb, 8., c(0xffffff, 0.06));
+    }
+    let tx = thumb.x + thumb.w + 12.;
+    let tw = r.x + r.w - tx - 10.;
+    let title_style = ts(assets, 14., 600).leading(1.12);
+    let title_h = assets.lines(&item.title, title_style, tw).max(1) as f32
+        * title_style.size
+        * title_style.line_height
+        + 1.;
+    out.text(
+        &item.title,
+        Rect::new(tx, r.y + 9., tw, title_h),
+        title_style,
+        WHITE,
+        false,
+    );
+    let blurb = plain_news_text(&item.description);
+    if !blurb.is_empty() {
+        let desc_style = ts(assets, 11.5, 500).leading(1.18);
+        let desc_h = assets.lines(&blurb, desc_style, tw).max(1) as f32
+            * desc_style.size
+            * desc_style.line_height
+            + 1.;
+        out.text(
+            &blurb,
+            Rect::new(tx, r.y + 9. + title_h + 4., tw, desc_h),
+            desc_style,
+            c(0xffffff, 0.74),
+            false,
+        );
+    }
+    // Live relative timestamp pinned to the bottom of the row.
+    let ago = news_ago(&item.published, state.preferences.language, now);
+    out.text(
+        &ago,
+        Rect::new(tx, r.y + r.h - 20., tw, 15.),
+        ts(assets, 10.5, 600),
+        c(0x8fe3a8, 0.9),
+        false,
+    );
+    // Read-only list row: content is shown inline in the shared panel.
+}
+
+/// Live relative time for an RSS `pubDate` (RFC 2822 or ISO-8601): minutes,
+/// hours, or the localized date once it is a day old. Falls back to the raw
+/// value when it cannot be parsed.
+fn news_ago(published: &str, lang: crate::i18n::Language, now: u64) -> String {
+    use time::format_description::well_known::{Rfc2822, Rfc3339};
+    let parsed = time::OffsetDateTime::parse(published, &Rfc3339)
+        .or_else(|_| time::OffsetDateTime::parse(published, &Rfc2822))
+        .ok();
+    let Some(secs) = parsed.map(|dt| (now as i64) - dt.unix_timestamp()) else {
+        return published.to_string();
+    };
+    if secs < 0 {
+        return lang.t("newsJustNow").to_owned();
+    }
+    let minutes = secs / 60;
+    if minutes < 60 {
+        if minutes == 0 {
+            return lang.t("newsJustNow").to_owned();
+        }
+        return lang.format("newsAgoMinutes", &[("n", &minutes.to_string())]);
+    }
+    let hours = secs / 3600;
+    if hours < 24 {
+        return lang.format("newsAgoHours", &[("n", &hours.to_string())]);
+    }
+    // A day or more: use the system's own localized date format.
+    parsed
+        .and_then(|dt| Some(lang.date(dt)))
+        .unwrap_or_else(|| published.to_string())
+}
+
+fn news_digest_detail(out: &mut Scene, state: &State, assets: &Assets) {
+    let panel = Rect::new(48., 48., 1824., 984.);
+    out.shadow(panel, 40., 80., 30., 0.5);
+    out.glass(panel, 40.);
+    close(out, state, assets, 1744., 96.);
+    let lang = state.preferences.language;
+    out.text(
+        lang.t("newsAll"),
+        Rect::new(112., 100., 900., 64.),
+        td(assets, 46.),
+        WHITE,
+        false,
+    );
+
+    // Read-aloud controls top-right: Read/Stop, driven by the live TTS flag.
+    let reading = state.tts_reading;
+    let play_r = Rect::new(1500., 108., 150., 48.);
+    let stop_r = Rect::new(1662., 108., 106., 48.);
+    news_pill(
+        out,
+        state,
+        assets,
+        play_r,
+        &Target::NewsDigestPlay,
+        &lang.t("newsTtsPlay"),
+        Some("play"),
+    );
+    // The Stop pill is only an active control while reading.
+    out.shape(stop_r, stop_r.h / 2., c(0x10151c, 0.76));
+    out.border(stop_r, stop_r.h / 2., 1., c(0xffffff, 0.13));
+    if reading {
+        let _ = choice(out, state, stop_r, stop_r.h / 2., false, state.focus_level(&Target::NewsDigestStop));
+        out.icon(
+            assets,
+            "pause",
+            Rect::new(stop_r.x + 12., stop_r.y + (stop_r.h - 18.) / 2., 18., 18.),
+            c(0xffffff, 0.9),
+        );
+        out.text(
+            lang.t("newsTtsStop"),
+            Rect::new(stop_r.x + 36., stop_r.y + (stop_r.h - 20.) / 2., stop_r.w - 48., 20.),
+            ts(assets, 14., 600),
+            c(0xffffff, 0.9),
+            false,
+        );
+        out.control(Target::NewsDigestStop, stop_r, false);
+    } else {
+        out.text(
+            lang.t("newsTtsReading"),
+            Rect::new(stop_r.x + 12., stop_r.y + (stop_r.h - 20.) / 2., stop_r.w - 24., 20.),
+            ts(assets, 13., 500),
+            c(0xffffff, 0.4),
+            false,
+        );
+    }
+
+    let items = state.news_items();
+    if items.is_empty() {
+        out.text(
+            lang.t("newsEmpty"),
+            Rect::new(112., 220., 1500., 50.),
+            ts(assets, 28., 500),
+            c(0xffffff, 0.78),
+            false,
+        );
+        return;
+    }
+
+    // Left column: the latest RSS headlines, without a generated summary.
+    let intro = lang.format(
+        "newsSummaryIntro",
+        &[("count", &items.len().to_string())],
+    );
+    out.text(
+        &intro,
+        Rect::new(112., 210., 1000., 40.),
+        ts(assets, 22., 600),
+        c(0xffffff, 0.85),
+        false,
+    );
+    let x = 112.;
+    let w = 1000.;
+    let mut y = 268.;
+    for (feed, item) in items.iter().take(5) {
+        out.text(
+            &item.title,
+            Rect::new(x, y, w, 40.),
+            ts(assets, 18., 550).leading(1.15),
+            WHITE,
+            false,
+        );
+
+        out.text(
+            &feed.title,
+            Rect::new(x + 16., y + 40., w - 56., 20.),
+            ts(assets, 13., 500),
+            c(0x8fe3a8, 0.9),
+            false,
+        );
+        y += 40. + 20. + 14.;
+    }
+
+    // Right column: the source-distribution chart (headlines per source).
+    let counts = state.news_source_counts();
+    let cx = 1180.;
+    let cw = 588.;
+    out.text(
+        lang.t("newsChartTitle"),
+        Rect::new(cx, 210., cw, 32.),
+        ts(assets, 18., 700),
+        c(0xffffff, 0.9),
+        false,
+    );
+    let max = counts.iter().map(|(_, _, n)| *n).max().unwrap_or(1).max(1);
+    let bar_top = 264.;
+    let bar_gap = 18.;
+    let bar_h = 30.;
+    for (i, (_id, name, n)) in counts.iter().take(5).enumerate() {
+        let by = bar_top + i as f32 * (bar_h + bar_gap + 22.);
+        // Source label above the bar.
+        out.text(
+            crate::view::tvos_settings_view::ellipsis_for_smart(
+                assets,
+                name,
+                ts(assets, 14., 600),
+                cw - 70.,
+            ),
+            Rect::new(cx, by, cw - 70., 20.),
+            ts(assets, 14., 600),
+            c(0xffffff, 0.7),
+            false,
+        );
+        // Count to the right of the bar.
+        out.text(
+            &n.to_string(),
+            Rect::new(cx + cw - 44., by, 40., 20.),
+            ts(assets, 14., 700).right(),
+            c(0xffffff, 0.9),
+            false,
+        );
+        // The bar itself: filled width proportional to the count.
+        let track = Rect::new(cx, by + 24., cw, 12.);
+        out.shape(track, 6., c(0xffffff, 0.08));
+        let fill_w = (cw * *n as f32 / max as f32).max(8.);
+        out.shape(
+            Rect::new(cx, by + 24., fill_w, 12.),
+            6.,
+            c(0x8fe3a8, 0.95),
+        );
+    }
+}
+
+fn news_article_detail(out: &mut Scene, state: &State, assets: &Assets, index: usize) {
+    let panel = Rect::new(48., 48., 1824., 984.);
+    out.shadow(panel, 40., 80., 30., 0.5);
+    out.glass(panel, 40.);
+    close(out, state, assets, 1744., 96.);
+    let news = state.news_items();
+    let Some((feed, item)) = news.get(index) else {
+        out.text(
+            state.preferences.language.t("newsUnavailable"),
+            Rect::new(112., 220., 1500., 50.),
+            ts(assets, 28., 500),
+            c(0xffffff, 0.78),
+            false,
+        );
+        return;
+    };
+    let image = Rect::new(112., 176., 760., 428.);
+    out.shape(image, 24., c(0x0c1016, 0.96));
+    if let Some(path) = item.cached_thumbnail.as_ref() {
+        out.image(path.clone(), image, 24., false);
+    } else {
+        news_placeholder(out, assets, feed, image, true);
+    }
+    let source_style = ts(assets, 17., 600);
+    let source = crate::view::tvos_settings_view::ellipsis_for_smart(
+        assets,
+        &feed.title,
+        source_style,
+        700.,
+    );
+    let source_w = width(assets, &source, source_style) + 22.;
+    out.shape(
+        Rect::new(image.x + 16., image.y + 16., source_w, 30.),
+        15.,
+        c(0, 0.58),
+    );
+    out.text(
+        &source,
+        Rect::new(image.x + 27., image.y + 21., source_w, 22.),
+        source_style,
+        c(0xffffff, 0.92),
+        false,
+    );
+
+    let x = 912.;
+    let w = 880.;
+    if !item.published.is_empty() {
+        out.text(
+            &item.published,
+            Rect::new(x, 178., w, 24.),
+            ts(assets, 16., 500),
+            c(0xffffff, 0.5),
+            false,
+        );
+    }
+    out.text(
+        &item.title,
+        Rect::new(x, 208., w, 190.),
+        ts(assets, 34., 700).leading(1.14),
+        WHITE,
+        false,
+    );
+    let description = plain_news_text(&item.description);
+    if description.is_empty() {
+        out.text(
+            &item.title,
+            Rect::new(x, 430., w, 520.),
+            ts(assets, 22., 500).leading(1.45),
+            c(0xffffff, 0.86),
+            false,
+        );
+    } else {
+        out.text(
+            description,
+            Rect::new(x, 430., w, 520.),
+            ts(assets, 22., 500).leading(1.45),
+            c(0xffffff, 0.86),
+            false,
+        );
+    }
+    // The reading popup is summary-only: the native renderer cannot host the
+    // article's iframe, and most sources block X-Frame-Options/CSP framing.
+    // Offer the external browser as the fallback to read the full story.
+    let link_ok = item.link.trim().starts_with("http");
+    if link_ok {
+        let label = state.preferences.language.t("newsOpenBrowser");
+        let hint = state.preferences.language.t("newsOpenBrowserHint");
+        let pill = Rect::new(x, 948., w, 64.);
+        let level = state.focus_level(&Target::NewsOpenBrowser);
+        out.shape(pill, 32., c(0x10151c, 0.76));
+        out.border(pill, 32., 1., c(0xffffff, 0.13));
+        let _ = choice(out, state, pill, 32., false, level);
+        let ink = blend(c(0xffffff, 0.9), accent_ink(state), level);
+        out.icon(
+            assets,
+            "globe",
+            Rect::new(pill.x + 20., pill.y + (pill.h - 24.) / 2., 24., 24.),
+            ink,
+        );
+        out.text(
+            label,
+            Rect::new(pill.x + 54., pill.y + (pill.h - 26.) / 2., pill.w - 54. - 40., 26.),
+            ts(assets, 20., 650),
+            ink,
+            false,
+        );
+        out.text(
+            crate::view::tvos_settings_view::ellipsis_for_smart(assets, &hint, ts(assets, 15., 500), pill.w - 60.),
+            Rect::new(pill.x + 54., pill.y + pill.h - 20., pill.w - 60., 16.),
+            ts(assets, 15., 500),
+            c(0xffffff, 0.55 + 0.1 * level),
+            false,
+        );
+        out.control(Target::NewsOpenBrowser, pill, false);
+        out.focus_ring(pill, 32., level, state);
     }
 }
 
@@ -2648,12 +3689,17 @@ fn weather_detail(out: &mut Scene, state: &State, assets: &Assets, tab: usize) {
         c(0x0a0e18, 0.),
         c(0x0a0e18, 0.55),
     ));
+    let lang = state.preferences.language;
     close(out, state, assets, 1744., 112.);
     tabs(
         out,
         state,
         assets,
-        &["Today", "Tomorrow", "10 days"],
+        &[
+            lang.t("weatherToday"),
+            lang.t("weatherTomorrow"),
+            lang.t("weatherTenDays"),
+        ],
         tab,
         112.,
         420.,
@@ -2690,7 +3736,11 @@ fn weather_detail(out: &mut Scene, state: &State, assets: &Assets, tab: usize) {
     if let Some(f) = f
         && f.feels_like.is_finite()
     {
-        line = format!("{line}  ·  Feels like {}", temp(state, f.feels_like));
+        let feels = lang.format(
+            "weatherFeelsLike",
+            &[("temp", &temp(state, f.feels_like))],
+        );
+        line = format!("{line}  ·  {feels}");
     }
     lifted(
         out,
@@ -2710,7 +3760,7 @@ fn weather_detail(out: &mut Scene, state: &State, assets: &Assets, tab: usize) {
     plate(out, hourly);
     let Some(f) = f else {
         out.text(
-            "Updating forecast",
+            lang.t("weatherUpdating"),
             Rect::new(hourly.x + 28., hourly.y + 120., 600., 34.),
             ts(assets, 24., 500),
             c(0xffffff, 0.8),
@@ -2723,9 +3773,9 @@ fn weather_detail(out: &mut Scene, state: &State, assets: &Assets, tab: usize) {
         assets,
         "clock",
         if tab == 2 {
-            "10-DAY FORECAST"
+            lang.t("weatherTenDay")
         } else {
-            "HOURLY FORECAST"
+            lang.t("weatherHourly")
         },
         hourly.x + 28.,
         hourly.y + 20.,
@@ -2736,8 +3786,11 @@ fn weather_detail(out: &mut Scene, state: &State, assets: &Assets, tab: usize) {
             .iter()
             .find(|h| h.day == if tab == 1 { 1 } else { 0 } && h.rain_chance >= 50.);
         match rainy {
-            Some(h) => format!("Rain likely from {:02}:00", h.hour),
-            None => "No rain expected".to_owned(),
+            Some(h) => lang.format(
+                "weatherRainLikely",
+                &[("time", &format!("{:02}:00", h.hour))],
+            ),
+            None => lang.t("weatherNoRain").to_owned(),
         }
     };
     if tab != 2 {
@@ -2759,7 +3812,7 @@ fn weather_detail(out: &mut Scene, state: &State, assets: &Assets, tab: usize) {
             .map(|(i, d)| {
                 (
                     if i == 0 {
-                        "Today".into()
+                        lang.t("weatherToday").to_owned()
                     } else {
                         w::WEEKDAYS[d.weekday as usize % 7].into()
                     },
@@ -2789,7 +3842,7 @@ fn weather_detail(out: &mut Scene, state: &State, assets: &Assets, tab: usize) {
                 .map(|(i, h)| {
                     (
                         if i == 0 && tab == 0 {
-                            "Now".into()
+                            lang.t("weatherNow").to_owned()
                         } else {
                             format!("{:02}", h.hour)
                         },
@@ -2856,7 +3909,7 @@ fn weather_detail(out: &mut Scene, state: &State, assets: &Assets, tab: usize) {
         out,
         assets,
         "list",
-        "7-DAY FORECAST",
+        lang.t("weatherSevenDay"),
         week.x + 26.,
         week.y + 22.,
     );

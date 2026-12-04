@@ -196,6 +196,9 @@ pub fn coin(symbol: &str) -> (&'static str, u32, &'static str) {
 }
 pub const QUOTES: [&str; 3] = ["USD", "EUR", "USDT"];
 pub const REFRESH_CHOICES: [u32; 4] = [15, 30, 60, 300];
+/// Home news refresh periods, in minutes (1 to 30 in steps of five).
+pub const NEWS_REFRESH_CHOICES: [u8; 7] = [1, 5, 10, 15, 20, 25, 30];
+pub const NEWS_REFRESH_DEFAULT: u8 = 20;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -210,6 +213,8 @@ pub struct WidgetPrefs {
     pub quote: String,
     pub period: Period,
     pub refresh_seconds: u32,
+    /// Home news module refresh period, in minutes.
+    pub news_refresh_minutes: u8,
     /// HDMI M widget input id; empty = the first connected input.
     pub hdmi_input: String,
     pub hdmi_live: bool,
@@ -245,6 +250,7 @@ impl Default for WidgetPrefs {
             quote: "USD".into(),
             period: Period::Day,
             refresh_seconds: 30,
+            news_refresh_minutes: NEWS_REFRESH_DEFAULT,
             hdmi_input: String::new(),
             hdmi_live: true,
             hdmi_hide_no_signal: false,
@@ -297,6 +303,9 @@ impl WidgetPrefs {
         }
         if !REFRESH_CHOICES.contains(&self.refresh_seconds) {
             self.refresh_seconds = 30;
+        }
+        if !NEWS_REFRESH_CHOICES.contains(&self.news_refresh_minutes) {
+            self.news_refresh_minutes = NEWS_REFRESH_DEFAULT;
         }
         let mut symbols = HashSet::new();
         self.vn_watchlist.retain_mut(|symbol| {
@@ -393,6 +402,14 @@ pub enum Detail {
     News {
         feed: usize,
     },
+    /// Every aggregated news item, paged inside the shared detail panel.
+    NewsAll,
+    /// One news item from the aggregated list, as a reading page.
+    NewsArticle {
+        index: usize,
+    },
+    /// RSS headline/source overview with a source chart and read-aloud controls.
+    NewsDigest,
 }
 
 /// Home edit mode; `grab` is the block the pointer carries.

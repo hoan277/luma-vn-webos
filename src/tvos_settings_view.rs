@@ -246,7 +246,7 @@ pub(super) fn cell(
             );
             let start = r.x + S32 + assets.width(&prefix, style);
             out.text(
-                "Connected",
+                state.preferences.language.t("connected"),
                 Rect::new(start, baseline, 170., 34.),
                 style,
                 c(0x30d158, 1.),
@@ -306,7 +306,10 @@ fn back_button(out: &mut Scene, state: &State, assets: &Assets) {
     if state.settings_level == SettingsLevel::Root && state.subpage.is_none() {
         return;
     }
-    let r = Rect::new(LEFT + S24, TOP + S24, BACK_SIZE, BACK_SIZE);
+    // The back arrow sits at the top-right of the preview panel, at the seam
+    // with the settings menu list, so it reads as "back to the menus" rather
+    // than being anchored to the far-left edge.
+    let r = Rect::new(LEFT + LEFT_W - S24 - BACK_SIZE, TOP + S24, BACK_SIZE, BACK_SIZE);
     let (active, t) = focus(state, &Target::SettingsBack, r, 0.);
     out.shadow(active, r.h / 2., S16, S8, 0.20);
     out.shape(active, r.h / 2., c(0xffffff, 0.07));
@@ -485,30 +488,31 @@ fn art_preview(
     );
 }
 fn root(out: &mut Scene, state: &State, assets: &Assets) {
+    let lang = state.preferences.language;
     panels(out, ROOT_HEIGHT);
     let selected = match state.focus {
         Target::Sidebar(n) => n.min(7),
         _ => state.section.min(7),
     };
     let names = [
-        "General",
-        "Wallpaper",
-        "Widgets",
-        "Inputs",
-        "Smart Home",
-        "System",
-        "Appearance",
-        "Stacks",
+        lang.t("sectionGeneral"),
+        lang.t("sectionWallpaper"),
+        lang.t("sectionWidgets"),
+        lang.t("sectionInputs"),
+        lang.t("sectionSmartHome"),
+        lang.t("sectionSystem"),
+        lang.t("sectionAppearance"),
+        lang.t("sectionStacks"),
     ];
     let hints = [
-        "Language, clock and motion",
-        "Video wallpaper collection",
-        "Weather, crypto, HDMI and Smart Home on Home",
-        "Connected HDMI devices",
-        "Home Assistant devices",
-        "Device and launcher controls",
-        "Accent color and highlights",
-        "Rows of media on Home",
+        lang.t("sectionGeneralHint"),
+        lang.t("sectionWallpaperHint"),
+        lang.t("sectionWidgetsHint"),
+        lang.t("sectionInputsHint"),
+        lang.t("sectionSmartHomeHint"),
+        lang.t("sectionSystemHint"),
+        lang.t("sectionAppearanceHint"),
+        lang.t("sectionStacksHint"),
     ];
     let widgets = &state.preferences.widgets;
     let shown = widgets
@@ -989,15 +993,18 @@ fn font_gallery(out: &mut Scene, state: &State, assets: &Assets, heading: bool) 
 
 fn ui_resolution_gallery(out: &mut Scene, state: &State, assets: &Assets) {
     use crate::model::UiResolution;
+    let lang = state.preferences.language;
     panels(out, MAX_HEIGHT);
     let start = out.draw.len();
+    let ui_value = state.preferences.ui_resolution_value();
+    let ui_now = lang.format("nowPrefix", &[("value", &ui_value)]);
     art_preview(
         out,
         state,
         assets,
         Art::Appearance,
-        "UI resolution",
-        &format!("Now {}", state.preferences.ui_resolution_value()),
+        lang.t("uiResolution"),
+        &ui_now,
         MAX_HEIGHT,
     );
     out.settings_sidebar_range = start..out.draw.len();
@@ -1028,6 +1035,7 @@ fn ui_resolution_gallery(out: &mut Scene, state: &State, assets: &Assets) {
 
 fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
     use crate::model::{ACCENT_GRADIENTS, ACCENT_SOLIDS};
+    let lang = state.preferences.language;
     // The glass panel never exceeds the 1080p safe area; ONLY its content scrolls.
     panels(out, MAX_HEIGHT);
     let accent = &state.preferences.accent;
@@ -1047,7 +1055,7 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
     let row_alpha = |row_y: f32| ((row_y - clip_top) / 24.).clamp(0., 1.);
     let color_start = out.draw.len();
     out.text(
-        "COLOR",
+        lang.t("colorLabel"),
         Rect::new(x + S8, y, WIDTH - 2. * S32, 40.),
         text(25., 600, 0.03),
         c(0xffffff, 0.55),
@@ -1143,16 +1151,16 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
     // Exactly 44px between swatch row and toggle group title.
     let opt_y = grad_y + 58. + 72. + 44.;
     out.text(
-        "USE ACCENT FOR",
+        lang.t("useAccentFor"),
         Rect::new(x + S8, opt_y, WIDTH - 2. * S32, 40.),
         text(25., 600, 0.03),
         c(0xffffff, 0.55),
         false,
     );
     for (i, (title, enabled)) in [
-        ("Focus ring", accent.use_focus),
-        ("Navigation", accent.use_nav),
-        ("Headline word", accent.use_headline),
+        (lang.t("accentFocusRing"), accent.use_focus),
+        (lang.t("accentNavigation"), accent.use_nav),
+        (lang.t("accentHeadlineWord"), accent.use_headline),
     ]
     .iter()
     .enumerate()
@@ -1165,7 +1173,11 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
             Rect::new(x, opt_y + 44. + i as f32 * 92., WIDTH - 2. * S32, 80.),
             CellContent {
                 name: title,
-                value: Some(if *enabled { "On" } else { "Off" }),
+                value: Some(if *enabled {
+                    lang.t("stateOn")
+                } else {
+                    lang.t("stateOff")
+                }),
                 desc: None,
                 chevron: false,
                 checked: false,
@@ -1295,11 +1307,11 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
         Target::UiSounds,
         Rect::new(x, opt_y + 44. + 10. * 92., WIDTH - 2. * S32, ROW_HEIGHT),
         CellContent {
-            name: "Navigation sounds",
+            name: lang.t("navSounds"),
             value: Some(if state.preferences.ui_sounds {
-                "On"
+                lang.t("stateOn")
             } else {
-                "Off"
+                lang.t("stateOff")
             }),
             desc: None,
             chevron: false,
@@ -1308,8 +1320,8 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
         },
     );
     let screensaver = match state.preferences.screensaver_minutes {
-        0 => "Off".to_owned(),
-        m => format!("After {m} min"),
+        0 => lang.t("stateOff").to_owned(),
+        m => lang.format("screensaverAfter", &[("value", &m.to_string())]),
     };
     cell(
         out,
@@ -1318,7 +1330,7 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
         Target::Screensaver,
         Rect::new(x, opt_y + 44. + 11. * 92., WIDTH - 2. * S32, ROW_HEIGHT),
         CellContent {
-            name: "Screensaver",
+            name: lang.t("screensaver"),
             value: Some(&screensaver),
             desc: None,
             chevron: false,
@@ -1334,7 +1346,7 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
         Target::InterfaceScale,
         Rect::new(x, opt_y + 44. + 12. * 92., WIDTH - 2. * S32, ROW_HEIGHT),
         CellContent {
-            name: "Interface scale",
+            name: lang.t("interfaceScale"),
             value: Some(&interface_scale),
             desc: None,
             chevron: false,
@@ -1349,7 +1361,7 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
         Target::HomeMode,
         Rect::new(x, opt_y + 44. + 13. * 92., WIDTH - 2. * S32, ROW_HEIGHT),
         CellContent {
-            name: "Home your way",
+            name: lang.t("homeYourWay"),
             value: Some(state.preferences.home_mode.label()),
             desc: None,
             chevron: false,
@@ -1365,7 +1377,7 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
         Target::UiResolutionOpen,
         Rect::new(x, opt_y + 44. + 3. * 92., WIDTH - 2. * S32, ROW_HEIGHT),
         CellContent {
-            name: "UI resolution",
+            name: lang.t("uiResolution"),
             value: Some(&selected_resolution),
             desc: None,
             chevron: true,
@@ -1507,15 +1519,15 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
         false,
     );
     let enabled = [
-        (accent.use_focus, "focus ring"),
-        (accent.use_nav, "navigation"),
-        (accent.use_headline, "headline"),
+        (accent.use_focus, lang.t("accentFocusRing")),
+        (accent.use_nav, lang.t("accentNavigation")),
+        (accent.use_headline, lang.t("accentHeadlineWord")),
     ]
     .iter()
     .filter_map(|(on, label)| on.then_some(*label))
     .collect::<Vec<_>>();
     let summary = if enabled.is_empty() {
-        "No UI highlights".into()
+        lang.t("noUiHighlights").to_owned()
     } else {
         enabled.join(", ")
     };
@@ -1523,9 +1535,9 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
         format!(
             "{} · {}",
             if accent.kind == "gradient" {
-                "Gradient"
+                lang.t("gradient")
             } else {
-                "Color"
+                lang.t("colorLabel")
             },
             summary
         ),
@@ -1538,6 +1550,7 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
 }
 
 fn stacks_list(out: &mut Scene, state: &State, assets: &Assets) {
+    let lang = state.preferences.language;
     let n = state.preferences.stacks.len();
     panels(out, MAX_HEIGHT);
     let start = out.draw.len();
@@ -1546,8 +1559,8 @@ fn stacks_list(out: &mut Scene, state: &State, assets: &Assets) {
         state,
         assets,
         Art::Stacks,
-        "Stacks",
-        "Rows under Favorites, top to bottom",
+        lang.t("sectionStacks"),
+        lang.t("stacksDetail"),
         MAX_HEIGHT,
     );
     out.settings_sidebar_range = start..out.draw.len();
@@ -1562,7 +1575,11 @@ fn stacks_list(out: &mut Scene, state: &State, assets: &Assets) {
             scrolled_cell(state, i),
             CellContent {
                 name: &stack.name,
-                value: Some(if stack.show { &detail } else { "Hidden" }),
+                value: Some(if stack.show {
+                    &detail
+                } else {
+                    lang.t("hidden")
+                }),
                 desc: None,
                 chevron: true,
                 checked: false,
@@ -1577,7 +1594,7 @@ fn stacks_list(out: &mut Scene, state: &State, assets: &Assets) {
         Target::StackRow(n),
         scrolled_cell(state, n),
         CellContent {
-            name: "Add Stack",
+            name: lang.t("addStack"),
             value: None,
             desc: None,
             chevron: true,
@@ -1589,6 +1606,7 @@ fn stacks_list(out: &mut Scene, state: &State, assets: &Assets) {
 }
 
 fn stack_add(out: &mut Scene, state: &State, assets: &Assets) {
+    let lang = state.preferences.language;
     panels(out, MAX_HEIGHT);
     let start = out.draw.len();
     art_preview(
@@ -1596,8 +1614,8 @@ fn stack_add(out: &mut Scene, state: &State, assets: &Assets) {
         state,
         assets,
         Art::Stacks,
-        "Add Stack",
-        "Choose where the row comes from",
+        lang.t("addStack"),
+        lang.t("stackAddSub"),
         MAX_HEIGHT,
     );
     out.settings_sidebar_range = start..out.draw.len();
@@ -1610,7 +1628,7 @@ fn stack_add(out: &mut Scene, state: &State, assets: &Assets) {
             list_cell(i),
             CellContent {
                 name,
-                value: Some(if *ready { "" } else { "Soon" }),
+                value: Some(if *ready { "" } else { lang.t("soon") }),
                 desc: None,
                 chevron: *ready,
                 checked: false,
@@ -1654,20 +1672,21 @@ fn moonlight_brand_preview(out: &mut Scene, assets: &Assets, name: &str, detail:
     );
 }
 fn moonlight_hosts(out: &mut Scene, state: &State, assets: &Assets) {
+    let lang = state.preferences.language;
     panels(out, MAX_HEIGHT);
     let start = out.draw.len();
     moonlight_brand_preview(
         out,
         assets,
         "Moonlight",
-        "Find a Sunshine PC on your network",
+        lang.t("findSunshinePc"),
     );
     out.settings_sidebar_range = start..out.draw.len();
     for (i, host) in state.moonlight_hosts.iter().take(7).enumerate() {
         let detail = if host.online {
-            format!("{} · Online", host.address)
+            format!("{} · {}", host.address, lang.t("connected"))
         } else {
-            format!("{} · Offline", host.address)
+            format!("{} · {}", host.address, lang.t("stateOff"))
         };
         cell(
             out,
@@ -1693,8 +1712,8 @@ fn moonlight_hosts(out: &mut Scene, state: &State, assets: &Assets) {
         Target::MoonlightHost(n),
         list_cell(n),
         CellContent {
-            name: "Enter IP address",
-            value: Some("Manual entry"),
+            name: lang.t("enterIp"),
+            value: Some(lang.t("manualEntry")),
             desc: None,
             chevron: true,
             checked: false,
@@ -1708,8 +1727,8 @@ fn moonlight_hosts(out: &mut Scene, state: &State, assets: &Assets) {
         Target::MoonlightHost(n + 1),
         list_cell(n + 1),
         CellContent {
-            name: "Search again",
-            value: Some("Scan local network"),
+            name: lang.t("searchAgain"),
+            value: Some(lang.t("scanLocal")),
             desc: None,
             chevron: true,
             checked: false,
@@ -1737,23 +1756,24 @@ fn moonlight_hosts(out: &mut Scene, state: &State, assets: &Assets) {
 /// What has to happen before Luma can pair: Luma streams through the Moonlight
 /// app, so that app must be installed, set up and paired with the PC first.
 fn moonlight_steps(out: &mut Scene, state: &State) {
+    let lang = state.preferences.language;
     let apps = &state.inventory.apps;
     let missing = !apps.is_empty() && !apps.iter().any(|a| a.id == "com.limelight.webos");
     let steps = [
         if missing {
-            "1. Install Moonlight from Homebrew Channel. It is not on this TV yet"
+            lang.t("moonlightStep1")
         } else {
-            "1. Install Moonlight from Homebrew Channel"
+            lang.t("moonlightStep1Done")
         },
-        "2. Open Moonlight, pair it with your PC and pick resolution, FPS and bitrate",
-        "3. Come back and pair Luma too. The PC asks for a second PIN",
+        lang.t("moonlightStep2"),
+        lang.t("moonlightStep3"),
     ];
     let line = 44.;
     let x = RIGHT + S32;
     let w = WIDTH - 2. * S32;
     let mut y = TOP + MAX_HEIGHT - S32 - line * steps.len() as f32 - 40.;
     out.text(
-        "BEFORE YOU PAIR",
+        lang.t("beforeYouPair"),
         Rect::new(x, y, w, 32.),
         text(20., 700, 0.06),
         c(0xffffff, 0.6),
@@ -1796,6 +1816,7 @@ fn moonlight_pin_spinner(out: &mut Scene, x: f32, y: f32, state: &State, ink: Co
     }
 }
 fn moonlight_pin(out: &mut Scene, state: &State, assets: &Assets) {
+    let lang = state.preferences.language;
     panels(out, MAX_HEIGHT);
     let start = out.draw.len();
     let host = state.moonlight_retry_host.as_ref();
@@ -1803,8 +1824,8 @@ fn moonlight_pin(out: &mut Scene, state: &State, assets: &Assets) {
     moonlight_brand_preview(
         out,
         assets,
-        &format!("Pair with {name}"),
-        "Luma pairs separately from the Moonlight app",
+        &lang.format("pairWith", &[("name", name)]),
+        lang.t("lumaPairsSeparately"),
     );
     out.settings_sidebar_range = start..out.draw.len();
 
@@ -1813,7 +1834,7 @@ fn moonlight_pin(out: &mut Scene, state: &State, assets: &Assets) {
     let block_h = 76. + S16 + 48. + 40. + 192. + S32 + 64. + 40. + 84.;
     let block_y = TOP + (MAX_HEIGHT - block_h) / 2.;
     out.text(
-        "Enter this PIN in Sunshine",
+        lang.t("enterPinInSunshine"),
         Rect::new(RIGHT + S32, block_y, WIDTH - 2. * S32, 76.),
         TextStyle::new(52.)
             .display(true)
@@ -1822,8 +1843,8 @@ fn moonlight_pin(out: &mut Scene, state: &State, assets: &Assets) {
         WHITE,
         true,
     );
-    let ip = host.map(|h| h.address.as_str()).unwrap_or("your PC");
-    let instructions = format!("Open https://{ip}:47990  ›  PIN, device name Luma");
+    let ip = host.map(|h| h.address.as_str()).unwrap_or_else(|| lang.t("yourPc"));
+    let instructions = lang.format("openPairingUrl", &[("ip", ip)]);
     let instruction_y = block_y + 76. + S16;
     out.text(
         trunc(assets, &instructions, text(25., 500, 0.), WIDTH - 2. * S32),
@@ -1864,20 +1885,20 @@ fn moonlight_pin(out: &mut Scene, state: &State, assets: &Assets) {
         let raw = state
             .moonlight_status
             .as_deref()
-            .unwrap_or("Pairing failed");
+            .unwrap_or_else(|| lang.t("pairingFailed"));
         let reason = raw.split_once(": ").map(|(_, r)| r).unwrap_or(raw);
         (reason.to_owned(), c(0xff6961, 1.))
     } else if paired {
-        (format!("Paired with {name}"), c(0x30d158, 1.))
+        (lang.format("pairedWith", &[("name", name)]), c(0x30d158, 1.))
     } else if state.moonlight_status.as_deref().is_some_and(|v| {
         v.contains("Step 2/")
             || v.contains("Step 3/")
             || v.contains("Step 4/")
             || v.contains("Step 5/")
     }) {
-        ("Connecting…".into(), c(0xffffff, 0.95))
+        (lang.t("connecting").to_owned(), c(0xffffff, 0.95))
     } else {
-        ("Waiting for the PIN…".into(), c(0xffffff, 0.85))
+        (lang.t("waitingForPin").to_owned(), c(0xffffff, 0.85))
     };
     let status_y = tile_y + tile_h + S32;
     let status_style = text(28., 600, 0.);
@@ -1932,7 +1953,7 @@ fn moonlight_pin(out: &mut Scene, state: &State, assets: &Assets) {
         );
         out.control(target, rect, false);
     };
-    draw_button(out, Target::MoonlightCancelButton, "Cancel", base);
+    draw_button(out, Target::MoonlightCancelButton, lang.t("cancel"), base);
     if state.moonlight_pair_error {
         draw_button(
             out,
@@ -1946,6 +1967,7 @@ fn moonlight_pin(out: &mut Scene, state: &State, assets: &Assets) {
 /// Jellyfin sign-in (approved mockup 25.10): a large QR fills the left
 /// column; the right one lists servers, then the Quick Connect code.
 fn jellyfin_link(out: &mut Scene, state: &State, assets: &Assets) {
+    let lang = state.preferences.language;
     panels(out, MAX_HEIGHT);
     let start = out.draw.len();
     let (title, detail) = &state.jellyfin_qr_caption;
@@ -1955,7 +1977,7 @@ fn jellyfin_link(out: &mut Scene, state: &State, assets: &Assets) {
         &state.jellyfin_qr,
         if title.is_empty() { "Jellyfin" } else { title },
         if detail.is_empty() {
-            "Looking for your server"
+            lang.t("lookingForServer")
         } else {
             detail
         },
@@ -2000,7 +2022,7 @@ fn jellyfin_link(out: &mut Scene, state: &State, assets: &Assets) {
         Target::JellyfinServer(shown),
         list_cell(shown),
         CellContent {
-            name: "Enter address with your phone",
+            name: lang.t("enterAddressWithPhone"),
             value: None,
             desc: None,
             chevron: true,
@@ -2054,8 +2076,8 @@ fn jellyfin_link(out: &mut Scene, state: &State, assets: &Assets) {
         out,
         state,
         [
-            (Target::JellyfinNewCode, "New code"),
-            (Target::JellyfinCancel, "Cancel"),
+            (Target::JellyfinNewCode, lang.t("newCode")),
+            (Target::JellyfinCancel, lang.t("cancel")),
         ],
     );
 }
@@ -2142,14 +2164,15 @@ fn sign_in_buttons(out: &mut Scene, state: &State, buttons: [(Target, &str); 2])
 
 /// Plex sign-in (approved mockup 25.10): QR left, plex.tv/link code right.
 fn plex_link(out: &mut Scene, state: &State, assets: &Assets) {
+    let lang = state.preferences.language;
     panels(out, MAX_HEIGHT);
     let start = out.draw.len();
     sign_in_qr(
         out,
         assets,
         &state.plex_qr,
-        "Scan with your phone",
-        "The code is filled in for you",
+        lang.t("scanWithPhone"),
+        lang.t("codeFilledIn"),
     );
     out.settings_sidebar_range = start..out.draw.len();
 
@@ -2161,7 +2184,7 @@ fn plex_link(out: &mut Scene, state: &State, assets: &Assets) {
     let block_h = 64. + S32 + tile_h + S32 + 44. + S24 + 44.;
     let block_y = TOP + (actions_y - S24 - TOP - block_h) / 2.;
     out.text(
-        "Go to plex.tv/link and enter",
+        lang.t("goToPlexLink"),
         Rect::new(RIGHT + S32, block_y, WIDTH - 2. * S32, 64.),
         TextStyle::new(44.)
             .display(true)
@@ -2190,7 +2213,7 @@ fn plex_link(out: &mut Scene, state: &State, assets: &Assets) {
     }
     let hint_y = tile_y + tile_h + S32;
     out.text(
-        "Sign in to Plex and press Link. The code works 15 minutes",
+        lang.t("plexSignHint"),
         Rect::new(RIGHT + S32, hint_y, WIDTH - 2. * S32, 44.),
         text(25., 500, 0.),
         c(0xffffff, 0.78),
@@ -2210,8 +2233,8 @@ fn plex_link(out: &mut Scene, state: &State, assets: &Assets) {
         out,
         state,
         [
-            (Target::PlexNewCode, "New code"),
-            (Target::PlexCancel, "Cancel"),
+            (Target::PlexNewCode, lang.t("newCode")),
+            (Target::PlexCancel, lang.t("cancel")),
         ],
     );
 }
@@ -2220,6 +2243,7 @@ fn stack_config(out: &mut Scene, state: &State, assets: &Assets, i: usize) {
     let Some(stack) = state.preferences.stacks.get(i) else {
         return;
     };
+    let lang = state.preferences.language;
     panels(out, MAX_HEIGHT);
     let start = out.draw.len();
     art_preview(
@@ -2250,28 +2274,48 @@ fn stack_config(out: &mut Scene, state: &State, assets: &Assets, i: usize) {
         let jellyfin = jellyfin || stack.source == "plex";
         let rows = [
             (
-                if jellyfin { "Row" } else { "Category" },
+                if jellyfin {
+                    lang.t("rowLabel")
+                } else {
+                    lang.t("categoryLabel")
+                },
                 Some(category.as_str()),
                 true,
             ),
-            ("Card shape", Some(stack.shape.label()), true),
+            (lang.t("cardShape"), Some(stack.shape.label()), true),
             (
-                "Show on Home",
-                Some(if stack.show { "On" } else { "Off" }),
+                lang.t("showOnHome"),
+                Some(if stack.show {
+                    lang.t("stateOn")
+                } else {
+                    lang.t("stateOff")
+                }),
                 false,
             ),
-            ("Move up", if i == 0 { Some("Top") } else { None }, false),
             (
-                "Move down",
-                if i + 1 == n { Some("Bottom") } else { None },
+                lang.t("moveUp"),
+                if i == 0 { Some(lang.t("top")) } else { None },
+                false,
+            ),
+            (
+                lang.t("moveDown"),
+                if i + 1 == n {
+                    Some(lang.t("bottom"))
+                } else {
+                    None
+                },
                 false,
             ),
             if jellyfin {
-                ("Sign out", Some(account.as_str()), false)
+                (lang.t("signOut"), Some(account.as_str()), false)
             } else {
-                ("Unpair Luma", Some("Delete Luma credentials"), false)
+                (
+                    lang.t("unpairLuma"),
+                    Some(lang.t("deleteCredentials")),
+                    false,
+                )
             },
-            ("Remove", None, false),
+            (lang.t("remove"), None, false),
         ];
         for (k, (name, value, chevron)) in rows.into_iter().enumerate() {
             cell(
@@ -2294,21 +2338,33 @@ fn stack_config(out: &mut Scene, state: &State, assets: &Assets, i: usize) {
     }
     let collection = crate::stacks::collection_label(stack);
     let rows: [(&str, Option<&str>, bool); 7] = [
-        ("Collection", Some(&collection), true),
-        ("Card shape", Some(stack.shape.label()), true),
-        ("Card shape", Some(stack.shape.label()), true),
+        (lang.t("collection"), Some(&collection), true),
+        (lang.t("cardShape"), Some(stack.shape.label()), true),
+        (lang.t("cardShape"), Some(stack.shape.label()), true),
         (
-            "Show on Home",
-            Some(if stack.show { "On" } else { "Off" }),
+            lang.t("showOnHome"),
+            Some(if stack.show {
+                lang.t("stateOn")
+            } else {
+                lang.t("stateOff")
+            }),
             false,
         ),
-        ("Move up", if i == 0 { Some("Top") } else { None }, false),
         (
-            "Move down",
-            if i + 1 == n { Some("Bottom") } else { None },
+            lang.t("moveUp"),
+            if i == 0 { Some(lang.t("top")) } else { None },
             false,
         ),
-        ("Remove", None, false),
+        (
+            lang.t("moveDown"),
+            if i + 1 == n {
+                Some(lang.t("bottom"))
+            } else {
+                None
+            },
+            false,
+        ),
+        (lang.t("remove"), None, false),
     ];
     for (k, (name, value, chevron)) in rows.into_iter().enumerate() {
         cell(
@@ -2405,7 +2461,9 @@ fn category(out: &mut Scene, state: &State, assets: &Assets, group: usize) {
     out.text(
         format!("{count} of {} selected", items.len()),
         Rect::new(
-            LEFT + S24 + BACK_SIZE + S16,
+            // The back arrow now sits at the top-right of this panel; the count
+            // label keeps clear of it by starting just to its right.
+            LEFT + LEFT_W - S24 + S16,
             TOP + S24 + (BACK_SIZE - 42.) / 2.,
             620.,
             42.,

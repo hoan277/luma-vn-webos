@@ -1,6 +1,6 @@
 use super::{
     data::{self, Cached, Data, FuelPrice, FxRate, GoldPrice, Snapshot, StockQuote},
-    rss::{self, Feed, Item},
+    rss::{self, Feed, FeedGroup, Item},
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use sha2::Digest;
@@ -24,7 +24,7 @@ enum Job {
     Fuel,
     Fx,
     Stocks(Vec<String>),
-    Feed(Feed),
+    Feed(Feed, crate::i18n::Language),
 }
 
 enum Completion {
@@ -138,13 +138,17 @@ impl Service {
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn tick(
         &mut self,
         data: &mut Data,
         active: bool,
         refresh_all: bool,
+        refresh_news: bool,
+        news_interval_seconds: u64,
         watchlist: &[String],
         feeds: &[Feed],
+        language: crate::i18n::Language,
         now: u64,
     ) -> bool {
         let mut changed = false;
@@ -243,17 +247,28 @@ impl Service {
                     source: cache.source,
                 });
             }
+            // News feeds honour the Home module period; the market refresh
+            // button forces everything, while the news button forces only News.
+            let news = feed.group == FeedGroup::News;
+            let force = refresh_all || (refresh_news && news);
+            let ttl = if news {
+                Duration::from_secs(news_interval_seconds.max(60))
+            } else {
+                Duration::from_secs(20 * 60)
+            };
             schedule(
                 &format!("feed:{}", feed.id),
                 snapshot,
-                Duration::from_secs(20 * 60),
-                refresh_all,
+                ttl,
+                force,
                 &mut self.retries,
                 || {
                     if self.feeds_in_flight.contains(&feed.id) {
                         return false;
                     }
-                    if self.jobs.send(Job::Feed(feed.clone())).is_ok() {
+                    if self.jobs
+                        .send(Job::Feed(feed.clone(), language))
+                        .is_ok() {
                         self.feeds_in_flight.push(feed.id.clone());
                         true
                     } else {
@@ -399,10 +414,10 @@ fn execute(agent: &ureq::Agent, job: Job, cache_dir: &Path) -> Completion {
         Job::Fuel => Completion::Fuel(fetch_fuel(agent)),
         Job::Fx => Completion::Fx(fetch_fx(agent)),
         Job::Stocks(symbols) => Completion::Stocks(fetch_stocks(agent, &symbols)),
-        Job::Feed(feed) => {
+        Job::Feed(feed, language) => {
             let id = feed.id.clone();
             let url = feed.url.clone();
-            let result = fetch_feed(agent, &feed, cache_dir);
+            let result = fetch_feed(agent, &feed, cache_dir, &language);
             Completion::Feed(id, url, result)
         }
     }
@@ -452,7 +467,7 @@ fn fetch_stocks(agent: &ureq::Agent, symbols: &[String]) -> Result<Vec<StockQuot
     }
 }
 
-fn fetch_feed(agent: &ureq::Agent, feed: &Feed, cache_dir: &Path) -> Result<Vec<Item>, String> {
+fn fetch_feed(agent: &ureq::Agent, feed: &Feed, cache_dir: &Path, language: &crate::i18n::Language) -> Result<Vec<Item>, String> {
     if !feed.url.starts_with("https://") {
         return Err("RSS feeds must use HTTPS".into());
     }
@@ -465,7 +480,13 @@ fn fetch_feed(agent: &ureq::Agent, feed: &Feed, cache_dir: &Path) -> Result<Vec<
     let xml = String::from_utf8(bytes).map_err(|_| "RSS feed is not valid UTF-8")?;
     let mut items = rss::parse_feed(&xml)?;
     let mut thumbnails = rss::ThumbnailCache::new(cache_dir.join("thumbnails"));
-    for item in items.iter_mut().take(6) {
+    // Two default feeds need 24 each to cover the 48-item Home module.
+    let limit = if feed.group == FeedGroup::News {
+        24
+    } else {
+        12
+    };
+    for item in items.iter_mut().take(limit) {
         let Some(url) = item
             .thumbnail
             .as_deref()
@@ -479,6 +500,24 @@ fn fetch_feed(agent: &ureq::Agent, feed: &Feed, cache_dir: &Path) -> Result<Vec<
         }
         if let Ok(bytes) = fetch_limited(agent, url, "image/*", rss::MAX_IMAGE_BYTES)
             && let Ok(path) = thumbnails.put(url, &bytes)
+        {
+            item.cached_thumbnail = Some(path.to_string_lossy().into_owned());
+        }
+    }
+    // Fallback: any item still without an image gets a Bing thumbnail built
+    // from its headline (and topic keyword when the item carries one). RSS
+    // items have no tag field here, so the keyword is left empty.
+    for item in items.iter_mut().take(limit) {
+        if item.cached_thumbnail.is_some() {
+            continue;
+        }
+        let url = rss::bing_thumb_url(*language, "", &item.title);
+        if let Some(path) = thumbnails.get(&url) {
+            item.cached_thumbnail = Some(path.to_string_lossy().into_owned());
+            continue;
+        }
+        if let Ok(bytes) = fetch_limited(agent, &url, "image/*", rss::MAX_IMAGE_BYTES)
+            && let Ok(path) = thumbnails.put(&url, &bytes)
         {
             item.cached_thumbnail = Some(path.to_string_lossy().into_owned());
         }

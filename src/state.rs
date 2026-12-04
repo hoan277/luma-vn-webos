@@ -183,6 +183,22 @@ pub enum Target {
     WidgetClose,
     WidgetRow(usize),
     WidgetSize(usize),
+    /// Home news module card, by its index in the aggregated news list.
+    NewsItem(usize),
+    NewsSlidePrev,
+    NewsSlideNext,
+    NewsRefresh,
+    NewsRefreshInterval,
+    NewsExpand,
+    /// A row of the full-screen all-news page.
+    NewsArticle(usize),
+    /// Opens the RSS overview, source chart, and read-aloud controls.
+    NewsDigest,
+    /// Read original RSS headlines aloud (TV TTS) / stop it.
+    NewsDigestPlay,
+    NewsDigestStop,
+    /// The "Open in browser" affordance of a news article card.
+    NewsOpenBrowser,
     NetworkStatus,
     NetworkStatusRefresh,
     NetworkStatusClose,
@@ -416,6 +432,12 @@ pub enum Effect {
     Root(Option<crate::platform::RootSet>),
     /// A documented TV quick-settings call (volume or network).
     Quick(crate::tv_quick::Action),
+    /// Open an HTTP(S) document in the TV browser (a news article link).
+    OpenUrl(String),
+    /// Read a text out loud with the TV's default TTS (`com.webos.service.tts`
+    /// `speak`, queue-cleared), or stop a running read-aloud (`stop`).
+    TtsSpeak(String),
+    TtsStop,
 }
 
 /// Drag offset with resistance past either end (0..max), the iOS rubber band.
@@ -571,6 +593,8 @@ pub struct State {
     /// Set by Refresh apps: the next inventory also reloads every app icon.
     pub reload_artwork: bool,
     pub launching: bool,
+    /// A TTS read-aloud is in flight (the news "Stop" affordance shows).
+    pub tts_reading: bool,
     /// media details already fetched (by a card or by focus prefetch), so
     /// a title card opens complete instead of waiting on the network.
     pub movie_cache: HashMap<i64, crate::media::Detail>,
@@ -653,6 +677,17 @@ pub struct State {
     pub widget_data: crate::widgets::Data,
     pub vn_data: crate::widgets_vn::data::Data,
     pub vn_refresh_requested: bool,
+    /// Refresh only the news feeds, from the Home news module.
+    pub news_refresh_requested: bool,
+    /// Current Home news slide (four items each).
+    pub news_slide: usize,
+    /// Current page of the full-screen all-news list.
+    pub news_all_page: usize,
+    /// Mouse-wheel scroll of the full-screen all-news panel: its content is
+    /// taller than the panel and reflows across auto-sized columns.
+    pub news_all_scroll: f32,
+    /// The reading popup was opened straight from a Home news card.
+    pub news_article_from_home: bool,
     pub network_status_open: bool,
     pub rss_add_pending: bool,
     pub rss_qr: Vec<Vec<bool>>,
@@ -781,6 +816,7 @@ impl State {
             loading: false,
             reload_artwork: false,
             launching: false,
+            tts_reading: false,
             movie_cache: HashMap::new(),
             ambient: None,
             last_input: Instant::now(),
@@ -846,6 +882,11 @@ impl State {
             widget_data: Default::default(),
             vn_data: Default::default(),
             vn_refresh_requested: false,
+            news_refresh_requested: false,
+            news_slide: 0,
+            news_all_page: 0,
+            news_all_scroll: 0.,
+            news_article_from_home: false,
             network_status_open: false,
             rss_add_pending: false,
             rss_qr: Vec::new(),
@@ -1200,6 +1241,7 @@ impl State {
     }
     pub fn tick(&mut self) {
         self.screensaver_tick();
+        self.news_tick();
         if let Some(at) = self.home_page_transition {
             self.dirty = true;
             if self.preferences.reduced_motion || at.elapsed() >= Duration::from_millis(260) {
@@ -1759,6 +1801,18 @@ impl State {
         self.dirty = true;
     }
 
+    /// Mouse wheel over the full-screen all-news panel: scroll its auto-
+    /// columned content, which is taller than the panel. Bounce at both ends.
+    pub fn news_all_wheel(&mut self, delta: f32, max: f32) {
+        let wanted = self.news_all_scroll - delta;
+        if wanted < 0. && self.news_all_scroll <= 0.5 {
+            self.bounce(BounceAxis::Page, -60.);
+        } else if wanted > max && self.news_all_scroll >= max - 0.5 {
+            self.bounce(BounceAxis::Page, 60.);
+        }
+        self.news_all_scroll = wanted.clamp(0., max);
+        self.dirty = true;
+    }
     /// Edge scroll ended: settle Favorites on a whole card inside the row.
     pub fn release_favorites(&mut self) {
         self.home_scroll_goal = Self::snap_home_scroll(self.home_scroll, self.home_scroll_max());
@@ -5469,6 +5523,7 @@ impl State {
     }
 
     /// The caption's press: 0 before and after, peaks halfway through.
+    #[allow(dead_code)]
     pub fn ambient_press(&self) -> f32 {
         match self.ambient {
             Some((true, start)) if start > Instant::now() => {

@@ -12,7 +12,7 @@ use std::{
 pub const MAX_FEED_BYTES: usize = 512 * 1024;
 pub const MAX_IMAGE_BYTES: usize = 3 * 1024 * 1024;
 pub const MAX_ITEMS: usize = 50;
-pub const MAX_THUMBNAILS: usize = 50;
+pub const MAX_THUMBNAILS: usize = 128;
 pub const THUMBNAIL_SIZE: (u32, u32) = (320, 180);
 pub const FEED_TIMEOUT_SECS: u64 = 8;
 
@@ -204,6 +204,74 @@ fn html_image_url(value: &str) -> Option<String> {
     None
 }
 
+/// Bing market code for the thumbnail fallback, keyed by the active app
+/// language. Bing's `mkt` param wants a region-localised code; `setlang`
+/// wants the bare two-letter code.
+fn bing_market(language: crate::i18n::Language) -> &'static str {
+    use crate::i18n::Language;
+    match language {
+        Language::Vi => "vi-VN",
+        Language::En => "en-US",
+        Language::Zh => "zh-CN",
+        Language::De => "de-DE",
+        Language::Es => "es-ES",
+        Language::Pt => "pt-BR",
+        Language::Ja => "ja-JP",
+        Language::Ko => "ko-KR",
+        Language::Fr => "fr-FR",
+        Language::Th => "th-TH",
+    }
+}
+
+/// Percent-encode one string the way JavaScript's `encodeURIComponent`
+/// does: the RFC 3986 unreserved characters (plus a few common symbols)
+/// stay intact, and every other byte of the UTF-8 encoding becomes `%HH`.
+fn encode_uri_component(value: &str) -> String {
+    fn hex(n: u8) -> char {
+        match n {
+            0..=9 => ('0' as u8 + n) as char,
+            _ => ('A' as u8 + n - 10) as char,
+        }
+    }
+    let mut out = String::with_capacity(value.len() * 3);
+    for byte in value.bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' => out.push(byte as char),
+            b'-' | b'_' | b'.' | b'!' | b'~' | b'*' | b'\'' | b'(' | b')' => {
+                out.push(byte as char);
+            }
+            _ => {
+                out.push('%');
+                out.push(hex((byte / 16) as u8));
+                out.push(hex((byte % 16) as u8));
+            }
+        }
+    }
+    out
+}
+
+/// Bing thumbnail URL used when a news item has no image of its own. `keyword`
+/// is the item's topic/tag when one is known, otherwise empty; `title` is the
+/// headline. The `q` value is `${keyword}+${encodeURIComponent(text)}` exactly as
+/// specified; when the keyword is empty the leading `+` is dropped so the query
+/// is just the encoded headline.
+pub fn bing_thumb_url(language: crate::i18n::Language, keyword: &str, title: &str) -> String {
+    let lang = language.code();
+    let market = bing_market(language);
+    let encoded = encode_uri_component(title);
+    // Spec: `${keyword}+${encodeURIComponent(text)}`. The keyword slot is left
+    // empty when the item carries no topic/tag, so the leading `+` is dropped
+    // in that case rather than emitting a stray space-prefixed query.
+    let q = if keyword.is_empty() {
+        encoded
+    } else {
+        format!("{keyword}+{encoded}")
+    };
+    format!(
+        "https://th.bing.com/th?mkt={market}&form=HDRSC3&freshness=Week&setlang={lang}&q={q}"
+    )
+}
+
 fn clean_text(value: &str) -> String {
     value
         .split_whitespace()
@@ -383,5 +451,50 @@ mod tests {
             .collect::<String>();
         let xml = format!("<rss><channel>{entries}</channel></rss>");
         assert_eq!(parse_feed(&xml).unwrap().len(), MAX_ITEMS);
+    }
+
+    #[test]
+    fn bing_thumbnail_url_follows_the_spec() {
+        use crate::i18n::Language;
+        // Vietnamese market, no keyword: q is just the encoded headline (no leading `+`).
+        let url = bing_thumb_url(Language::Vi, "", "Chủ tịch gặp doanh nghiệp");
+        assert!(
+            url.starts_with(
+                "https://th.bing.com/th?mkt=vi-VN&form=HDRSC3&freshness=Week&setlang=vi&q="
+            ),
+            "unexpected URL: {url}"
+        );
+        assert!(!url.contains("q=+"), "empty keyword must not leave a stray `+`: {url}");
+        // encodeURIComponent semantics: ASCII head intact, space -> %20,
+        // non-ASCII UTF-8 bytes percent-encoded, unreserved symbols kept.
+        let encoded = encode_uri_component("Chủ tịch gặp doanh nghiệp");
+        assert!(encoded.starts_with("Ch"), "ASCII head must be intact: {encoded}");
+        assert!(encoded.contains("%20"), "space must be %20, not +: {encoded}");
+        assert!(encoded.contains("%E1"), "UTF-8 lead byte must be percent-encoded: {encoded}");
+        assert_eq!(
+            encode_uri_component("a-b_c.d!~*'()"),
+            "a-b_c.d!~*'()",
+            "unreserved characters must stay literal"
+        );
+        // With a keyword: q = keyword + `+` + encoded headline.
+        let url2 = bing_thumb_url(Language::Vi, "football", "Trận chung kết");
+        assert!(
+            url2.contains("&q=football+Tr"),
+            "keyword must be followed by `+` then the encoded headline: {url2}"
+        );
+        assert!(
+            url2.contains("%20"),
+            "ASCII spaces in the headline must encode to %20: {url2}"
+        );
+        // English market mapping.
+        let url3 = bing_thumb_url(Language::En, "", "Hello world");
+        assert!(
+            url3.starts_with("https://th.bing.com/th?mkt=en-US"),
+            "en-US expected: {url3}"
+        );
+        assert!(
+            url3.ends_with("&q=Hello%20world"),
+            "ASCII space must encode to %20: {url3}"
+        );
     }
 }

@@ -8,9 +8,44 @@ use serde_json::json;
 use std::{collections::BTreeMap, path::PathBuf};
 
 fn ready() -> State {
-    let mut state = State::new(Preferences::default());
+    let mut preferences = Preferences::default();
+    // Most layout fixtures were written against the English 12-hour baseline.
+    // Product defaults are covered separately by `default_preferences_are_...`.
+    preferences.language = crate::i18n::Language::En;
+    preferences.hour_24 = false;
+    preferences.show_seconds = false;
+    let mut state = State::new(preferences);
     state.set_inventory(demo_inventory(), None);
     state
+}
+
+fn seed_news(state: &mut State, count: usize) {
+    use crate::widgets_vn::{
+        data::{Cached, Snapshot},
+        rss::Item,
+    };
+    let items = (1..=count)
+        .map(|index| Item {
+            title: format!("Tin thử nghiệm {index}"),
+            link: format!("https://example.test/news/{index}"),
+            description: format!("Mô tả ngắn cho tin tức số {index}."),
+            published: "Mon, 01 Jan 2024 00:00:00 GMT".into(),
+            thumbnail: None,
+            cached_thumbnail: None,
+        })
+        .collect();
+    state.vn_data.feeds.insert(
+        "google-news-vn".into(),
+        Snapshot {
+            cached: Some(Cached {
+                value: items,
+                fetched_at: 1_700_000_000,
+                source: "RSS".into(),
+            }),
+            loading: false,
+            error: None,
+        },
+    );
 }
 
 fn scene(state: &State) -> view::Scene {
@@ -1216,6 +1251,23 @@ fn unsupported_language_preferences_recover_without_losing_other_choices() {
 }
 
 #[test]
+fn default_preferences_are_vietnamese_with_hanoi_weather() {
+    let preferences = Preferences::default();
+    assert_eq!(preferences.language, crate::i18n::Language::Vi);
+    assert!(preferences.hour_24);
+    assert!(preferences.show_seconds);
+    assert!(preferences.show_weather);
+    let location = preferences
+        .weather_location
+        .expect("Hanoi weather location");
+    assert_eq!(location.name, "Hà Nội");
+    assert_eq!(location.region, "Hanoi");
+    assert_eq!(location.country, "Việt Nam");
+    assert_eq!(location.latitude, 21.0245);
+    assert_eq!(location.longitude, 105.84117);
+}
+
+#[test]
 fn unrelated_app_ids_and_titles_keep_their_installed_artwork() {
     for (id, title) in [
         ("com.tvweb.dashboard", "Glasshouse"),
@@ -1378,6 +1430,7 @@ fn input_names_are_sanitized_and_old_preferences_load_without_them() {
 #[test]
 fn custom_input_names_keep_the_label_port_and_status_as_detail() {
     let mut preferences = Preferences::default();
+    preferences.language = crate::i18n::Language::En;
     let input = Input {
         id: "com.webos.app.hdmi2".into(),
         title: "AVR-X1800H".into(),
@@ -2095,7 +2148,8 @@ fn settings_v2_pointer_back_at_each_depth_returns_to_parent() {
             .expect("pointer back arrow has clickable control");
         assert_eq!(arrow.rect.w, 56.);
         assert_eq!(arrow.rect.h, 56.);
-        assert_eq!(arrow.rect.x, 108.);
+        // Back arrow now sits at the top-right of the preview panel.
+        assert_eq!(arrow.rect.x, 704.);
         assert_eq!(arrow.rect.y, 208.);
         state.pointer_focus(Target::SettingsBack);
         state.activate();
@@ -2381,7 +2435,7 @@ fn settings_v2_back_is_within_left_glass_panel() {
         .unwrap();
     assert_eq!(
         (button.rect.x, button.rect.y, button.rect.w, button.rect.h),
-        (108., 208., 56., 56.)
+        (704., 208., 56., 56.)
     );
     assert!(button.rect.x >= 84. + 24. && button.rect.y >= 184. + 24.);
     assert!(button.rect.x + button.rect.w <= 84. + 700. - 24.);
@@ -2834,15 +2888,22 @@ fn typography_all_pages_use_semantic_tv_scale() {
                     assert!(style.size >= 21.);
                     continue;
                 }
-                // Home greeting is a step below the 108/800 hero.
-                let greeting = page == 0 && rect.x <= 84.1 && (240. ..=520.).contains(&rect.y);
-                if greeting {
+                // Home news module: cards and the refresh row are deliberately
+                // denser than page type, like the widgets beside them. The refresh
+                // row sits just under the cards; the band spans the taller module
+                // (which can be pushed well past the default resting height).
+                let news = page == 0
+                    && rect.x >= crate::state::HOME_STRIP_LEFT
+                    && rect.x < crate::state::HOME_STRIP_LEFT + 3. * crate::state::HOME_TILE_PITCH
+                    && rect.y >= 240. - state.scroll
+                    && rect.y <= 830. - state.scroll;
+                if news {
                     assert!(
-                        (40. ..=96.).contains(&style.size),
-                        "greeting text: {}",
+                        (10. ..=40.).contains(&style.size),
+                        "news text: {}",
                         style.size
                     );
-                    assert!(style.weight >= 500 && style.weight < 800);
+                    assert!(style.weight >= 500);
                     seen += 1;
                     continue;
                 }
@@ -3134,53 +3195,162 @@ fn nunito_heading_and_body_are_independent_and_live() {
 }
 
 #[test]
-fn large_weather_heading_wraps_at_most_twice_and_pushes_favorites_below_subtitle() {
+fn home_news_module_leads_and_pushes_favorites_below_it() {
     use crate::renderer::Draw;
-    use crate::weather_phrases::{Category, Phrase};
     let mut state = ready();
     state.preferences.reduced_motion = true;
-    state.preferences.heading_size_pct = 170;
-    state.preferences.text_size_pct = 150;
-    state.rude_weather.current = Some(Phrase {
-        category: Category::Cloudy,
-        title: "Another ridiculous grey weather headline with several words".into(),
-        subtitle: "Nothing is cooperating today".into(),
-    });
+    seed_news(&mut state, 4);
     let rendered = scene(&state);
-    let mut heading_lines: Vec<f32> = Vec::new();
-    let mut subtitle_bottom = 0.0f32;
+    let mut news_y = None;
+    let mut news_bottom = 0.0f32;
     let mut favorites_y = None;
+    let mut rude = false;
     for draw in rendered.draw {
-        if let Draw::Text(ref label, rect, style, _, _) = draw {
-            if label == "Another "
-                || label == "ridiculous "
-                || label == "grey "
-                || label == "weather "
-                || label == "headline "
-                || label == "with "
-                || label == "several "
-                || label == "words"
-            {
-                if !heading_lines.iter().any(|&y| (y - rect.y).abs() < 0.5) {
-                    heading_lines.push(rect.y);
-                }
-                assert!(style.display == Some(true));
+        if let Draw::Text(ref label, rect, _, _, _) = draw {
+            if label == "Tin thử nghiệm 1" {
+                news_y = Some(rect.y);
+                news_bottom = news_bottom.max(rect.y + rect.h);
             }
-            if label == "today" {
-                subtitle_bottom = rect.y + rect.h;
+            if label == "Another " || label == "ridiculous " {
+                rude = true;
             }
             if label == "Favorite apps" {
                 favorites_y = Some(rect.y);
             }
         }
     }
-    assert!(!heading_lines.is_empty(), "Rude headline is visible");
+    assert!(news_y.is_some(), "Home news cards are visible");
+    assert!(!rude, "the old rude greeting is gone from Home");
+    assert!(favorites_y.expect("Favorites") >= news_bottom + 2.);
+}
+
+#[test]
+fn news_cards_open_the_shared_reader_and_each_back_step_is_expected() {
+    let mut state = ready();
+    seed_news(&mut state, 4);
+    state.focus = Target::NewsItem(0);
+    state.widget_activate().expect("news card handled");
+    assert!(matches!(
+        state.widget_detail,
+        Some(crate::widgets::Detail::NewsArticle { index: 0 })
+    ));
+    assert_eq!(state.focus, Target::WidgetClose);
+    state.widget_back().expect("back handled");
+    assert!(state.widget_detail.is_none(), "Home card back closes");
+
+    state.focus = Target::NewsExpand;
+    state.widget_activate().expect("expand handled");
+    assert!(matches!(
+        state.widget_detail,
+        Some(crate::widgets::Detail::NewsAll)
+    ));
+    // The all-news panel opens its existing read-aloud/source-chart panel.
+    assert_eq!(state.focus, Target::NewsDigest);
+    state.widget_activate().expect("digest handled");
+    assert!(matches!(
+        state.widget_detail,
+        Some(crate::widgets::Detail::NewsDigest)
+    ));
+    assert_eq!(state.focus, Target::WidgetClose);
+    state.widget_back().expect("back handled");
+    assert!(matches!(
+        state.widget_detail,
+        Some(crate::widgets::Detail::NewsAll)
+    ));
+    assert_eq!(state.focus, Target::NewsDigest);
+}
+
+#[test]
+fn news_controls_refresh_news_and_cycle_the_interval() {
+    let mut state = ready();
+    assert_eq!(state.preferences.widgets.news_refresh_minutes, 20);
+    state.focus = Target::NewsRefreshInterval;
+    state.widget_activate().expect("interval handled");
+    assert_eq!(state.preferences.widgets.news_refresh_minutes, 25);
+    state.focus = Target::NewsRefresh;
+    state.widget_activate().expect("refresh handled");
+    assert!(state.news_refresh_requested);
+}
+#[test]
+fn focusing_a_news_card_reveals_its_full_text() {
+    use crate::renderer::Draw;
+    let mut state = ready();
+    state.preferences.reduced_motion = true;
+    seed_news(&mut state, 4);
+    let description = "Mô tả ngắn cho tin tức số 1.";
+    let has_description = |scene: &view::Scene| {
+        scene
+            .draw
+            .iter()
+            .any(|draw| matches!(draw, Draw::Text(label, ..) if label == description))
+    };
+    assert!(!has_description(&scene(&state)), "resting cards stay clean");
+    state.focus = Target::NewsItem(0);
     assert!(
-        heading_lines.len() <= 2,
-        "Rude headline must fit two lines: {heading_lines:?}"
+        has_description(&scene(&state)),
+        "the focused card reveals its description"
     );
-    assert!(subtitle_bottom > heading_lines.iter().copied().fold(0.0f32, f32::max));
-    assert!(favorites_y.expect("Favorites") >= subtitle_bottom + 2.);
+}
+#[test]
+fn news_items_interleave_feeds_and_skip_duplicate_links() {
+    use crate::widgets_vn::{
+        data::{Cached, Snapshot},
+        rss::Item,
+    };
+    let mut state = ready();
+    let item = |feed: &str, index: usize, link: String| Item {
+        title: format!("{feed}{index}"),
+        link,
+        description: String::new(),
+        published: String::new(),
+        thumbnail: None,
+        cached_thumbnail: None,
+    };
+    for (id, prefix) in [("google-news-vn", "g"), ("vnexpress-latest", "v")] {
+        let items = (0..3)
+            .map(|index| {
+                // The last VnExpress story repeats a Google News link.
+                let link = if prefix == "v" && index == 2 {
+                    "https://g/1".into()
+                } else {
+                    format!("https://{prefix}/{index}")
+                };
+                item(prefix, index, link)
+            })
+            .collect();
+        state.vn_data.feeds.insert(
+            id.into(),
+            Snapshot {
+                cached: Some(Cached {
+                    value: items,
+                    fetched_at: 0,
+                    source: "RSS".into(),
+                }),
+                loading: false,
+                error: None,
+            },
+        );
+    }
+    let titles: Vec<_> = state
+        .news_items()
+        .iter()
+        .map(|(_, item)| item.title.as_str())
+        .collect();
+    assert_eq!(titles, ["g0", "v0", "g1", "v1", "g2"]);
+}
+#[test]
+fn news_refresh_period_accepts_only_the_supported_choices() {
+    use crate::widgets::{NEWS_REFRESH_CHOICES, NEWS_REFRESH_DEFAULT, WidgetPrefs};
+    let mut prefs = WidgetPrefs::default();
+    assert_eq!(prefs.news_refresh_minutes, NEWS_REFRESH_DEFAULT);
+    prefs.news_refresh_minutes = 7;
+    prefs.normalize();
+    assert_eq!(prefs.news_refresh_minutes, NEWS_REFRESH_DEFAULT);
+    for value in NEWS_REFRESH_CHOICES {
+        prefs.news_refresh_minutes = value;
+        prefs.normalize();
+        assert_eq!(prefs.news_refresh_minutes, value);
+    }
 }
 #[test]
 fn heading_text_size_bounds_keep_new_upper_limits_after_prefs_roundtrip() {

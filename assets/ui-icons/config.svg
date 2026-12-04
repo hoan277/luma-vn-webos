@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="128" height="128" fill="none" color="currentColor">
+  <defs>
+    <mask id="gear-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect width="24" height="24" fill="white"/>
+      <circle cx="12" cy="12" r="4.25" fill="black"/>
+    </mask>
+  </defs>
+
+  <g fill="currentColor" mask="url(#gear-cutout)">
+    <circle cx="12" cy="12" r="7.25"/>
+    <rect x="10.65" y="0.7" width="2.7" height="5.6" rx="1.35"/>
+    <rect x="10.65" y="0.7" width="2.7" height="5.6" rx="1.35" transform="rotate(45 12 12)"/>
+    <rect x="10.65" y="0.7" width="2.7" height="5.6" rx="1.35" transform="rotate(90 12 12)"/>
+    <rect x="10.65" y="0.7" width="2.7" height="5.6" rx="1.35" transform="rotate(135 12 12)"/>
+    <rect x="10.65" y="0.7" width="2.7" height="5.6" rx="1.35" transform="rotate(180 12 12)"/>
+    <rect x="10.65" y="0.7" width="2.7" height="5.6" rx="1.35" transform="rotate(225 12 12)"/>
+    <rect x="10.65" y="0.7" width="2.7" height="5.6" rx="1.35" transform="rotate(270 12 12)"/>
+    <rect x="10.65" y="0.7" width="2.7" height="5.6" rx="1.35" transform="rotate(315 12 12)"/>
+  </g>
+
+  <circle cx="12" cy="12" r="3.05" stroke="currentColor" stroke-width="1.8"/>
+</svg>

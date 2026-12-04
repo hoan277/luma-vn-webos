@@ -48,7 +48,7 @@ base64 = "0.22"
 # Desktop previews on Windows bundle SDL; webOS and other Unix builds link the
 # cross-compiled SDL runtime supplied by tools/webos-runtime.mjs.
 [target.'cfg(windows)'.dependencies]
-sdl2 = { version = "0.38", features = ["bundled"] }
+sdl2 = { version = "0.38", features = ["bundled", "static-link"] }
 
 [target.'cfg(not(windows))'.dependencies]
 sdl2 = { version = "0.38", features = ["use-pkgconfig"] }

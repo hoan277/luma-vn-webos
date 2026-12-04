@@ -701,17 +701,17 @@ pub fn scene_with_pill(
     // Settings sits on the same wallpaper as every page (the
     // extra dark scrim there looked cheap); its plates are plain glass.
     let dim = 1.;
-    out.frost_source = Some(if state.preferences.background == "video" {
-        (
+    out.frost_source = if state.preferences.background == "video" {
+        Some((
             video_still_path(assets, state.preferences.video_index),
             [0.6 * dim, 0.6 * dim, 0.6 * dim, 1.],
-        )
+        ))
     } else {
-        (
+        Some((
             assets.path(format!("wallpapers/{}.jpg", state.preferences.background)),
             [dim, dim, dim, 1.],
-        )
-    });
+        ))
+    };
     // Home: a black floor under the rows so cards read over any wallpaper.
     // It fades out at the weather widget and lies behind the cards, never over them.
     if state.page == Page::Home {
@@ -1100,16 +1100,52 @@ fn header(
         false,
     );
     // Caps start 0.41 of the size below the box top: 14 px under the digits.
+    let date_y = NAV_TOP + NAV_PAD + NAV_PILL + 14. - 0.41 * 27.;
+    let solar_date = language.date(now);
+    let solar_style = text(27., 500, -0.02);
     out.text(
-        language.date(now),
+        &solar_date,
         Rect::new(
             crate::state::HOME_STRIP_LEFT,
-            NAV_TOP + NAV_PAD + NAV_PILL + 14. - 0.41 * 27.,
+            date_y,
             760.,
             40.,
         ),
-        text(27., 500, -0.02),
+        solar_style,
         c(0xf0f3f6, 0.82),
+        false,
+    );
+    // Keep the lunar date beside the solar date in a smaller, quieter style.
+    let lunar = crate::widgets_vn::lunar::solar_to_lunar(
+        now.day() as i32,
+        now.month() as i32,
+        now.year(),
+    );
+    let lunar_text = language.format(
+        "lunarPrefix",
+        &[
+            ("day", &lunar.day.to_string()),
+            ("month", &lunar.month.to_string()),
+            ("year", &lunar.year.to_string()),
+        ],
+    );
+    let lunar_text = if lunar.leap {
+        format!("{} ({})", lunar_text, language.t("lunarLeap"))
+    } else {
+        lunar_text
+    };
+    let lunar_style = text(20., 500, 0.);
+    let lunar_x = crate::state::HOME_STRIP_LEFT + assets.width(&solar_date, solar_style) + 20.;
+    let lunar_w = (760. - (lunar_x - crate::state::HOME_STRIP_LEFT)).max(0.);
+    let lunar_y = date_y
+        + (solar_style.size * solar_style.line_height - lunar_style.size * lunar_style.line_height)
+            / 2.;
+    // Cộng thêm 5px chiều cao
+    out.text(
+        &lunar_text,
+        Rect::new(lunar_x, lunar_y+5., lunar_w, 30.),
+        lunar_style,
+        c(0xf0f3f6, 0.55),
         false,
     );
     let nav = layout.surface;
@@ -1252,8 +1288,8 @@ fn line_box(rect: Rect, style: TextStyle) -> Rect {
     Rect::new(rect.x, rect.y + (rect.h - line) / 2., rect.w, line + 1.)
 }
 
-/// Header circles, right to left: TV settings first, then each visible input.
-/// A newly connected HDMI simply appears further left.
+/// Header circles, right to left: quick settings, app settings, Home mode on
+/// the Home page, then each visible input.
 pub(crate) fn header_circle_targets(state: &State) -> Vec<(Target, String, String)> {
     let mut items = vec![
         (
@@ -1261,12 +1297,21 @@ pub(crate) fn header_circle_targets(state: &State) -> Vec<(Target, String, Strin
             "settings".to_owned(),
             "Quick settings".to_owned(),
         ),
+        // The launcher's own settings page uses a distinct gear so it is not
+        // confused with the Quick settings cog to its right.
         (
             Target::TvSettings,
-            "settings".to_owned(),
+            "config".to_owned(),
             state.preferences.language.t("settings").to_owned(),
         ),
     ];
+    if state.page == Page::Home {
+        items.push((
+            Target::HomeMode,
+            "palette".to_owned(),
+            state.preferences.language.t("homeYourWay").to_owned(),
+        ));
+    }
     for input in state
         .inventory
         .inputs
@@ -1817,6 +1862,7 @@ pub(crate) fn section_title(out: &mut Scene, assets: &Assets, label: &str, y: f3
 
 /// Variant D: a quiet caption under the headline. Hidden (space kept) when the
 /// clip has no name; on focus a capsule with ‹ › appears.
+#[allow(dead_code)]
 fn video_caption(out: &mut Scene, state: &State, assets: &Assets, y: f32, max_w: f32) {
     let rect_h = 48.;
     if state.preferences.background != "video" {
@@ -1913,12 +1959,14 @@ fn video_caption(out: &mut Scene, state: &State, assets: &Assets, y: f32, max_w:
 }
 
 /// Headline accent override, title/subtitle size percentages and wrap width.
+#[allow(dead_code)]
 struct PhraseLook {
     configured_accent: Option<(u32, u32)>,
     sizes: (u8, u8),
     wrap: f32,
 }
 
+#[allow(dead_code)]
 fn draw_rude_phrase(
     out: &mut Scene,
     assets: &Assets,
@@ -2088,6 +2136,7 @@ fn draw_rude_phrase(
     (subtitle_y + subtitle_line_height * subtitle_lines, widest)
 }
 /// One word with its colour interpolated from `from` to `to` across the letters.
+#[allow(dead_code)]
 #[allow(clippy::too_many_arguments)]
 fn gradient_word(
     out: &mut Scene,
@@ -2124,6 +2173,7 @@ fn gradient_word(
         cx += w;
     }
 }
+#[allow(dead_code)]
 fn is_swear(word: &str) -> bool {
     let w = word
         .trim_matches(|ch: char| !ch.is_alphanumeric())
@@ -2161,7 +2211,10 @@ fn is_swear(word: &str) -> bool {
 }
 /// Home content sits this much lower than the headline grid, so at rest only
 /// the top of the first stack row peeks above the screen edge.
-pub(crate) const HOME_DROP: f32 = 40.;
+pub(crate) const HOME_DROP: f32 = 0.;
+pub(crate) fn news_all_scroll_max(state: &State, assets: &Assets) -> f32 {
+    widgets_view::news_all_layout(state, assets).scroll_max()
+}
 /// Plate tint, and its opacity over frost or (no background to blur) alone.
 const GLASS: u32 = 0x181a1e;
 const GLASS_FROSTED: f32 = 0.34;
@@ -2171,6 +2224,7 @@ const PHRASE_TOP: f32 = 268.;
 const PHRASE_W: f32 = 1140.;
 
 /// Time-of-day greeting. Smaller and a step lighter than the 108/800 hero.
+#[allow(dead_code)]
 fn greeting_style() -> TextStyle {
     TextStyle::new(92.)
         .weight(600)
@@ -2179,126 +2233,36 @@ fn greeting_style() -> TextStyle {
         .display(true)
 }
 
-fn home(out: &mut Scene, state: &State, assets: &Assets, now: OffsetDateTime) {
+fn home(out: &mut Scene, state: &State, assets: &Assets, _now: OffsetDateTime) {
     let language = state.preferences.language;
     let s = state.scroll + state.bounce_at(crate::state::BounceAxis::Page) - HOME_DROP;
-    // Weather gets a distinct TV-sized widget instead of reducing the greeting.
-    let shift = 0.0f32;
-    let greeting_start = out.draw.len();
-    let mut greeting_bottom = 0.0f32;
-    let mut greeting_width = 900.0f32;
-    if state.preferences.greeting_style == crate::weather_phrases::GreetingStyle::Rude {
-        if let Some(phrase) = &state.rude_weather.current {
-            let fraction = state.rude_weather.changed_at.map_or(1., |started| {
-                motion::progress(started.elapsed().as_secs_f32(), 0.42)
-            });
-            if fraction < 1.
-                && !state.preferences.reduced_motion
-                && let Some(previous) = &state.rude_weather.previous
-            {
-                let _ = draw_rude_phrase(
-                    out,
-                    assets,
-                    previous,
-                    s,
-                    1. - fraction,
-                    PhraseLook {
-                        configured_accent: state
-                            .preferences
-                            .accent
-                            .use_headline
-                            .then(|| state.accent_colors()),
-                        sizes: (
-                            state.preferences.phrase_title_pct,
-                            state.preferences.phrase_subtitle_pct,
-                        ),
-                        wrap: widgets_view::phrase_width(state),
-                    },
-                );
-            }
-            (greeting_bottom, greeting_width) = draw_rude_phrase(
-                out,
-                assets,
-                phrase,
-                s,
-                if state.preferences.reduced_motion {
-                    1.
-                } else {
-                    fraction
-                },
-                PhraseLook {
-                    configured_accent: state
-                        .preferences
-                        .accent
-                        .use_headline
-                        .then(|| state.accent_colors()),
-                    sizes: (
-                        state.preferences.phrase_title_pct,
-                        state.preferences.phrase_subtitle_pct,
-                    ),
-                    wrap: widgets_view::phrase_width(state),
-                },
-            );
-        } else {
-            let greeting = language.greeting(now.hour(), &state.preferences.greeting_name);
-            out.text(
-                &greeting,
-                Rect::new(
-                    84.,
-                    PHRASE_TOP - shift - s,
-                    widgets_view::phrase_width(state),
-                    100.,
-                ),
-                greeting_style(),
-                WHITE,
-                false,
-            );
-        }
+    let full_home = state.preferences.home_mode == crate::model::HomeMode::Full;
+    let news_bottom = if full_home {
+        // The greeting is replaced by the news module: one lead story, three
+        // briefs, and the refresh controls.
+        let news_start = out.draw.len();
+        let news_bottom = widgets_view::news_home(out, state, assets, s);
+        out.enter(news_start, state, 0.13, 32.);
+        let lowest = out.draw[news_start..]
+            .iter_mut()
+            .filter_map(rect_mut)
+            .fold(0f32, |m, r| m.max(r.y));
+        ambient_move(&mut out.draw[news_start..], state, -1100., 0., |r| {
+            2. + ((lowest - r.y) / 90.).floor().min(3.)
+        });
+        news_bottom
     } else {
-        let greeting = language.greeting(now.hour(), &state.preferences.greeting_name);
-        out.text(
-            &greeting,
-            Rect::new(
-                84.,
-                PHRASE_TOP - shift - s,
-                widgets_view::phrase_width(state),
-                100.,
-            ),
-            greeting_style(),
-            WHITE,
-            false,
-        );
-    }
-    if greeting_bottom <= 0. {
-        greeting_bottom = PHRASE_TOP + 110. - s;
-    }
-    out.enter(greeting_start, state, 0.13, 32.);
-    // Variant D video caption sits under the headline; its slot is always kept.
-    let caption_y = greeting_bottom + 34.;
-    let caption_start = out.draw.len();
-    video_caption(out, state, assets, caption_y, greeting_width.max(420.));
-    out.enter(caption_start, state, 0.18, 22.);
-    let press = state.ambient_press();
-    if press > 0. {
-        press_scale(&mut out.draw[caption_start..], 1. - 0.06 * press);
-    }
-    // The caption goes first, then the headline line by line from the bottom.
-    ambient_move(&mut out.draw[caption_start..], state, -1100., 0., |_| 1.);
-    let lowest = out.draw[greeting_start..caption_start]
-        .iter_mut()
-        .filter_map(rect_mut)
-        .fold(0f32, |m, r| m.max(r.y));
-    ambient_move(
-        &mut out.draw[greeting_start..caption_start],
-        state,
-        -1100.,
-        0.,
-        |r| 2. + ((lowest - r.y) / 70.).floor().min(3.),
-    );
-    // Favorites title rests at 548 and only moves down for a taller headline.
-    let home_content_offset = (caption_y + 48. + 36. + s - FAVORITES_TOP)
-        .max(widgets_view::bottom() + 40. - FAVORITES_TOP)
-        .max(0.);
+        0.
+    };
+    let home_content_offset = if full_home {
+        (news_bottom + 24. + s - FAVORITES_TOP)
+            .max(widgets_view::bottom() + 40. - FAVORITES_TOP)
+            .max(0.)
+    } else if state.widget_edit.is_some() {
+        (widgets_view::bottom() + 40. - FAVORITES_TOP).max(0.)
+    } else {
+        0.
+    };
     if state.widget_edit.is_none() {
         let start = out.draw.len();
         widgets_view::home(out, state, assets);
@@ -2404,7 +2368,7 @@ fn home(out: &mut Scene, state: &State, assets: &Assets, now: OffsetDateTime) {
                 - state.bounce_at(crate::state::BounceAxis::Favorites),
             FAVORITES_ROW + home_content_offset - s,
             HOME_TILE_WIDTH,
-            FACE_HEIGHT,
+            HOME_FACE,
         );
         let visible = rect.x + rect.w + 40. >= 64.
             && rect.x - 40. <= 1856.
@@ -2441,6 +2405,10 @@ fn home(out: &mut Scene, state: &State, assets: &Assets, now: OffsetDateTime) {
 /// Favorites section title top and its row (title 38 + 20 gap).
 pub(crate) const FAVORITES_TOP: f32 = 548.;
 pub(crate) const FAVORITES_ROW: f32 = FAVORITES_TOP + SECTION_TITLE_H + SECTION_TITLE_GAP;
+/// Home-only favorites tile height: a little shorter than the Apps grid's
+/// FACE_HEIGHT so the news module above it gets more breathing room. The Apps
+/// page keeps the full FACE_HEIGHT.
+const HOME_FACE: f32 = 140.;
 
 /// A tab of a second row of tabs (Apps filters, Library): only the focused tab
 /// is filled with the accent; the chosen one keeps an accent outline, so two
@@ -3021,13 +2989,30 @@ fn settings(out: &mut Scene, state: &State, assets: &Assets) {
         tvos_settings_view::render(out, state, assets);
         return;
     }
+    let lang = state.preferences.language;
     let (title, icon, detail) = match state.section {
-        0 => ("General", "settings", "Personalize Luma"),
-        WEATHER_SECTION => ("Weather", "clock", "Local conditions on Home"),
-        crate::state::INPUTS_SECTION => ("Inputs", "tv", "Manage connected devices"),
-        crate::state::SMARTHOME_SECTION => ("Smart Home", "tv", "Home Assistant devices"),
-        _ if state.root.is_some() => ("System", "settings", "Launcher and root features"),
-        _ => ("System", "settings", "Device and launcher controls"),
+        0 => (lang.t("sectionGeneral"), "settings", lang.t("sectionDetailGeneral")),
+        WEATHER_SECTION => (lang.t("weather"), "clock", lang.t("sectionDetailWeather")),
+        crate::state::INPUTS_SECTION => (
+            lang.t("sectionInputs"),
+            "tv",
+            lang.t("sectionDetailInputs"),
+        ),
+        crate::state::SMARTHOME_SECTION => (
+            lang.t("sectionSmartHome"),
+            "tv",
+            lang.t("sectionDetailSmart"),
+        ),
+        _ if state.root.is_some() => (
+            lang.t("sectionSystem"),
+            "settings",
+            lang.t("sectionDetailSystem"),
+        ),
+        _ => (
+            lang.t("sectionSystem"),
+            "settings",
+            lang.t("sectionDetailSystem"),
+        ),
     };
     tvos_settings_view::page_head(out, state, assets, title, icon, detail);
     legacy_settings_body(out, state, assets);
@@ -5183,6 +5168,7 @@ pub(crate) fn ambient_move(
 }
 
 /// The video caption's press: everything in it shrinks toward its centre.
+#[allow(dead_code)]
 fn press_scale(draws: &mut [Draw], s: f32) {
     let mut bounds: Option<Rect> = None;
     for r in draws.iter_mut().filter_map(rect_mut) {

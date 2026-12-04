@@ -7,8 +7,8 @@ use crate::{
         Control, Direction, Effect, Page, SettingsLevel, State, Target, TextField, WEATHER_SECTION,
     },
     widgets::{
-        Block, COINS, Detail, Edit, Exchange, Grab, Kind, Period, QUOTES, REFRESH_CHOICES,
-        SettingsPage, Size, TEXT_MAX, ZONE_COLUMNS,
+        Block, COINS, Detail, Edit, Exchange, Grab, Kind, NEWS_REFRESH_CHOICES, Period, QUOTES,
+        REFRESH_CHOICES, SettingsPage, Size, TEXT_MAX, ZONE_COLUMNS,
     },
 };
 use std::time::Instant;
@@ -192,6 +192,90 @@ fn is_widget(t: &Target) -> bool {
         Target::Widget(_) | Target::WidgetText(_) | Target::WidgetTile(..)
     )
 }
+/// Four cards per Home news slide.
+pub(super) const NEWS_SLIDE_SIZE: usize = 4;
+/// Two columns of eight rows on the full-screen all-news page.
+pub(super) const NEWS_PAGE_SIZE: usize = 16;
+/// The full aggregated list stays bounded so paging and focus indices agree.
+pub(super) const NEWS_MAX_ITEMS: usize = 48;
+
+/// All-news panel content geometry: CSS-grid style auto-fill columns over
+/// every fetched RSS item. The content is taller than the panel viewport, so
+/// it scrolls with the mouse wheel; the column count follows the panel width
+/// (never a hardcoded count) and reflows if the width changes.
+pub struct NewsAllLayout {
+    pub count: usize,
+    pub cols: usize,
+    pub col_w: f32,
+    pub left: f32,
+    pub top: f32,
+    pub row_heights: Vec<f32>,
+    pub row_gap: f32,
+    /// Content height at `cols` columns, including each row's measured height.
+    pub content_h: f32,
+    /// The panel's visible content height (the scrollable viewport).
+    pub viewport_h: f32,
+}
+impl NewsAllLayout {
+    pub fn new(count: usize) -> Self {
+        Self::with_row_heights(count, vec![108.; count.max(1)])
+    }
+    pub fn with_row_heights(count: usize, row_heights: Vec<f32>) -> Self {
+        const CONTENT_LEFT: f32 = 112.;
+        const CONTENT_RIGHT: f32 = 1768.;
+        const CONTENT_TOP: f32 = 200.;
+        const CONTENT_BOTTOM: f32 = 960.;
+        const MIN_COL: f32 = 460.;
+        const GAP: f32 = 20.;
+        const ROW_GAP: f32 = 12.;
+        let usable = CONTENT_RIGHT - CONTENT_LEFT;
+        let cols = ((usable + GAP) / (MIN_COL + GAP)).floor() as usize;
+        let cols = cols.clamp(1, 4).max(1);
+        let col_w = ((usable - (cols - 1) as f32 * GAP) / cols as f32).floor();
+        let rows = count.div_ceil(cols).max(1);
+        let row_heights: Vec<f32> = (0..rows)
+            .map(|row| row_heights.get(row).copied().unwrap_or(108.).max(108.))
+            .collect();
+        let content_h =
+            row_heights.iter().sum::<f32>() + (rows - 1) as f32 * ROW_GAP;
+        Self {
+            count,
+            cols,
+            col_w,
+            left: CONTENT_LEFT,
+            top: CONTENT_TOP,
+            row_heights,
+            row_gap: ROW_GAP,
+            content_h,
+            viewport_h: CONTENT_BOTTOM - CONTENT_TOP,
+        }
+    }
+    /// Column and row of item `index` in the auto-fill layout.
+    pub fn cell(&self, index: usize) -> (f32, f32, f32, f32) {
+        let col = index % self.cols;
+        let row = index / self.cols;
+        let x = self.left + col as f32 * (self.col_w + self.row_gap);
+        let y = self.top
+            + self.row_heights.iter().take(row).sum::<f32>()
+            + row as f32 * self.row_gap;
+        (x, y, self.col_w, self.row_heights[row])
+    }
+    /// Maximum wheel scroll for this layout.
+    pub fn scroll_max(&self) -> f32 {
+        (self.content_h - self.viewport_h).max(0.)
+    }
+}
+fn is_news_home(t: &Target) -> bool {
+    matches!(
+        t,
+        Target::NewsItem(_)
+            | Target::NewsSlidePrev
+            | Target::NewsSlideNext
+            | Target::NewsRefresh
+            | Target::NewsRefreshInterval
+            | Target::NewsExpand
+    )
+}
 fn rect_of(controls: &[Control], t: &Target) -> Option<crate::state::Rect> {
     controls.iter().find(|c| &c.target == t).map(|c| c.rect)
 }
@@ -202,6 +286,338 @@ impl State {
         self.dirty = true;
         vec![Effect::Save]
     }
+    /// Enabled News-group items, interleaved feed by feed and deduplicated by
+    /// link, so one large feed cannot push the others off the module.
+    pub fn news_items(
+        &self,
+    ) -> Vec<(&crate::widgets_vn::rss::Feed, &crate::widgets_vn::rss::Item)> {
+        let feeds: Vec<_> = self
+            .preferences
+            .widgets
+            .rss_feeds
+            .iter()
+            .filter(|feed| feed.enabled && feed.group == crate::widgets_vn::rss::FeedGroup::News)
+            .collect();
+        let mut seen = std::collections::HashSet::new();
+        let mut items = Vec::new();
+        let mut position = 0;
+        loop {
+            let mut found = false;
+            for feed in &feeds {
+                let Some(item) = self
+                    .vn_data
+                    .feeds
+                    .get(&feed.id)
+                    .and_then(|snapshot| snapshot.cached.as_ref())
+                    .and_then(|cached| cached.value.get(position))
+                else {
+                    continue;
+                };
+                found = true;
+                if items.len() == NEWS_MAX_ITEMS {
+                    return items;
+                }
+                if seen.insert(item.link.as_str()) {
+                    items.push((*feed, item));
+                }
+            }
+            if !found {
+                break;
+            }
+            position += 1;
+        }
+        items
+    }
+    pub fn news_slide_count(&self) -> usize {
+        self.news_items().len().div_ceil(NEWS_SLIDE_SIZE)
+    }
+    /// Text-to-speech reads the original headlines and sources, not a generated
+    /// summary.
+    pub fn news_digest_text(&self) -> String {
+        let items = self.news_items();
+        let mut spoken = String::new();
+        for (feed, item) in items.into_iter().take(6) {
+            if !spoken.is_empty() {
+                spoken.push(' ');
+            }
+            spoken.push_str(&feed.title);
+            spoken.push_str(": ");
+            spoken.push_str(&item.title);
+            spoken.push('.');
+        }
+        spoken
+    }
+    /// Count of items per feed, for the digest's "headlines by source" chart.
+    pub fn news_source_counts(&self) -> Vec<(String, String, usize)> {
+        let items = self.news_items();
+        let mut per_source: Vec<(String, String, usize)> = Vec::new();
+        for (feed, _) in items.iter() {
+            let n = items
+                .iter()
+                .filter(|(f, _)| f.id == feed.id)
+                .count();
+            if let Some(slot) = per_source
+                .iter_mut()
+                .find(|(id, _, _)| *id == feed.id)
+            {
+                slot.2 = n;
+            } else {
+                per_source.push((feed.id.clone(), feed.title.clone(), n));
+            }
+        }
+        per_source
+    }
+    pub(crate) fn news_tick(&mut self) {
+        // Keep the common Home frame free of an aggregation allocation: only
+        // news focus, a flipped slide, or the all-news panel needs clamping.
+        let home = self.page == Page::Home && self.widget_detail.is_none();
+        let detail = matches!(
+            self.widget_detail,
+            Some(Detail::NewsAll) | Some(Detail::NewsArticle { .. })
+        );
+        let focus_news = matches!(self.focus, Target::NewsItem(_) | Target::NewsArticle(_));
+        if (!home && !detail) || (!focus_news && self.news_slide == 0 && self.news_all_page == 0) {
+            return;
+        }
+        let count = self.news_items().len();
+        let slides = count.div_ceil(NEWS_SLIDE_SIZE).max(1);
+        if self.news_slide >= slides {
+            self.news_slide = slides - 1;
+            self.dirty = true;
+        }
+        if let Target::NewsItem(index) = self.focus {
+            if index >= count {
+                let next = if count > 0 {
+                    Target::NewsItem(count - 1)
+                } else {
+                    Target::NewsExpand
+                };
+                self.change_focus(next);
+            } else {
+                // Keep the slide showing the focused card after a refresh
+                // reorders or shortens the aggregated list.
+                let slide = index / NEWS_SLIDE_SIZE;
+                if self.news_slide != slide {
+                    self.news_slide = slide;
+                    self.dirty = true;
+                }
+            }
+        }
+        let pages = count.div_ceil(NEWS_PAGE_SIZE).max(1);
+        if self.news_all_page >= pages {
+            self.news_all_page = pages - 1;
+            self.dirty = true;
+        }
+    }
+    fn open_news_all(&mut self) -> Vec<Effect> {
+        let count = self.news_items().len();
+        self.widget_return = Some(self.focus.clone());
+        self.news_all_page = 0;
+        self.news_all_scroll = 0.;
+        self.news_article_from_home = false;
+        self.widget_detail = Some(Detail::NewsAll);
+        self.widget_detail_started = Some(Instant::now());
+        // The all-news panel is read-only; its header opens the source chart
+        // and read-aloud controls.
+        self.change_focus(if count > 0 {
+            Target::NewsDigest
+        } else {
+            Target::WidgetClose
+        });
+        self.dirty = true;
+        vec![]
+    }
+    fn open_news_article(&mut self, index: usize) -> Vec<Effect> {
+        if index >= self.news_items().len() {
+            return vec![];
+        }
+        let from_home = self.widget_detail.is_none();
+        if from_home {
+            self.widget_return = Some(self.focus.clone());
+            self.widget_detail_started = Some(Instant::now());
+        }
+        self.news_article_from_home = from_home;
+        self.news_all_page = index / NEWS_PAGE_SIZE;
+        self.widget_detail = Some(Detail::NewsArticle { index });
+        self.change_focus(Target::WidgetClose);
+        self.dirty = true;
+        vec![]
+    }
+    /// Open the existing RSS overview, source chart, and TTS controls.
+    fn open_news_digest(&mut self) -> Vec<Effect> {
+        // Preserve the existing `widget_return` (the Home focus saved when the
+        // all-news panel opened): Back from the overview returns to all-news,
+        // and Back again leaves to that saved Home target.
+        self.widget_detail = Some(Detail::NewsDigest);
+        self.widget_detail_started = Some(Instant::now());
+        self.change_focus(Target::WidgetClose);
+        self.dirty = true;
+        vec![]
+    }
+    /// Read the original RSS headlines and sources aloud with the TV's TTS.
+    fn digest_play(&mut self) -> Vec<Effect> {
+        let text = self.news_digest_text();
+        if text.is_empty() {
+            return vec![];
+        }
+        vec![Effect::TtsSpeak(text)]
+    }
+    /// Stop a running read-aloud immediately.
+    fn digest_stop(&mut self) -> Vec<Effect> {
+        vec![Effect::TtsStop]
+    }
+    /// Open the link of the news article currently shown in the reading popup in
+    /// the TV's own browser. The native renderer cannot host a cross-origin
+    /// iframe (and most sites block `X-Frame-Options`/`CSP` framing anyway),
+    /// so the external browser is the fallback surface. Returns the OpenUrl
+    /// effect; closes the panel so the browser takes the foreground.
+    fn open_news_in_browser(&mut self) -> Vec<Effect> {
+        let Some(crate::widgets::Detail::NewsArticle { index }) = self.widget_detail else {
+            return vec![];
+        };
+        let items = self.news_items();
+        let Some((_, item)) = items.get(index) else {
+            return vec![];
+        };
+        let link = item.link.trim();
+        if !link.starts_with("https://") && !link.starts_with("http://") {
+            return vec![];
+        }
+        // Keep the panel state consistent: close the reading popup (focus returns
+        // to Home or the all-news list), then hand the link to the TV browser.
+        let link = link.to_owned();
+        self.close_widget_detail();
+        vec![Effect::OpenUrl(link)]
+    }
+    fn cycle_news_refresh(&mut self) -> Vec<Effect> {
+        let current = self.preferences.widgets.news_refresh_minutes;
+        let next = NEWS_REFRESH_CHOICES
+            .iter()
+            .position(|value| *value == current)
+            .map_or(NEWS_REFRESH_CHOICES[0], |index| {
+                NEWS_REFRESH_CHOICES[(index + 1) % NEWS_REFRESH_CHOICES.len()]
+            });
+        self.preferences.widgets.news_refresh_minutes = next;
+        self.widget_save()
+    }
+    fn shift_news_slide(&mut self, delta: isize) {
+        let slides = self.news_slide_count();
+        if slides == 0 {
+            return;
+        }
+        let next = (self.news_slide as isize + delta).clamp(0, slides as isize - 1) as usize;
+        if next != self.news_slide {
+            self.news_slide = next;
+            self.dirty = true;
+        }
+    }
+    fn focus_news_below(&mut self, controls: &[Control]) {
+        let target = self
+            .apps()
+            .first()
+            .map(|app| Target::App(app.id.clone()))
+            .unwrap_or(Target::Browse);
+        self.focus(target, controls);
+    }
+    fn news_direction(&mut self, direction: Direction, controls: &[Control]) -> Vec<Effect> {
+        let count = self.news_items().len();
+        if count == 0 {
+            // No cards to step through: the refresh row still has to lead back
+            // to the page and down to Favorites.
+            match direction {
+                Direction::Up => self.focus(Target::Nav(self.page_index()), controls),
+                Direction::Down => self.focus_news_below(controls),
+                Direction::Left | Direction::Right => {
+                    if let Some(next) =
+                        nearest_where(controls, &self.focus, direction, is_news_home)
+                    {
+                        self.focus(next, controls);
+                    }
+                }
+            }
+            return vec![];
+        }
+        let slides = count.div_ceil(NEWS_SLIDE_SIZE);
+        self.news_slide = self.news_slide.min(slides - 1);
+        let start = self.news_slide * NEWS_SLIDE_SIZE;
+        let end = (start + NEWS_SLIDE_SIZE).min(count);
+        let order = [
+            Target::NewsSlidePrev,
+            Target::NewsSlideNext,
+            Target::NewsRefreshInterval,
+            Target::NewsRefresh,
+            Target::NewsExpand,
+        ];
+        match self.focus.clone() {
+            Target::NewsItem(index) => {
+                let local = index.saturating_sub(start);
+                match direction {
+                    Direction::Left if index > start => {
+                        self.focus(Target::NewsItem(index - 1), controls)
+                    }
+                    Direction::Left if self.news_slide > 0 => {
+                        self.news_slide -= 1;
+                        let last = self.news_slide * NEWS_SLIDE_SIZE + NEWS_SLIDE_SIZE;
+                        self.focus(Target::NewsItem(last.min(count) - 1), controls);
+                    }
+                    Direction::Right if index + 1 < end => {
+                        self.focus(Target::NewsItem(index + 1), controls)
+                    }
+                    Direction::Right if self.news_slide + 1 < slides => {
+                        self.news_slide += 1;
+                        self.focus(
+                            Target::NewsItem(self.news_slide * NEWS_SLIDE_SIZE),
+                            controls,
+                        );
+                    }
+                    Direction::Up if local == 0 => {
+                        self.focus(Target::Nav(self.page_index()), controls)
+                    }
+                    Direction::Up => self.focus(Target::NewsItem(index - 1), controls),
+                    Direction::Down if index + 1 < end => {
+                        self.focus(Target::NewsItem(index + 1), controls)
+                    }
+                    Direction::Down => self.focus(Target::NewsExpand, controls),
+                    _ => {}
+                }
+            }
+            Target::NewsSlidePrev => match direction {
+                Direction::Up => self.focus(Target::NewsItem(start), controls),
+                Direction::Right => self.focus(Target::NewsSlideNext, controls),
+                Direction::Down => self.focus_news_below(controls),
+                Direction::Left => {}
+            },
+            Target::NewsSlideNext => match direction {
+                Direction::Up => self.focus(Target::NewsItem(end - 1), controls),
+                Direction::Left => self.focus(Target::NewsSlidePrev, controls),
+                Direction::Down => self.focus_news_below(controls),
+                Direction::Right => {}
+            },
+            Target::NewsRefreshInterval | Target::NewsRefresh | Target::NewsExpand => {
+                match direction {
+                    Direction::Left => {
+                        if let Some(index) = order.iter().position(|target| target == &self.focus)
+                            && index > 0
+                        {
+                            self.focus(order[index - 1].clone(), controls);
+                        }
+                    }
+                    Direction::Right => {
+                        if let Some(index) = order.iter().position(|target| target == &self.focus)
+                            && index + 1 < order.len()
+                        {
+                            self.focus(order[index + 1].clone(), controls);
+                        }
+                    }
+                    Direction::Up => self.focus(Target::NewsItem(end - 1), controls),
+                    Direction::Down => self.focus_news_below(controls),
+                }
+            }
+            _ => {}
+        }
+        vec![]
+    }
+
     pub fn add_rss_feed_url(&mut self, raw_url: &str) -> Vec<Effect> {
         let url = raw_url.trim();
         let title = url::Url::parse(url)
@@ -353,6 +769,9 @@ impl State {
         if self.widget_edit.is_some() {
             return Some(self.widget_edit_direction(direction, controls));
         }
+        if is_news_home(&self.focus) {
+            return Some(self.news_direction(direction, controls));
+        }
         // Up from a Favorites card reaches the widget above it.
         if let Target::App(_) = &self.focus
             && matches!(direction, Direction::Up)
@@ -361,7 +780,10 @@ impl State {
             let cx = app.center().0;
             let above = controls
                 .iter()
-                .filter(|c| matches!(c.target, Target::Widget(_) | Target::WidgetTile(..)))
+                .filter(|c| {
+                    matches!(c.target, Target::Widget(_) | Target::WidgetTile(..))
+                        || is_news_home(&c.target)
+                })
                 .filter(|c| c.rect.y < app.y && c.rect.x <= cx && cx <= c.rect.x + c.rect.w)
                 .max_by(|a, b| a.rect.y.total_cmp(&b.rect.y))
                 .map(|c| c.target.clone());
@@ -539,6 +961,7 @@ impl State {
                         }
                     }
                     Detail::News { feed } => *feed = i,
+                    Detail::NewsAll | Detail::NewsArticle { .. } | Detail::NewsDigest => {}
                     Detail::Vietnam => {}
                 }
                 vec![]
@@ -583,6 +1006,27 @@ impl State {
                 {
                     self.widget_add.1 = *size;
                 }
+                vec![]
+            }
+            Target::NewsItem(index) | Target::NewsArticle(index) => self.open_news_article(index),
+            Target::NewsOpenBrowser => self.open_news_in_browser(),
+            Target::NewsExpand => self.open_news_all(),
+            Target::NewsDigest => self.open_news_digest(),
+            Target::NewsDigestPlay => self.digest_play(),
+            Target::NewsDigestStop => self.digest_stop(),
+            Target::NewsRefresh => {
+                self.news_refresh_requested = true;
+                let message = self.preferences.language.t("newsRefreshing").to_owned();
+                self.notify(message);
+                vec![]
+            }
+            Target::NewsRefreshInterval => self.cycle_news_refresh(),
+            Target::NewsSlidePrev => {
+                self.shift_news_slide(-1);
+                vec![]
+            }
+            Target::NewsSlideNext => {
+                self.shift_news_slide(1);
                 vec![]
             }
             _ => return None,
@@ -678,6 +1122,9 @@ impl State {
     pub fn close_widget_detail(&mut self) {
         self.widget_detail = None;
         self.widget_detail_started = None;
+        self.news_all_page = 0;
+        self.news_all_scroll = 0.;
+        self.news_article_from_home = false;
         let back = self
             .widget_return
             .take()
@@ -704,6 +1151,24 @@ impl State {
             return Some(vec![]);
         }
         if self.widget_detail.is_some() {
+            if let Some(Detail::NewsDigest) = self.widget_detail.clone() {
+                // The digest opened from the all-news overview: Back returns to
+                // that panel (focus lands back on the Read button), not out.
+                self.widget_detail = Some(Detail::NewsAll);
+                self.change_focus(Target::NewsDigest);
+                self.dirty = true;
+                return Some(vec![]);
+            }
+            if let Some(Detail::NewsArticle { index }) = self.widget_detail
+                && !self.news_article_from_home
+            {
+                self.news_all_page = index / NEWS_PAGE_SIZE;
+                self.widget_detail = Some(Detail::NewsAll);
+                self.news_article_from_home = false;
+                self.change_focus(Target::NewsArticle(index));
+                self.dirty = true;
+                return Some(vec![]);
+            }
             self.close_widget_detail();
             return Some(vec![]);
         }

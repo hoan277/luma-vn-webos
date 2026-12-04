@@ -113,6 +113,7 @@ impl Language {
             _ => id,
         })
     }
+    #[allow(dead_code)]
     pub fn greeting(self, hour: u8, name: &str) -> String {
         let key = match hour {
             0..=4 => "greetingNight",
@@ -434,6 +435,13 @@ mod tests {
                     "sanFrancisco",
                     "yosemite",
                     "homebrew",
+                    "vnUsdVnd",
+                    "vnStatusCache",
+                    "vnV1",
+                    "vnV2",
+                    "vnVndPerL",
+                    "widgetsSectionTitle",
+                    "sectionWidgets",
                 ],
                 Language::Fr => &[
                     "english",
@@ -445,8 +453,18 @@ mod tests {
                     "canyon",
                     "homebrew",
                     "categoryStreaming",
+                    "vnUsdVnd",
+                    "vnStatusCache",
+                    "vnVndPerL",
+                    "widgetsSectionTitle",
+                    "sectionWidgets",
+                    "accentNavigation",
+                    "collection",
                 ],
-                _ => &[],
+                _ => &[
+                    "vnUsdVnd",
+                    "vnVndPerL",
+                ],
             };
             for (key, entry) in messages() {
                 if entry[language.code()] == entry["en"] {

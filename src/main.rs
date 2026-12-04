@@ -515,6 +515,23 @@ fn effects(
             Effect::MediaThumbs(id, list) => media::thumbs_request(id, list),
             // Trailers play in Luma's own player too, never the TV's.
             Effect::Quick(action) => platform.send(Request::Quick(action)),
+            Effect::OpenUrl(url) => {
+                if !state.launching {
+                    state.launching = true;
+                    state.notify(state.preferences.language.t("newsOpenBrowser"));
+                    platform.send(crate::platform::Request::OpenUrl(url));
+                }
+            }
+            Effect::TtsSpeak(text) => {
+                state.tts_reading = true;
+                state.dirty = true;
+                platform.send(crate::platform::Request::TtsSpeak(text));
+            }
+            Effect::TtsStop => {
+                state.tts_reading = false;
+                state.dirty = true;
+                platform.send(crate::platform::Request::TtsStop);
+            }
             Effect::PlayUrl(url, title) => {
                 let request = player::OpenRequest {
                     url,
@@ -3017,6 +3034,34 @@ fn run() -> Result<(), String> {
                     }
                     state.dirty = true;
                 }
+                Response::OpenUrl(result) => {
+                    match result {
+                        Err(error) => {
+                            eprintln!("News browser: {error}");
+                            state.notify(error);
+                        }
+                        Ok(()) => {
+                            state.notice = None;
+                        }
+                    }
+                    state.launching = false;
+                    state.dirty = true;
+                }
+                Response::Tts(result) => {
+                    match result {
+                        Ok(()) => {
+                            // The read-aloud state is driven by the effect
+                            // (Speak sets reading, Stop clears it); a failure
+                            // only matters to the log and the on-screen flag.
+                        }
+                        Err(error) => {
+                            eprintln!("News TTS: {error}");
+                            state.notify(error);
+                            state.tts_reading = false;
+                        }
+                    }
+                    state.dirty = true;
+                }
                 Response::Launched(result) => {
                     state.launching = false;
                     match result {
@@ -3064,12 +3109,17 @@ fn run() -> Result<(), String> {
             state.widget_detail.is_some(),
         );
         let refresh_vn = std::mem::take(&mut state.vn_refresh_requested);
+        let refresh_news = std::mem::take(&mut state.news_refresh_requested);
+        let news_interval = u64::from(state.preferences.widgets.news_refresh_minutes) * 60;
         state.dirty |= vn_service.tick(
             &mut state.vn_data,
             visible && state.page == state::Page::Home,
             refresh_vn,
+            refresh_news,
+            news_interval,
             &state.preferences.widgets.vn_watchlist,
             &state.preferences.widgets.rss_feeds,
+            state.preferences.language,
             OffsetDateTime::now_utc().unix_timestamp().max(0) as u64,
         );
         let rss_effects = rss_form_tick(&mut state);
@@ -3821,8 +3871,19 @@ fn run() -> Result<(), String> {
                     // The vertical wheel always moves the whole page: a row
                     // under the pointer must not swallow it. Only a sideways wheel
                     // slides the row under the pointer.
+                    // The all-news panel scrolls its own auto-columned content
+                    // with the vertical wheel; a sideways wheel still slides a
+                    // stack row under the pointer.
+                    let news_detail = matches!(
+                        state.widget_detail,
+                        Some(crate::widgets::Detail::NewsAll)
+                    );
                     if let Some(row) = over_stack.filter(|_| x != 0) {
                         state.scroll_stack_row(row, x as f32);
+                        press = None;
+                    } else if news_detail && x == 0 {
+                        let max = view::news_all_scroll_max(&state, &assets);
+                        state.news_all_wheel(-y as f32 * 60., max);
                         press = None;
                     } else if state.page == state::Page::Home && x != 0 {
                         state.scroll_favorites(x as f32 * state::HOME_TILE_PITCH);
@@ -3936,12 +3997,17 @@ fn run() -> Result<(), String> {
             state.widget_detail.is_some(),
         );
         let refresh_vn = std::mem::take(&mut state.vn_refresh_requested);
+        let refresh_news = std::mem::take(&mut state.news_refresh_requested);
+        let news_interval = u64::from(state.preferences.widgets.news_refresh_minutes) * 60;
         state.dirty |= vn_service.tick(
             &mut state.vn_data,
             visible && state.page == state::Page::Home,
             refresh_vn,
+            refresh_news,
+            news_interval,
             &state.preferences.widgets.vn_watchlist,
             &state.preferences.widgets.rss_feeds,
+            state.preferences.language,
             OffsetDateTime::now_utc().unix_timestamp().max(0) as u64,
         );
         let rss_effects = rss_form_tick(&mut state);
