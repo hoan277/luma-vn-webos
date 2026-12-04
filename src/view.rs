@@ -620,11 +620,15 @@ pub fn navigation_for(assets: &Assets, language: Language, show_smart: bool) -> 
 }
 
 /// Full-resolution first frame of a wallpaper clip, shown while it loads.
+/// Only the first [`crate::video_catalog::PACKAGED_STILLS`] stills are bundled;
+/// the rest use their compact thumbnail so no artwork is ever missing.
 pub fn video_still_path(assets: &Assets, index: usize) -> String {
-    assets.path(format!(
-        "video-stills/{}.jpg",
-        index.min(crate::video_catalog::all().len() - 1)
-    ))
+    let index = index.min(crate::video_catalog::all().len() - 1);
+    if index < crate::video_catalog::PACKAGED_STILLS {
+        assets.path(format!("video-stills/{index}.jpg"))
+    } else {
+        assets.path(format!("video-thumbnails/{index}.jpg"))
+    }
 }
 
 pub fn scene_with_pill(
@@ -760,10 +764,29 @@ pub fn scene_with_pill(
             .push(Draw::EdgeFade(Some([MAIN_TOP, 152.8, 2000., 2001.])));
     }
     match state.page {
+        Page::Home if state.preferences.home_page == 1 => {
+            widgets_view::dashboard(&mut out, state, assets, now)
+        }
         Page::Home => home(&mut out, state, assets, now),
         Page::Apps => library(&mut out, state, assets),
         Page::SmartHome => smart_home_view(&mut out, state, assets),
         Page::Settings => settings(&mut out, state, assets),
+    }
+    if state.page == Page::Home
+        && let Some(started) = state.home_page_transition
+    {
+        let progress = motion::progress(started.elapsed().as_secs_f32(), 0.260);
+        let direction = if state.preferences.home_page == 1 {
+            1.
+        } else {
+            -1.
+        };
+        motion::transform_group(
+            &mut out.draw[body_start..],
+            direction * 64. * (1. - progress),
+            0.,
+            progress,
+        );
     }
     // Living-room typography guarantee across legacy subpages and Smart Home.
     if state.page == Page::Settings {
@@ -1136,9 +1159,54 @@ fn header(
         out.control(Target::Nav(index), rect, false);
     }
     header_circles(out, state, assets);
+    if state.page == Page::Home {
+        home_page_indicator(out, state);
+    }
     if state.page == Page::Home && state.music.now.is_some() {
         mini_view::mini_player(out, state, assets);
     }
+}
+
+fn home_page_indicator(out: &mut Scene, state: &State) {
+    let active = state.preferences.home_page as usize;
+    for index in 0..2 {
+        let rect = Rect::new(938. + index as f32 * 38., 126., 28., 24.);
+        let target = Target::HomePage(index);
+        let focused = state.focus == target;
+        out.shape(
+            rect,
+            12.,
+            c(
+                if index == active { 0xffffff } else { 0xffffff },
+                if index == active { 0.92 } else { 0.32 },
+            ),
+        );
+        if focused {
+            out.focus_ring(rect, 12., state.focus_level(&target), state);
+        }
+        out.control(target, rect, false);
+    }
+}
+
+pub(crate) fn apply_interface_scale(scene: &mut Scene, scale_pct: u8) {
+    let scale = scale_pct as f32 / 100.;
+    if (scale - 1.).abs() < f32::EPSILON {
+        return;
+    }
+    widgets_view::scale_group(&mut scene.draw, 960., 540., scale);
+    let scale_rect = |rect: &mut Rect| {
+        rect.x = 960. + (rect.x - 960.) * scale;
+        rect.y = 540. + (rect.y - 540.) * scale;
+        rect.w *= scale;
+        rect.h *= scale;
+    };
+    for control in &mut scene.controls {
+        scale_rect(&mut control.rect);
+    }
+    if let Some(modal) = scene.modal.as_mut() {
+        scale_rect(modal);
+    }
+    scene.page_bottom = 540. + (scene.page_bottom - 540.) * scale;
 }
 
 /// Text color on an accent surface, picked by contrast against the actual fill.

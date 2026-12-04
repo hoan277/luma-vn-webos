@@ -97,7 +97,7 @@ export async function generateVectorAssets() {
     path.join(out, 'vector-artwork.json'),
     JSON.stringify({
       version: 1,
-      assets: assets.map((asset) => path.relative(out, asset.output)),
+      assets: assets.map((asset) => path.relative(out, asset.output).split(path.sep).join('/')),
     }),
   );
   // These directories contain generated artwork only. Do not package stale raster

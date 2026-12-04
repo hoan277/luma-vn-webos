@@ -86,7 +86,7 @@ fn trunc(assets: &Assets, value: &str, style: TextStyle, w: f32) -> String {
     s.push('…');
     s
 }
-pub(super) fn ellipsis_for_smart(
+pub(crate) fn ellipsis_for_smart(
     assets: &Assets,
     value: &str,
     style: TextStyle,
@@ -607,6 +607,15 @@ fn wallpaper(out: &mut Scene, state: &State, assets: &Assets) {
             false,
         ),
         (Target::VideoNext, "Play Next Clip", String::new(), true),
+        (
+            Target::WallpaperRotation,
+            "Rotate photo wallpapers",
+            match state.preferences.wallpaper_rotation_minutes {
+                0 => "Off".to_owned(),
+                minutes => format!("Every {minutes} min"),
+            },
+            false,
+        ),
     ];
     for (i, (target, name, value, arrow)) in items.into_iter().enumerate() {
         cell(
@@ -625,7 +634,7 @@ fn wallpaper(out: &mut Scene, state: &State, assets: &Assets) {
             },
         );
     }
-    let help_y = TOP + S24 + 4. * STEP + S16;
+    let help_y = TOP + S24 + 5. * STEP + S16;
     out.shape(
         Rect::new(RIGHT + S24, help_y, WIDTH - S48, 120.),
         CELL_RADIUS,
@@ -1311,6 +1320,37 @@ fn appearance(out: &mut Scene, state: &State, assets: &Assets) {
         CellContent {
             name: "Screensaver",
             value: Some(&screensaver),
+            desc: None,
+            chevron: false,
+            checked: false,
+            partial: false,
+        },
+    );
+    let interface_scale = format!("{}%", state.preferences.interface_scale_pct);
+    cell(
+        out,
+        state,
+        assets,
+        Target::InterfaceScale,
+        Rect::new(x, opt_y + 44. + 12. * 92., WIDTH - 2. * S32, ROW_HEIGHT),
+        CellContent {
+            name: "Interface scale",
+            value: Some(&interface_scale),
+            desc: None,
+            chevron: false,
+            checked: false,
+            partial: false,
+        },
+    );
+    cell(
+        out,
+        state,
+        assets,
+        Target::HomeMode,
+        Rect::new(x, opt_y + 44. + 13. * 92., WIDTH - 2. * S32, ROW_HEIGHT),
+        CellContent {
+            name: "Home your way",
+            value: Some(state.preferences.home_mode.label()),
             desc: None,
             chevron: false,
             checked: false,

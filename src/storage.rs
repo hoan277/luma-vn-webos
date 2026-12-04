@@ -107,6 +107,7 @@ fn tv_path() -> Result<PathBuf, String> {
                             )
                         })?;
                     migrate_selection(&bytes, &mut preferences);
+                    preferences.migrate_schema(schema_version(&bytes));
                     preferences.sanitize();
                     save(&path, &preferences)?;
                     eprintln!(
@@ -147,12 +148,21 @@ pub fn load(path: &Path) -> Result<Preferences, String> {
             let mut preferences: Preferences = serde_json::from_slice(&bytes)
                 .map_err(|e| format!("Preferences could not be read: {e}"))?;
             migrate_selection(&bytes, &mut preferences);
+            preferences.migrate_schema(schema_version(&bytes));
             preferences.sanitize();
             Ok(preferences)
         }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Preferences::default()),
         Err(e) => Err(format!("Preferences could not be read: {e}")),
     }
+}
+
+fn schema_version(bytes: &[u8]) -> u16 {
+    serde_json::from_slice::<serde_json::Value>(bytes)
+        .ok()
+        .and_then(|value| value.get("schema_version").and_then(|v| v.as_u64()))
+        .and_then(|version| u16::try_from(version).ok())
+        .unwrap_or(0)
 }
 
 pub fn save(path: &Path, preferences: &Preferences) -> Result<(), String> {

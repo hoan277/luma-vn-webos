@@ -16,6 +16,9 @@ pub struct Video {
     pub id: String,
     pub category: String,
 }
+/// Number of full-resolution first frames bundled with the app. The remaining
+/// catalog entries fall back to their compact thumbnails so the IPK stays small.
+pub const PACKAGED_STILLS: usize = 12;
 pub const ALL_SOURCES: u8 = 0b1111;
 pub const FILTERS: [(&str, &str); 5] = [
     ("All", ""),

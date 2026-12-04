@@ -5,11 +5,11 @@
     "es": "Inicio",
     "zh": "主页",
     "pt": "Início",
-    "vi": "Home",
-    "ja": "Home",
-    "ko": "Home",
-    "fr": "Home",
-    "th": "Home"
+    "vi": "Trang chính",
+    "ja": "ホーム",
+    "ko": "홈",
+    "fr": "Accueil",
+    "th": "หน้าหลัก"
   },
   "apps": {
     "en": "Apps",
@@ -17,11 +17,11 @@
     "es": "Aplicaciones",
     "zh": "应用",
     "pt": "Apps",
-    "vi": "Apps",
-    "ja": "Apps",
-    "ko": "Apps",
-    "fr": "Apps",
-    "th": "Apps"
+    "vi": "Ứng dụng",
+    "ja": "アプリ",
+    "ko": "앱",
+    "fr": "Applications",
+    "th": "แอปพลิเคชัน"
   },
   "inputs": {
     "en": "Inputs",
@@ -29,11 +29,11 @@
     "es": "Entradas",
     "zh": "输入源",
     "pt": "Entradas",
-    "vi": "Inputs",
-    "ja": "Inputs",
-    "ko": "Inputs",
-    "fr": "Inputs",
-    "th": "Inputs"
+    "vi": "Đầu vào",
+    "ja": "入力",
+    "ko": "입력",
+    "fr": "Entrées",
+    "th": "อินพุต"
   },
   "settings": {
     "en": "Settings",
@@ -41,11 +41,11 @@
     "es": "Ajustes",
     "zh": "设置",
     "pt": "Ajustes",
-    "vi": "Settings",
-    "ja": "Settings",
-    "ko": "Settings",
-    "fr": "Settings",
-    "th": "Settings"
+    "vi": "Cài đặt",
+    "ja": "設定",
+    "ko": "설정",
+    "fr": "Paramètres",
+    "th": "การตั้งค่า"
   },
   "settingsRegion": {
     "en": "Luma settings",
@@ -53,11 +53,11 @@
     "es": "Ajustes de Luma",
     "zh": "Luma 设置",
     "pt": "Ajustes do Luma",
-    "vi": "Luma settings",
-    "ja": "Luma settings",
-    "ko": "Luma settings",
-    "fr": "Luma settings",
-    "th": "Luma settings"
+    "vi": "Cài đặt Luma",
+    "ja": "ルマ設定",
+    "ko": "루마 설정",
+    "fr": "Paramètres de Luma",
+    "th": "การตั้งค่า Luma"
   },
   "mainNavigation": {
     "en": "Main navigation",
@@ -65,11 +65,11 @@
     "es": "Navegación principal",
     "zh": "主导航",
     "pt": "Navegação principal",
-    "vi": "Main navigation",
-    "ja": "Main navigation",
-    "ko": "Main navigation",
-    "fr": "Main navigation",
-    "th": "Main navigation"
+    "vi": "Điều hướng chính",
+    "ja": "メインナビゲーション",
+    "ko": "메인 탐색",
+    "fr": "Navigation principale",
+    "th": "การนำทางหลัก"
   },
   "settingsSections": {
     "en": "Settings sections",
@@ -77,11 +77,11 @@
     "es": "Secciones de ajustes",
     "zh": "设置分类",
     "pt": "Seções dos ajustes",
-    "vi": "Settings sections",
-    "ja": "Settings sections",
-    "ko": "Settings sections",
-    "fr": "Settings sections",
-    "th": "Settings sections"
+    "vi": "Mục cài đặt",
+    "ja": "設定セクション",
+    "ko": "설정 섹션",
+    "fr": "Sections des paramètres",
+    "th": "ส่วนการตั้งค่า"
   },
   "stateOn": {
     "en": "On",
@@ -89,11 +89,11 @@
     "es": "Activado",
     "zh": "开",
     "pt": "Ligado",
-    "vi": "On",
-    "ja": "On",
-    "ko": "On",
-    "fr": "On",
-    "th": "On"
+    "vi": "Bật",
+    "ja": "オン",
+    "ko": "켜짐",
+    "fr": "Activé",
+    "th": "เปิด"
   },
   "stateOff": {
     "en": "Off",
@@ -101,11 +101,11 @@
     "es": "Desactivado",
     "zh": "关",
     "pt": "Desligado",
-    "vi": "Off",
-    "ja": "Off",
-    "ko": "Off",
-    "fr": "Off",
-    "th": "Off"
+    "vi": "Tắt",
+    "ja": "オフ",
+    "ko": "꺼짐",
+    "fr": "Désactivé",
+    "th": "ปิด"
   },
   "stateAuto": {
     "en": "Auto",
@@ -113,11 +113,11 @@
     "es": "Automático",
     "zh": "自动",
     "pt": "Automático",
-    "vi": "Auto",
-    "ja": "Auto",
-    "ko": "Auto",
-    "fr": "Auto",
-    "th": "Auto"
+    "vi": "Tự động",
+    "ja": "自動",
+    "ko": "자동",
+    "fr": "Automatique",
+    "th": "อัตโนมัติ"
   },
   "inputAlways": {
     "en": "Always show",
@@ -125,11 +125,11 @@
     "es": "Mostrar siempre",
     "zh": "始终显示",
     "pt": "Mostrar sempre",
-    "vi": "Always show",
-    "ja": "Always show",
-    "ko": "Always show",
-    "fr": "Always show",
-    "th": "Always show"
+    "vi": "Luôn hiển thị",
+    "ja": "常に表示",
+    "ko": "항상 표시",
+    "fr": "Toujours afficher",
+    "th": "แสดงเสมอ"
   },
   "inputNever": {
     "en": "Never show",
@@ -137,11 +137,11 @@
     "es": "No mostrar nunca",
     "zh": "从不显示",
     "pt": "Nunca mostrar",
-    "vi": "Never show",
-    "ja": "Never show",
-    "ko": "Never show",
-    "fr": "Never show",
-    "th": "Never show"
+    "vi": "Không bao giờ hiển thị",
+    "ja": "表示しない",
+    "ko": "절대 표시 안 함",
+    "fr": "Ne jamais afficher",
+    "th": "ไม่แสดงเลย"
   },
   "inputWhenConnected": {
     "en": "Only show when connected",
@@ -149,11 +149,11 @@
     "es": "Mostrar solo cuando esté conectada",
     "zh": "仅在连接时显示",
     "pt": "Mostrar só quando conectada",
-    "vi": "Only show when connected",
-    "ja": "Only show when connected",
-    "ko": "Only show when connected",
-    "fr": "Only show when connected",
-    "th": "Only show when connected"
+    "vi": "Chỉ hiển thị khi kết nối",
+    "ja": "接続時のみ表示",
+    "ko": "연결 시에만 표시",
+    "fr": "Afficher uniquement si connecté",
+    "th": "แสดงเฉพาะเมื่อเชื่อมต่อ"
   },
   "renameInput": {
     "en": "Rename",
@@ -161,11 +161,11 @@
     "es": "Cambiar nombre",
     "zh": "重命名",
     "pt": "Renomear",
-    "vi": "Rename",
-    "ja": "Rename",
-    "ko": "Rename",
-    "fr": "Rename",
-    "th": "Rename"
+    "vi": "Đổi tên",
+    "ja": "名前を変更",
+    "ko": "이름 변경",
+    "fr": "Renommer",
+    "th": "เปลี่ยนชื่อ"
   },
   "inputName": {
     "en": "Input name",
@@ -173,11 +173,11 @@
     "es": "Nombre de la entrada",
     "zh": "输入源名称",
     "pt": "Nome da entrada",
-    "vi": "Input name",
-    "ja": "Input name",
-    "ko": "Input name",
-    "fr": "Input name",
-    "th": "Input name"
+    "vi": "Tên đầu vào",
+    "ja": "入力名",
+    "ko": "입력 이름",
+    "fr": "Nom de l’entrée",
+    "th": "ชื่ออินพุต"
   },
   "inputNameHint": {
     "en": "Show a custom name instead of the port",
@@ -185,11 +185,11 @@
     "es": "Mostrar un nombre propio en lugar del puerto",
     "zh": "显示自定义名称而不是端口",
     "pt": "Mostrar um nome próprio no lugar da porta",
-    "vi": "Show a custom name instead of the port",
-    "ja": "Show a custom name instead of the port",
-    "ko": "Show a custom name instead of the port",
-    "fr": "Show a custom name instead of the port",
-    "th": "Show a custom name instead of the port"
+    "vi": "Hiển thị tên tùy chỉnh thay vì cổng",
+    "ja": "ポート名の代わりにカスタム名を表示",
+    "ko": "포트 대신 사용자 지정 이름 표시",
+    "fr": "Afficher un nom personnalisé au lieu du port",
+    "th": "แสดงชื่อที่กำหนดเองแทนพอร์ต"
   },
   "clearName": {
     "en": "Clear name",
@@ -197,11 +197,11 @@
     "es": "Borrar nombre",
     "zh": "清除名称",
     "pt": "Limpar nome",
-    "vi": "Clear name",
-    "ja": "Clear name",
-    "ko": "Clear name",
-    "fr": "Clear name",
-    "th": "Clear name"
+    "vi": "Xóa tên",
+    "ja": "名前を消去",
+    "ko": "이름 지우기",
+    "fr": "Effacer le nom",
+    "th": "ล้างชื่อ"
   },
   "back": {
     "en": "Back",
@@ -209,11 +209,11 @@
     "es": "Atrás",
     "zh": "返回",
     "pt": "Voltar",
-    "vi": "Back",
-    "ja": "Back",
-    "ko": "Back",
-    "fr": "Back",
-    "th": "Back"
+    "vi": "Quay lại",
+    "ja": "戻る",
+    "ko": "뒤로",
+    "fr": "Retour",
+    "th": "ย้อนกลับ"
   },
   "background": {
     "en": "Background",
@@ -221,11 +221,11 @@
     "es": "Fondo",
     "zh": "背景",
     "pt": "Plano de fundo",
-    "vi": "Background",
-    "ja": "Background",
-    "ko": "Background",
-    "fr": "Background",
-    "th": "Background"
+    "vi": "Hình nền",
+    "ja": "背景",
+    "ko": "배경",
+    "fr": "Fond d’écran",
+    "th": "พื้นหลัง"
   },
   "interface": {
     "en": "General",
@@ -233,11 +233,11 @@
     "es": "General",
     "zh": "通用",
     "pt": "Geral",
-    "vi": "General",
-    "ja": "General",
-    "ko": "General",
-    "fr": "General",
-    "th": "General"
+    "vi": "Chung",
+    "ja": "一般",
+    "ko": "일반",
+    "fr": "Général",
+    "th": "ทั่วไป"
   },
   "system": {
     "en": "System",
@@ -245,11 +245,11 @@
     "es": "Sistema",
     "zh": "系统",
     "pt": "Sistema",
-    "vi": "System",
-    "ja": "System",
-    "ko": "System",
-    "fr": "System",
-    "th": "System"
+    "vi": "Hệ thống",
+    "ja": "システム",
+    "ko": "시스템",
+    "fr": "Système",
+    "th": "ระบบ"
   },
   "favorites": {
     "en": "Favorites",
@@ -257,11 +257,11 @@
     "es": "Favoritos",
     "zh": "收藏",
     "pt": "Favoritos",
-    "vi": "Favorites",
-    "ja": "Favorites",
-    "ko": "Favorites",
-    "fr": "Favorites",
-    "th": "Favorites"
+    "vi": "Mục ưa thích",
+    "ja": "お気に入り",
+    "ko": "즐겨찾기",
+    "fr": "Favoris",
+    "th": "รายการโปรด"
   },
   "favoriteApps": {
     "en": "Favorite apps",
@@ -269,11 +269,11 @@
     "es": "Favoritos",
     "zh": "收藏",
     "pt": "Favoritos",
-    "vi": "Favorite apps",
-    "ja": "Favorite apps",
-    "ko": "Favorite apps",
-    "fr": "Favorite apps",
-    "th": "Favorite apps"
+    "vi": "Ứng dụng yêu thích",
+    "ja": "お気に入りのアプリ",
+    "ko": "즐겨찾는 앱",
+    "fr": "Applications favorites",
+    "th": "แอปโปรด"
   },
   "allApps": {
     "en": "All",
@@ -281,11 +281,11 @@
     "es": "Todas",
     "zh": "全部",
     "pt": "Todos",
-    "vi": "All",
-    "ja": "All",
-    "ko": "All",
-    "fr": "All",
-    "th": "All"
+    "vi": "Tất cả",
+    "ja": "すべて",
+    "ko": "전체",
+    "fr": "Toutes",
+    "th": "ทั้งหมด"
   },
   "weather": {
     "en": "Weather",
@@ -293,11 +293,11 @@
     "es": "Tiempo",
     "zh": "天气",
     "pt": "Clima",
-    "vi": "Weather",
-    "ja": "Weather",
-    "ko": "Weather",
-    "fr": "Weather",
-    "th": "Weather"
+    "vi": "Thời tiết",
+    "ja": "天気",
+    "ko": "날씨",
+    "fr": "Météo",
+    "th": "สภาพอากาศ"
   },
   "location": {
     "en": "Location",
@@ -305,11 +305,11 @@
     "es": "Ubicación",
     "zh": "地点",
     "pt": "Localização",
-    "vi": "Location",
-    "ja": "Location",
-    "ko": "Location",
-    "fr": "Location",
-    "th": "Location"
+    "vi": "Vị trí",
+    "ja": "場所",
+    "ko": "위치",
+    "fr": "Lieu",
+    "th": "ตำแหน่ง"
   },
   "manageWeatherLocation": {
     "en": "Set up location",
@@ -317,11 +317,11 @@
     "es": "Configurar ubicación",
     "zh": "设置地点",
     "pt": "Configurar localização",
-    "vi": "Set up location",
-    "ja": "Set up location",
-    "ko": "Set up location",
-    "fr": "Set up location",
-    "th": "Set up location"
+    "vi": "Thiết lập vị trí",
+    "ja": "場所を設定",
+    "ko": "위치 설정",
+    "fr": "Définir le lieu",
+    "th": "ตั้งค่าตำแหน่ง"
   },
   "locationResults": {
     "en": "Location results",
@@ -329,11 +329,11 @@
     "es": "Resultados",
     "zh": "地点搜索结果",
     "pt": "Resultados de localização",
-    "vi": "Location results",
-    "ja": "Location results",
-    "ko": "Location results",
-    "fr": "Location results",
-    "th": "Location results"
+    "vi": "Kết quả vị trí",
+    "ja": "場所の検索結果",
+    "ko": "위치 결과",
+    "fr": "Lieux trouvés",
+    "th": "ผลการค้นหาตำแหน่ง"
   },
   "appNames": {
     "en": "App names",
@@ -341,11 +341,11 @@
     "es": "Nombres de apps",
     "zh": "应用名称",
     "pt": "Nomes dos apps",
-    "vi": "App names",
-    "ja": "App names",
-    "ko": "App names",
-    "fr": "App names",
-    "th": "App names"
+    "vi": "Tên ứng dụng",
+    "ja": "アプリ名",
+    "ko": "앱 이름",
+    "fr": "Noms des applications",
+    "th": "ชื่อแอป"
   },
   "showOnHome": {
     "en": "Show on Home",
@@ -353,11 +353,11 @@
     "es": "Mostrar en Inicio",
     "zh": "在主页显示",
     "pt": "Mostrar no Início",
-    "vi": "Show on Home",
-    "ja": "Show on Home",
-    "ko": "Show on Home",
-    "fr": "Show on Home",
-    "th": "Show on Home"
+    "vi": "Hiển thị trên Trang chính",
+    "ja": "ホームに表示",
+    "ko": "홈에 표시",
+    "fr": "Afficher sur l’Accueil",
+    "th": "แสดงบนหน้าหลัก"
   },
   "showOnApps": {
     "en": "Show on Apps",
@@ -365,11 +365,11 @@
     "es": "Mostrar en Aplicaciones",
     "zh": "在应用页显示",
     "pt": "Mostrar em Apps",
-    "vi": "Show on Apps",
-    "ja": "Show on Apps",
-    "ko": "Show on Apps",
-    "fr": "Show on Apps",
-    "th": "Show on Apps"
+    "vi": "Hiển thị trong Ứng dụng",
+    "ja": "アプリに表示",
+    "ko": "앱에 표시",
+    "fr": "Afficher dans Applications",
+    "th": "แสดงบนแอป"
   },
   "clock24": {
     "en": "24-hour clock",
@@ -377,11 +377,11 @@
     "es": "Reloj de 24 horas",
     "zh": "24 小时制",
     "pt": "Relógio de 24 horas",
-    "vi": "24-hour clock",
-    "ja": "24-hour clock",
-    "ko": "24-hour clock",
-    "fr": "24-hour clock",
-    "th": "24-hour clock"
+    "vi": "Đồng hồ 24 giờ",
+    "ja": "24時間制",
+    "ko": "24시간제 시계",
+    "fr": "Horloge 24 heures",
+    "th": "ระบบบอกเวลาแบบ 24 ชั่วโมง"
   },
   "clockFormat": {
     "en": "Clock format",
@@ -389,11 +389,11 @@
     "es": "Formato de hora",
     "zh": "时钟格式",
     "pt": "Formato do relógio",
-    "vi": "Clock format",
-    "ja": "Clock format",
-    "ko": "Clock format",
-    "fr": "Clock format",
-    "th": "Clock format"
+    "vi": "Định dạng đồng hồ",
+    "ja": "時計の形式",
+    "ko": "시계 형식",
+    "fr": "Format de l’horloge",
+    "th": "รูปแบบนาฬิกา"
   },
   "clock": {
     "en": "Clock",
@@ -401,11 +401,11 @@
     "es": "Reloj",
     "zh": "时钟",
     "pt": "Relógio",
-    "vi": "Clock",
-    "ja": "Clock",
-    "ko": "Clock",
-    "fr": "Clock",
-    "th": "Clock"
+    "vi": "Đồng hồ",
+    "ja": "時計",
+    "ko": "시계",
+    "fr": "Horloge",
+    "th": "นาฬิกา"
   },
   "timeFormat": {
     "en": "Time format",
@@ -413,11 +413,11 @@
     "es": "Formato de visualización",
     "zh": "时间显示",
     "pt": "Formato de exibição",
-    "vi": "Time format",
-    "ja": "Time format",
-    "ko": "Time format",
-    "fr": "Time format",
-    "th": "Time format"
+    "vi": "Định dạng thời gian",
+    "ja": "時刻の形式",
+    "ko": "시간 형식",
+    "fr": "Format de l’heure",
+    "th": "รูปแบบเวลา"
   },
   "hour12": {
     "en": "12-hour",
@@ -425,11 +425,11 @@
     "es": "12 horas",
     "zh": "12 小时制",
     "pt": "12 horas",
-    "vi": "12-hour",
-    "ja": "12-hour",
-    "ko": "12-hour",
-    "fr": "12-hour",
-    "th": "12-hour"
+    "vi": "12 giờ",
+    "ja": "12時間制",
+    "ko": "12시간제",
+    "fr": "12 heures",
+    "th": "12 ชั่วโมง"
   },
   "hour24": {
     "en": "24-hour",
@@ -437,11 +437,11 @@
     "es": "24 horas",
     "zh": "24 小时制",
     "pt": "24 horas",
-    "vi": "24-hour",
-    "ja": "24-hour",
-    "ko": "24-hour",
-    "fr": "24-hour",
-    "th": "24-hour"
+    "vi": "24 giờ",
+    "ja": "24時間制",
+    "ko": "24시간제",
+    "fr": "24 heures",
+    "th": "24 ชั่วโมง"
   },
   "reducedMotion": {
     "en": "Reduced motion",
@@ -449,11 +449,11 @@
     "es": "Reducir movimiento",
     "zh": "减少动态效果",
     "pt": "Reduzir animações",
-    "vi": "Reduced motion",
-    "ja": "Reduced motion",
-    "ko": "Reduced motion",
-    "fr": "Reduced motion",
-    "th": "Reduced motion"
+    "vi": "Giảm chuyển động",
+    "ja": "モーションを軽減",
+    "ko": "동작 감소",
+    "fr": "Animations réduites",
+    "th": "ลดการเคลื่อนไหว"
   },
   "refreshApps": {
     "en": "Refresh apps & inputs",
@@ -461,11 +461,11 @@
     "es": "Actualizar apps y entradas",
     "zh": "刷新应用和输入源",
     "pt": "Atualizar apps e entradas",
-    "vi": "Refresh apps & inputs",
-    "ja": "Refresh apps & inputs",
-    "ko": "Refresh apps & inputs",
-    "fr": "Refresh apps & inputs",
-    "th": "Refresh apps & inputs"
+    "vi": "Làm mới ứng dụng & đầu vào",
+    "ja": "アプリと入力を更新",
+    "ko": "앱 및 입력 새로 고침",
+    "fr": "Actualiser les applications et entrées",
+    "th": "รีเฟรชแอปและอินพุต"
   },
   "quitApp": {
     "en": "Quit app",
@@ -473,11 +473,11 @@
     "es": "Salir de la app",
     "zh": "退出应用",
     "pt": "Sair do app",
-    "vi": "Quit app",
-    "ja": "Quit app",
-    "ko": "Quit app",
-    "fr": "Quit app",
-    "th": "Quit app"
+    "vi": "Thoát ứng dụng",
+    "ja": "アプリを終了",
+    "ko": "앱 종료",
+    "fr": "Quitter l’application",
+    "th": "ออกจากแอป"
   },
   "language": {
     "en": "Language",
@@ -485,11 +485,11 @@
     "es": "Idioma",
     "zh": "显示语言",
     "pt": "Idioma",
-    "vi": "Language",
-    "ja": "Language",
-    "ko": "Language",
-    "fr": "Language",
-    "th": "Language"
+    "vi": "Ngôn ngữ",
+    "ja": "言語",
+    "ko": "언어",
+    "fr": "Langue",
+    "th": "ภาษา"
   },
   "greetingName": {
     "en": "Greeting name",
@@ -497,11 +497,11 @@
     "es": "Nombre en el saludo",
     "zh": "问候称呼",
     "pt": "Nome na saudação",
-    "vi": "Greeting name",
-    "ja": "Greeting name",
-    "ko": "Greeting name",
-    "fr": "Greeting name",
-    "th": "Greeting name"
+    "vi": "Tên lời chào",
+    "ja": "グリーティング名",
+    "ko": "인사말 이름",
+    "fr": "Nom pour le message d’accueil",
+    "th": "ชื่อที่ใช้ทักทาย"
   },
   "greeting": {
     "en": "Greeting",
@@ -509,11 +509,11 @@
     "es": "Saludo",
     "zh": "问候语",
     "pt": "Saudação",
-    "vi": "Greeting",
-    "ja": "Greeting",
-    "ko": "Greeting",
-    "fr": "Greeting",
-    "th": "Greeting"
+    "vi": "Lời chào",
+    "ja": "グリーティング",
+    "ko": "인사말",
+    "fr": "Message d’accueil",
+    "th": "การทักทาย"
   },
   "name": {
     "en": "Name",
@@ -521,11 +521,11 @@
     "es": "Nombre",
     "zh": "名称",
     "pt": "Nome",
-    "vi": "Name",
-    "ja": "Name",
-    "ko": "Name",
-    "fr": "Name",
-    "th": "Name"
+    "vi": "Tên",
+    "ja": "名前",
+    "ko": "이름",
+    "fr": "Nom",
+    "th": "ชื่อ"
   },
   "greetingNightNamed": {
     "en": "Still up, {name}?",
@@ -533,11 +533,11 @@
     "es": "¿Aún despiertos, {name}?",
     "zh": "{name}，还没睡吗？",
     "pt": "Ainda acordado, {name}?",
-    "vi": "Still up, {name}?",
-    "ja": "Still up, {name}?",
-    "ko": "Still up, {name}?",
-    "fr": "Still up, {name}?",
-    "th": "Still up, {name}?"
+    "vi": "Vẫn chưa ngủ sao, {name}?",
+    "ja": "{name}さん、まだ起きていますか？",
+    "ko": "{name} 님, 아직 안 주무시나요?",
+    "fr": "Toujours debout, {name} ?",
+    "th": "ยังไม่นอนเหรอ {name}?"
   },
   "morningNamed": {
     "en": "Good morning, {name}.",
@@ -545,11 +545,11 @@
     "es": "Buenos días, {name}.",
     "zh": "{name}，早上好。",
     "pt": "Bom dia, {name}.",
-    "vi": "Good morning, {name}.",
-    "ja": "Good morning, {name}.",
-    "ko": "Good morning, {name}.",
-    "fr": "Good morning, {name}.",
-    "th": "Good morning, {name}."
+    "vi": "Chào buổi sáng, {name}.",
+    "ja": "{name}さん、おはようございます。",
+    "ko": "{name} 님, 안녕하세요.",
+    "fr": "Bonjour, {name}.",
+    "th": "อรุณสวัสดิ์คุณ {name}"
   },
   "afternoonNamed": {
     "en": "Good afternoon, {name}.",
@@ -557,11 +557,11 @@
     "es": "Buenas tardes, {name}.",
     "zh": "{name}，下午好。",
     "pt": "Boa tarde, {name}.",
-    "vi": "Good afternoon, {name}.",
-    "ja": "Good afternoon, {name}.",
-    "ko": "Good afternoon, {name}.",
-    "fr": "Good afternoon, {name}.",
-    "th": "Good afternoon, {name}."
+    "vi": "Chào buổi chiều, {name}.",
+    "ja": "{name}さん、こんにちは。",
+    "ko": "{name} 님, 안녕하세요.",
+    "fr": "Bon après-midi, {name}.",
+    "th": "สวัสดีตอนบ่ายคุณ {name}"
   },
   "eveningNamed": {
     "en": "Good evening, {name}.",
@@ -569,11 +569,11 @@
     "es": "Buenas noches, {name}.",
     "zh": "{name}，晚上好。",
     "pt": "Boa noite, {name}.",
-    "vi": "Good evening, {name}.",
-    "ja": "Good evening, {name}.",
-    "ko": "Good evening, {name}.",
-    "fr": "Good evening, {name}.",
-    "th": "Good evening, {name}."
+    "vi": "Chào buổi tối, {name}.",
+    "ja": "{name}様、こんばんは。",
+    "ko": "{name} 님, 안녕하세요.",
+    "fr": "Bonsoir, {name}.",
+    "th": "สวัสดียามเย็นคุณ {name}"
   },
   "english": {
     "en": "English",
@@ -582,10 +582,10 @@
     "zh": "English",
     "pt": "English",
     "vi": "English",
-    "ja": "English",
-    "ko": "English",
+    "ja": "英語",
+    "ko": "영어",
     "fr": "English",
-    "th": "English"
+    "th": "ภาษาอังกฤษ"
   },
   "german": {
     "en": "Deutsch",
@@ -594,10 +594,10 @@
     "zh": "Deutsch",
     "pt": "Deutsch",
     "vi": "Deutsch",
-    "ja": "Deutsch",
-    "ko": "Deutsch",
+    "ja": "ドイツ語",
+    "ko": "독일어",
     "fr": "Deutsch",
-    "th": "Deutsch"
+    "th": "ภาษาเยอรมัน"
   },
   "chinese": {
     "en": "简体中文",
@@ -606,10 +606,10 @@
     "zh": "简体中文",
     "pt": "简体中文",
     "vi": "简体中文",
-    "ja": "简体中文",
-    "ko": "简体中文",
+    "ja": "簡体字中国語",
+    "ko": "중국어 간체",
     "fr": "简体中文",
-    "th": "简体中文"
+    "th": "ภาษาจีนตัวย่อ"
   },
   "showWidget": {
     "en": "Show widget",
@@ -617,11 +617,11 @@
     "es": "Mostrar widget",
     "zh": "显示天气组件",
     "pt": "Mostrar widget",
-    "vi": "Show widget",
-    "ja": "Show widget",
-    "ko": "Show widget",
-    "fr": "Show widget",
-    "th": "Show widget"
+    "vi": "Hiển thị tiện ích",
+    "ja": "ウィジェットを表示",
+    "ko": "위젯 표시",
+    "fr": "Afficher le widget",
+    "th": "แสดงวิดเจ็ต"
   },
   "temperature": {
     "en": "Temperature",
@@ -629,11 +629,11 @@
     "es": "Temperatura",
     "zh": "温度",
     "pt": "Temperatura",
-    "vi": "Temperature",
-    "ja": "Temperature",
-    "ko": "Temperature",
-    "fr": "Temperature",
-    "th": "Temperature"
+    "vi": "Nhiệt độ",
+    "ja": "気温",
+    "ko": "기온",
+    "fr": "Température",
+    "th": "อุณหภูมิ"
   },
   "celsius": {
     "en": "Celsius",
@@ -641,11 +641,11 @@
     "es": "Celsius",
     "zh": "摄氏度",
     "pt": "Celsius",
-    "vi": "Celsius",
-    "ja": "Celsius",
-    "ko": "Celsius",
-    "fr": "Celsius",
-    "th": "Celsius"
+    "vi": "Độ C",
+    "ja": "セルシウス度",
+    "ko": "섭씨",
+    "fr": "Degrés Celsius",
+    "th": "องศาเซลเซียส"
   },
   "fahrenheit": {
     "en": "Fahrenheit",
@@ -653,11 +653,11 @@
     "es": "Fahrenheit",
     "zh": "华氏度",
     "pt": "Fahrenheit",
-    "vi": "Fahrenheit",
-    "ja": "Fahrenheit",
-    "ko": "Fahrenheit",
-    "fr": "Fahrenheit",
-    "th": "Fahrenheit"
+    "vi": "Độ F",
+    "ja": "ファーレンハイト度",
+    "ko": "화씨",
+    "fr": "Degrés Fahrenheit",
+    "th": "องศาฟาเรนไฮต์"
   },
   "cityPostcode": {
     "en": "City or postcode",
@@ -665,11 +665,11 @@
     "es": "Ciudad o código postal",
     "zh": "城市或邮政编码",
     "pt": "Cidade ou CEP",
-    "vi": "City or postcode",
-    "ja": "City or postcode",
-    "ko": "City or postcode",
-    "fr": "City or postcode",
-    "th": "City or postcode"
+    "vi": "Thành phố hoặc mã bưu chính",
+    "ja": "都市または郵便番号",
+    "ko": "도시 또는 우편번호",
+    "fr": "Ville ou code postal",
+    "th": "เมืองหรือรหัสไปรษณีย์"
   },
   "searchLocations": {
     "en": "Search locations",
@@ -677,11 +677,11 @@
     "es": "Buscar ubicaciones",
     "zh": "搜索地点",
     "pt": "Buscar localização",
-    "vi": "Search locations",
-    "ja": "Search locations",
-    "ko": "Search locations",
-    "fr": "Search locations",
-    "th": "Search locations"
+    "vi": "Tìm kiếm vị trí",
+    "ja": "場所を検索",
+    "ko": "위치 검색",
+    "fr": "Rechercher un lieu",
+    "th": "ค้นหาสถานที่"
   },
   "removeWeatherLocation": {
     "en": "Remove weather location",
@@ -689,11 +689,11 @@
     "es": "Eliminar ubicación del tiempo",
     "zh": "移除天气地点",
     "pt": "Remover localização do clima",
-    "vi": "Remove weather location",
-    "ja": "Remove weather location",
-    "ko": "Remove weather location",
-    "fr": "Remove weather location",
-    "th": "Remove weather location"
+    "vi": "Xóa vị trí thời tiết",
+    "ja": "天候の場所を削除",
+    "ko": "날씨 위치 삭제",
+    "fr": "Supprimer le lieu météo",
+    "th": "ลบสถานที่สภาพอากาศ"
   },
   "enterCity": {
     "en": "Enter a city or postcode with at least two characters.",
@@ -701,11 +701,11 @@
     "es": "Escribe una ciudad o un código postal con al menos dos caracteres.",
     "zh": "请输入至少两个字符的城市或邮政编码。",
     "pt": "Digite uma cidade ou CEP com pelo menos dois caracteres.",
-    "vi": "Enter a city or postcode with at least two characters.",
-    "ja": "Enter a city or postcode with at least two characters.",
-    "ko": "Enter a city or postcode with at least two characters.",
-    "fr": "Enter a city or postcode with at least two characters.",
-    "th": "Enter a city or postcode with at least two characters."
+    "vi": "Nhập thành phố hoặc mã bưu chính với ít nhất 2 ký tự.",
+    "ja": "2文字以上の都市または郵便番号を入力してください。",
+    "ko": "두 글자 이상의 도시 또는 우편번호를 입력하세요.",
+    "fr": "Saisissez une ville ou un code postal d’au moins deux caractères.",
+    "th": "ป้อนชื่อเมืองหรือรหัสไปรษณีย์ที่มีอักขระอย่างน้อย 2 ตัว"
   },
   "noLocations": {
     "en": "No locations found. Try another city or postcode.",
@@ -713,11 +713,11 @@
     "es": "Sin resultados. Prueba con otra ciudad o código postal.",
     "zh": "未找到地点，请尝试其他城市或邮政编码。",
     "pt": "Nenhum lugar encontrado. Tente outra cidade ou CEP.",
-    "vi": "No locations found. Try another city or postcode.",
-    "ja": "No locations found. Try another city or postcode.",
-    "ko": "No locations found. Try another city or postcode.",
-    "fr": "No locations found. Try another city or postcode.",
-    "th": "No locations found. Try another city or postcode."
+    "vi": "Không tìm thấy vị trí. Hãy thử thành phố hoặc mã bưu chính khác.",
+    "ja": "該当する場所が見つかりませんでした。別の都市または郵便番号をお試しください。",
+    "ko": "위치를 찾을 수 없습니다. 다른 도시 또는 우편번호를 입력해 보세요.",
+    "fr": "Aucun lieu trouvé. Essayez une autre ville ou un autre code postal.",
+    "th": "ไม่พบสถานที่ ลองระบุเมืองหรือรหัสไปรษณีย์อื่น"
   },
   "searchUnavailable": {
     "en": "Location search is unavailable. Check your connection and try again.",
@@ -725,11 +725,11 @@
     "es": "Búsqueda no disponible. Revisa tu conexión e inténtalo de nuevo.",
     "zh": "地点搜索不可用。请检查网络连接后重试。",
     "pt": "A busca de localização está indisponível. Verifique a conexão e tente de novo.",
-    "vi": "Location search is unavailable. Check your connection and try again.",
-    "ja": "Location search is unavailable. Check your connection and try again.",
-    "ko": "Location search is unavailable. Check your connection and try again.",
-    "fr": "Location search is unavailable. Check your connection and try again.",
-    "th": "Location search is unavailable. Check your connection and try again."
+    "vi": "Tìm kiếm vị trí hiện không khả dụng. Kiểm tra kết nối mạng và thử lại.",
+    "ja": "場所の検索は利用できません。接続を確認して、もう一度お試しください。",
+    "ko": "위치 검색을 사용할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
+    "fr": "La recherche de lieu est indisponible. Vérifiez votre connexion et réessayez.",
+    "th": "การค้นหาสถานที่ไม่พร้อมใช้งาน ตรวจสอบการเชื่อมต่อของคุณแล้วลองอีกครั้ง"
   },
   "findApp": {
     "en": "Find an app",
@@ -737,11 +737,11 @@
     "es": "Buscar una app",
     "zh": "搜索应用",
     "pt": "Buscar um app",
-    "vi": "Find an app",
-    "ja": "Find an app",
-    "ko": "Find an app",
-    "fr": "Find an app",
-    "th": "Find an app"
+    "vi": "Tìm ứng dụng",
+    "ja": "アプリを検索",
+    "ko": "앱 찾기",
+    "fr": "Rechercher une application",
+    "th": "ค้นหาแอป"
   },
   "clearCategory": {
     "en": "Clear category filter",
@@ -749,11 +749,11 @@
     "es": "Borrar filtro de categoría",
     "zh": "清除分类筛选",
     "pt": "Limpar filtro de categoria",
-    "vi": "Clear category filter",
-    "ja": "Clear category filter",
-    "ko": "Clear category filter",
-    "fr": "Clear category filter",
-    "th": "Clear category filter"
+    "vi": "Xóa bộ lọc danh mục",
+    "ja": "カテゴリフィルターをクリア",
+    "ko": "카테고리 필터 지우기",
+    "fr": "Effacer le filtre de catégorie",
+    "th": "ล้างตัวกรองหมวดหมู่"
   },
   "appCategories": {
     "en": "App categories",
@@ -761,11 +761,11 @@
     "es": "Categorías de apps",
     "zh": "应用分类",
     "pt": "Categorias de apps",
-    "vi": "App categories",
-    "ja": "App categories",
-    "ko": "App categories",
-    "fr": "App categories",
-    "th": "App categories"
+    "vi": "Danh mục ứng dụng",
+    "ja": "アプリのカテゴリ",
+    "ko": "앱 카테고리",
+    "fr": "Catégories d’applications",
+    "th": "หมวดหมู่แอป"
   },
   "hidden": {
     "en": "Hidden",
@@ -773,11 +773,11 @@
     "es": "Ocultas",
     "zh": "已隐藏",
     "pt": "Ocultos",
-    "vi": "Hidden",
-    "ja": "Hidden",
-    "ko": "Hidden",
-    "fr": "Hidden",
-    "th": "Hidden"
+    "vi": "Đã ẩn",
+    "ja": "非表示",
+    "ko": "숨김",
+    "fr": "Masquées",
+    "th": "ซ่อนอยู่"
   },
   "noMatches": {
     "en": "Nothing here. Yet.",
@@ -785,11 +785,11 @@
     "es": "Nada por aquí. Todavía.",
     "zh": "这里还没有内容。",
     "pt": "Nada por aqui. Ainda.",
-    "vi": "Nothing here. Yet.",
-    "ja": "Nothing here. Yet.",
-    "ko": "Nothing here. Yet.",
-    "fr": "Nothing here. Yet.",
-    "th": "Nothing here. Yet."
+    "vi": "Chưa có gì ở đây.",
+    "ja": "ここには何もありません。まだです。",
+    "ko": "여기에 아무것도 없습니다. 아직입니다.",
+    "fr": "Rien ici. Pour l’instant.",
+    "th": "ไม่มีอะไรที่นี่ ยังไม่มี"
   },
   "noHidden": {
     "en": "No hidden apps.",
@@ -797,11 +797,11 @@
     "es": "No hay apps ocultas.",
     "zh": "没有隐藏的应用。",
     "pt": "Nenhum app oculto.",
-    "vi": "No hidden apps.",
-    "ja": "No hidden apps.",
-    "ko": "No hidden apps.",
-    "fr": "No hidden apps.",
-    "th": "No hidden apps."
+    "vi": "Không có ứng dụng nào bị ẩn.",
+    "ja": "非表示のアプリはありません。",
+    "ko": "숨겨진 앱이 없습니다.",
+    "fr": "Aucune application masquée.",
+    "th": "ไม่มีแอปที่ซ่อนอยู่"
   },
   "roomForNew": {
     "en": "A little room for something new.",
@@ -809,11 +809,11 @@
     "es": "Un hueco para algo nuevo.",
     "zh": "这里可以放入新应用。",
     "pt": "Um espacinho para algo novo.",
-    "vi": "A little room for something new.",
-    "ja": "A little room for something new.",
-    "ko": "A little room for something new.",
-    "fr": "A little room for something new.",
-    "th": "A little room for something new."
+    "vi": "Một chút không gian cho điều mới mẻ.",
+    "ja": "新しいものを入れるための少しのスペース。",
+    "ko": "새로운 것을 위한 작은 공간.",
+    "fr": "Un peu de place pour quelque chose de nouveau.",
+    "th": "มีพื้นที่เล็กน้อยสำหรับสิ่งใหม่ๆ"
   },
   "findingApps": {
     "en": "Finding your apps…",
@@ -821,11 +821,11 @@
     "es": "Buscando tus apps…",
     "zh": "正在查找应用…",
     "pt": "Procurando seus apps…",
-    "vi": "Finding your apps…",
-    "ja": "Finding your apps…",
-    "ko": "Finding your apps…",
-    "fr": "Finding your apps…",
-    "th": "Finding your apps…"
+    "vi": "Đang tìm ứng dụng của bạn…",
+    "ja": "アプリを検索しています…",
+    "ko": "앱을 찾는 중...",
+    "fr": "Recherche de vos applications…",
+    "th": "กำลังค้นหาแอปของคุณ..."
   },
   "noCategoryApps": {
     "en": "Apps in this category will appear here.",
@@ -833,11 +833,11 @@
     "es": "Las apps de esta categoría aparecerán aquí.",
     "zh": "此分类中的应用会显示在这里。",
     "pt": "Os apps desta categoria aparecerão aqui.",
-    "vi": "Apps in this category will appear here.",
-    "ja": "Apps in this category will appear here.",
-    "ko": "Apps in this category will appear here.",
-    "fr": "Apps in this category will appear here.",
-    "th": "Apps in this category will appear here."
+    "vi": "Ứng dụng trong danh mục này sẽ xuất hiện ở đây.",
+    "ja": "このカテゴリのアプリがここに表示されます。",
+    "ko": "이 카테고리의 앱이 여기에 표시됩니다.",
+    "fr": "Les applications de cette catégorie apparaîtront ici.",
+    "th": "แอปในหมวดหมู่นี้จะปรากฏที่นี่"
   },
   "hiddenHint": {
     "en": "Apps you hide will appear here.",
@@ -845,11 +845,11 @@
     "es": "Las apps que ocultes aparecerán aquí.",
     "zh": "隐藏的应用会显示在这里。",
     "pt": "Os apps que você ocultar aparecerão aqui.",
-    "vi": "Apps you hide will appear here.",
-    "ja": "Apps you hide will appear here.",
-    "ko": "Apps you hide will appear here.",
-    "fr": "Apps you hide will appear here.",
-    "th": "Apps you hide will appear here."
+    "vi": "Ứng dụng bạn ẩn sẽ xuất hiện ở đây.",
+    "ja": "非表示にしたアプリがここに表示されます。",
+    "ko": "숨긴 앱이 여기에 표시됩니다.",
+    "fr": "Les applications que vous masquez apparaîtront ici.",
+    "th": "แอปที่คุณซ่อนจะปรากฏที่นี่"
   },
   "noMatchesHint": {
     "en": "No apps match “{query}”. Try another name.",
@@ -857,11 +857,11 @@
     "es": "Ninguna app coincide con “{query}”. Prueba con otro nombre.",
     "zh": "没有与“{query}”匹配的应用。请尝试其他名称。",
     "pt": "Nenhum app corresponde a “{query}”. Tente outro nome.",
-    "vi": "No apps match “{query}”. Try another name.",
-    "ja": "No apps match “{query}”. Try another name.",
-    "ko": "No apps match “{query}”. Try another name.",
-    "fr": "No apps match “{query}”. Try another name.",
-    "th": "No apps match “{query}”. Try another name."
+    "vi": "Không có ứng dụng nào khớp với “{query}”. Hãy thử tên khác.",
+    "ja": "「{query}」に一致するアプリはありません。別の名前をお試しください。",
+    "ko": "'{query}'와(과) 일치하는 앱이 없습니다. 다른 이름을 입력해 보세요.",
+    "fr": "Aucune application ne correspond à « {query} ». Essayez un autre nom.",
+    "th": "ไม่มีแอปที่ตรงกับ “{query}” ลองชื่ออื่น"
   },
   "greetingNight": {
     "en": "One more moment.",
@@ -869,11 +869,11 @@
     "es": "Un momento más.",
     "zh": "稍等片刻。",
     "pt": "Mais um momento.",
-    "vi": "One more moment.",
-    "ja": "One more moment.",
-    "ko": "One more moment.",
-    "fr": "One more moment.",
-    "th": "One more moment."
+    "vi": "Thêm một khoảnh khắc nữa.",
+    "ja": "もう少しお待ちください。",
+    "ko": "잠시만 기다려 주세요.",
+    "fr": "Encore un petit moment.",
+    "th": "อีกครู่เดียว"
   },
   "morning": {
     "en": "Good morning.",
@@ -881,11 +881,11 @@
     "es": "Buenos días.",
     "zh": "早上好。",
     "pt": "Bom dia.",
-    "vi": "Good morning.",
-    "ja": "Good morning.",
-    "ko": "Good morning.",
-    "fr": "Good morning.",
-    "th": "Good morning."
+    "vi": "Chào buổi sáng.",
+    "ja": "おはようございます。",
+    "ko": "좋은 아침입니다.",
+    "fr": "Bonjour.",
+    "th": "อรุณสวัสดิ์"
   },
   "afternoon": {
     "en": "Good afternoon.",
@@ -893,11 +893,11 @@
     "es": "Buenas tardes.",
     "zh": "下午好。",
     "pt": "Boa tarde.",
-    "vi": "Good afternoon.",
-    "ja": "Good afternoon.",
-    "ko": "Good afternoon.",
-    "fr": "Good afternoon.",
-    "th": "Good afternoon."
+    "vi": "Chào buổi chiều.",
+    "ja": "こんにちは。",
+    "ko": "좋은 오후입니다.",
+    "fr": "Bon après-midi.",
+    "th": "สวัสดีตอนบ่าย"
   },
   "evening": {
     "en": "Good evening.",
@@ -905,11 +905,11 @@
     "es": "Buenas noches.",
     "zh": "晚上好。",
     "pt": "Boa noite.",
-    "vi": "Good evening.",
-    "ja": "Good evening.",
-    "ko": "Good evening.",
-    "fr": "Good evening.",
-    "th": "Good evening."
+    "vi": "Chào buổi tối.",
+    "ja": "こんばんは。",
+    "ko": "좋은 저녁입니다.",
+    "fr": "Bonsoir.",
+    "th": "สวัสดีตอนเย็น"
   },
   "aLittleHelp": {
     "en": "Loading your apps…",
@@ -917,11 +917,11 @@
     "es": "Cargando tus apps…",
     "zh": "正在加载应用…",
     "pt": "Carregando seus apps…",
-    "vi": "Loading your apps…",
-    "ja": "Loading your apps…",
-    "ko": "Loading your apps…",
-    "fr": "Loading your apps…",
-    "th": "Loading your apps…"
+    "vi": "Đang tải ứng dụng của bạn…",
+    "ja": "アプリを読み込んでいます…",
+    "ko": "앱을 로드하는 중입니다...",
+    "fr": "Chargement de vos applications…",
+    "th": "กำลังโหลดแอปของคุณ..."
   },
   "makeFavorites": {
     "en": "Make room for your favorites.",
@@ -929,11 +929,11 @@
     "es": "Haz sitio para tus favoritas.",
     "zh": "把喜欢的应用加入收藏。",
     "pt": "Abra espaço para seus favoritos.",
-    "vi": "Make room for your favorites.",
-    "ja": "Make room for your favorites.",
-    "ko": "Make room for your favorites.",
-    "fr": "Make room for your favorites.",
-    "th": "Make room for your favorites."
+    "vi": "Dành chỗ cho các mục ưa thích của bạn.",
+    "ja": "お気に入りのアプリのためにスペースを確保しましょう。",
+    "ko": "즐겨찾기를 위한 공간을 만드세요.",
+    "fr": "Faites de la place à vos favoris.",
+    "th": "จัดพื้นที่ให้แอปโปรดของคุณ"
   },
   "pinHint": {
     "en": "Find an app you love. Hold OK to pin it here.",
@@ -941,11 +941,11 @@
     "es": "Encuentra una app que te guste. Mantén OK para fijarla aquí.",
     "zh": "找到喜欢的应用，长按 OK 将其固定在这里。",
     "pt": "Encontre um app que você adora. Segure OK para fixá-lo aqui.",
-    "vi": "Find an app you love. Hold OK to pin it here.",
-    "ja": "Find an app you love. Hold OK to pin it here.",
-    "ko": "Find an app you love. Hold OK to pin it here.",
-    "fr": "Find an app you love. Hold OK to pin it here.",
-    "th": "Find an app you love. Hold OK to pin it here."
+    "vi": "Tìm ứng dụng bạn thích. Giữ OK để ghim vào đây.",
+    "ja": "お気に入りのアプリを見つけましょう。OKを長押しして、ここにピン留めします。",
+    "ko": "마음에 드는 앱을 찾아보세요. 여기에 고정하려면 OK를 길게 누르세요.",
+    "fr": "Trouvez une application que vous aimez. Maintenez OK pour l’épingler ici.",
+    "th": "ค้นหาแอปที่คุณชอบ กดปุ่ม OK ค้างไว้เพื่อปักหมุดไว้ที่นี่"
   },
   "exploreApps": {
     "en": "Explore your apps",
@@ -953,11 +953,11 @@
     "es": "Explora tus apps",
     "zh": "浏览应用",
     "pt": "Explorar seus apps",
-    "vi": "Explore your apps",
-    "ja": "Explore your apps",
-    "ko": "Explore your apps",
-    "fr": "Explore your apps",
-    "th": "Explore your apps"
+    "vi": "Khám phá ứng dụng của bạn",
+    "ja": "アプリを探索する",
+    "ko": "앱 탐색하기",
+    "fr": "Explorer vos applications",
+    "th": "สำรวจแอปของคุณ"
   },
   "moveApps": {
     "en": "Move apps",
@@ -965,11 +965,11 @@
     "es": "Mover apps",
     "zh": "移动应用",
     "pt": "Mover apps",
-    "vi": "Move apps",
-    "ja": "Move apps",
-    "ko": "Move apps",
-    "fr": "Move apps",
-    "th": "Move apps"
+    "vi": "Di chuyển ứng dụng",
+    "ja": "アプリを移動する",
+    "ko": "앱 이동하기",
+    "fr": "Déplacer les applications",
+    "th": "ย้ายแอป"
   },
   "inputsHeading": {
     "en": "Inputs",
@@ -977,11 +977,11 @@
     "es": "Entradas",
     "zh": "输入源",
     "pt": "Entradas",
-    "vi": "Inputs",
-    "ja": "Inputs",
-    "ko": "Inputs",
-    "fr": "Inputs",
-    "th": "Inputs"
+    "vi": "Đầu vào",
+    "ja": "入力",
+    "ko": "입력",
+    "fr": "Entrées",
+    "th": "อินพุต"
   },
   "noInputs": {
     "en": "No inputs to show.",
@@ -989,11 +989,11 @@
     "es": "No hay entradas que mostrar.",
     "zh": "没有可用的输入源。",
     "pt": "Nenhuma entrada para mostrar.",
-    "vi": "No inputs to show.",
-    "ja": "No inputs to show.",
-    "ko": "No inputs to show.",
-    "fr": "No inputs to show.",
-    "th": "No inputs to show."
+    "vi": "Không có đầu vào nào để hiển thị.",
+    "ja": "表示する入力がありません。",
+    "ko": "표시할 입력이 없습니다.",
+    "fr": "Aucune entrée à afficher.",
+    "th": "ไม่มีอินพุตให้แสดง"
   },
   "findingInputs": {
     "en": "Finding your inputs…",
@@ -1001,11 +1001,11 @@
     "es": "Buscando tus entradas…",
     "zh": "正在查找输入源…",
     "pt": "Procurando suas entradas…",
-    "vi": "Finding your inputs…",
-    "ja": "Finding your inputs…",
-    "ko": "Finding your inputs…",
-    "fr": "Finding your inputs…",
-    "th": "Finding your inputs…"
+    "vi": "Đang tìm đầu vào của bạn…",
+    "ja": "入力を検索しています…",
+    "ko": "입력 단자를 찾는 중...",
+    "fr": "Recherche de vos entrées…",
+    "th": "กำลังค้นหาช่องสัญญาณเข้าของคุณâ€¦"
   },
   "physicalInputs": {
     "en": "Your TV’s physical HDMI inputs will appear here.",
@@ -1013,11 +1013,11 @@
     "es": "Las entradas HDMI de tu tele aparecerán aquí.",
     "zh": "电视的 HDMI 输入源会显示在这里。",
     "pt": "As entradas HDMI físicas da sua TV aparecerão aqui.",
-    "vi": "Your TV’s physical HDMI inputs will appear here.",
-    "ja": "Your TV’s physical HDMI inputs will appear here.",
-    "ko": "Your TV’s physical HDMI inputs will appear here.",
-    "fr": "Your TV’s physical HDMI inputs will appear here.",
-    "th": "Your TV’s physical HDMI inputs will appear here."
+    "vi": "Các cổng đầu vào HDMI vật lý của TV sẽ xuất hiện ở đây.",
+    "ja": "テレビの物理的なHDMI入力がここに表示されます。",
+    "ko": "TV의 물리적 HDMI 입력 단자가 여기에 표시됩니다.",
+    "fr": "Les entrées HDMI physiques de votre TV apparaîtront ici.",
+    "th": "ช่องสัญญาณเข้า HDMI จริงของทีวีจะปรากฏที่นี่"
   },
   "refreshInputs": {
     "en": "Refresh inputs",
@@ -1025,11 +1025,11 @@
     "es": "Actualizar entradas",
     "zh": "刷新输入源",
     "pt": "Atualizar entradas",
-    "vi": "Refresh inputs",
-    "ja": "Refresh inputs",
-    "ko": "Refresh inputs",
-    "fr": "Refresh inputs",
-    "th": "Refresh inputs"
+    "vi": "Làm mới đầu vào",
+    "ja": "入力を更新",
+    "ko": "입력 새로 고침",
+    "fr": "Actualiser les entrées",
+    "th": "โหลดช่องสัญญาณอินพุตใหม่"
   },
   "retry": {
     "en": "Try again",
@@ -1037,11 +1037,11 @@
     "es": "Reintentar",
     "zh": "重试",
     "pt": "Tentar de novo",
-    "vi": "Try again",
-    "ja": "Try again",
-    "ko": "Try again",
-    "fr": "Try again",
-    "th": "Try again"
+    "vi": "Thử lại",
+    "ja": "再試行",
+    "ko": "다시 시도",
+    "fr": "Réessayer",
+    "th": "ลองอีกครั้ง"
   },
   "open": {
     "en": "Open",
@@ -1049,11 +1049,11 @@
     "es": "Abrir",
     "zh": "打开",
     "pt": "Abrir",
-    "vi": "Open",
-    "ja": "Open",
-    "ko": "Open",
-    "fr": "Open",
-    "th": "Open"
+    "vi": "Mở",
+    "ja": "開く",
+    "ko": "열기",
+    "fr": "Ouvrir",
+    "th": "เปิด"
   },
   "select": {
     "en": "Select",
@@ -1061,11 +1061,11 @@
     "es": "Seleccionar",
     "zh": "选择",
     "pt": "Selecionar",
-    "vi": "Select",
-    "ja": "Select",
-    "ko": "Select",
-    "fr": "Select",
-    "th": "Select"
+    "vi": "Chọn",
+    "ja": "選択",
+    "ko": "선택",
+    "fr": "Sélectionner",
+    "th": "เลือก"
   },
   "move": {
     "en": "Move",
@@ -1073,11 +1073,11 @@
     "es": "Mover",
     "zh": "移动",
     "pt": "Mover",
-    "vi": "Move",
-    "ja": "Move",
-    "ko": "Move",
-    "fr": "Move",
-    "th": "Move"
+    "vi": "Di chuyển",
+    "ja": "移動",
+    "ko": "이동",
+    "fr": "Déplacer",
+    "th": "ย้าย"
   },
   "done": {
     "en": "Done",
@@ -1085,11 +1085,11 @@
     "es": "Listo",
     "zh": "完成",
     "pt": "Concluir",
-    "vi": "Done",
-    "ja": "Done",
-    "ko": "Done",
-    "fr": "Done",
-    "th": "Done"
+    "vi": "Xong",
+    "ja": "完了",
+    "ko": "완료",
+    "fr": "Terminé",
+    "th": "เสร็จสิ้น"
   },
   "close": {
     "en": "Close",
@@ -1097,11 +1097,11 @@
     "es": "Cerrar",
     "zh": "关闭",
     "pt": "Fechar",
-    "vi": "Close",
-    "ja": "Close",
-    "ko": "Close",
-    "fr": "Close",
-    "th": "Close"
+    "vi": "Đóng",
+    "ja": "閉じる",
+    "ko": "닫기",
+    "fr": "Fermer",
+    "th": "ปิด"
   },
   "homeLabel": {
     "en": "Home",
@@ -1109,11 +1109,11 @@
     "es": "Inicio",
     "zh": "主页",
     "pt": "Início",
-    "vi": "Home",
-    "ja": "Home",
-    "ko": "Home",
-    "fr": "Home",
-    "th": "Home"
+    "vi": "Trang chính",
+    "ja": "ホーム",
+    "ko": "홈",
+    "fr": "Accueil",
+    "th": "หน้าหลัก"
   },
   "options": {
     "en": "Hold OK for options",
@@ -1121,11 +1121,11 @@
     "es": "Mantén OK para ver opciones",
     "zh": "长按 OK 查看选项",
     "pt": "Segure OK para opções",
-    "vi": "Hold OK for options",
-    "ja": "Hold OK for options",
-    "ko": "Hold OK for options",
-    "fr": "Hold OK for options",
-    "th": "Hold OK for options"
+    "vi": "Giữ OK để mở tùy chọn",
+    "ja": "OKを長押ししてオプションを表示",
+    "ko": "옵션을 보려면 OK를 길게 누르세요.",
+    "fr": "Maintenez OK pour afficher les options",
+    "th": "กดปุ่ม OK ค้างไว้เพื่อดูตัวเลือก"
   },
   "connected": {
     "en": "Connected",
@@ -1133,11 +1133,11 @@
     "es": "Conectado",
     "zh": "已连接",
     "pt": "Conectado",
-    "vi": "Connected",
-    "ja": "Connected",
-    "ko": "Connected",
-    "fr": "Connected",
-    "th": "Connected"
+    "vi": "Đã kết nối",
+    "ja": "接続済み",
+    "ko": "연결됨",
+    "fr": "Connecté",
+    "th": "เชื่อมต่อแล้ว"
   },
   "noDevice": {
     "en": "No device connected",
@@ -1145,11 +1145,11 @@
     "es": "Ningún dispositivo conectado",
     "zh": "未连接设备",
     "pt": "Nenhum dispositivo conectado",
-    "vi": "No device connected",
-    "ja": "No device connected",
-    "ko": "No device connected",
-    "fr": "No device connected",
-    "th": "No device connected"
+    "vi": "Chưa có thiết bị nào được kết nối",
+    "ja": "接続されているデバイスがありません",
+    "ko": "연결된 장치 없음",
+    "fr": "Aucun appareil connecté",
+    "th": "ไม่มีอุปกรณ์ที่เชื่อมต่อ"
   },
   "externalInput": {
     "en": "External input",
@@ -1157,11 +1157,11 @@
     "es": "Entrada externa",
     "zh": "外部输入源",
     "pt": "Entrada externa",
-    "vi": "External input",
-    "ja": "External input",
-    "ko": "External input",
-    "fr": "External input",
-    "th": "External input"
+    "vi": "Đầu vào ngoài",
+    "ja": "外部入力",
+    "ko": "외부 입력",
+    "fr": "Entrée externe",
+    "th": "ช่องสัญญาณอินพุตภายนอก"
   },
   "addFavorite": {
     "en": "Add to favorites",
@@ -1169,11 +1169,11 @@
     "es": "Añadir a favoritos",
     "zh": "添加到收藏",
     "pt": "Adicionar aos favoritos",
-    "vi": "Add to favorites",
-    "ja": "Add to favorites",
-    "ko": "Add to favorites",
-    "fr": "Add to favorites",
-    "th": "Add to favorites"
+    "vi": "Thêm vào mục yêu thích",
+    "ja": "お気に入りに登録",
+    "ko": "즐겨찾기에 추가",
+    "fr": "Ajouter aux favoris",
+    "th": "เพิ่มในรายการโปรด"
   },
   "removeFavorite": {
     "en": "Remove from favorites",
@@ -1181,11 +1181,11 @@
     "es": "Quitar de favoritos",
     "zh": "从收藏中移除",
     "pt": "Remover dos favoritos",
-    "vi": "Remove from favorites",
-    "ja": "Remove from favorites",
-    "ko": "Remove from favorites",
-    "fr": "Remove from favorites",
-    "th": "Remove from favorites"
+    "vi": "Xóa khỏi mục yêu thích",
+    "ja": "お気に入りから削除",
+    "ko": "즐겨찾기에서 삭제",
+    "fr": "Retirer des favoris",
+    "th": "ลบออกจากรายการโปรด"
   },
   "hideApp": {
     "en": "Hide app",
@@ -1193,11 +1193,11 @@
     "es": "Ocultar app",
     "zh": "隐藏应用",
     "pt": "Ocultar app",
-    "vi": "Hide app",
-    "ja": "Hide app",
-    "ko": "Hide app",
-    "fr": "Hide app",
-    "th": "Hide app"
+    "vi": "Ẩn ứng dụng",
+    "ja": "アプリを非表示",
+    "ko": "앱 숨기기",
+    "fr": "Masquer l’application",
+    "th": "ซ่อนแอป"
   },
   "showApp": {
     "en": "Show app",
@@ -1205,11 +1205,11 @@
     "es": "Mostrar app",
     "zh": "显示应用",
     "pt": "Mostrar app",
-    "vi": "Show app",
-    "ja": "Show app",
-    "ko": "Show app",
-    "fr": "Show app",
-    "th": "Show app"
+    "vi": "Hiện ứng dụng",
+    "ja": "アプリを表示",
+    "ko": "앱 표시",
+    "fr": "Afficher l’application",
+    "th": "แสดงแอป"
   },
   "favorite": {
     "en": "Favorite",
@@ -1217,11 +1217,11 @@
     "es": "Favorita",
     "zh": "收藏",
     "pt": "Favorito",
-    "vi": "Favorite",
-    "ja": "Favorite",
-    "ko": "Favorite",
-    "fr": "Favorite",
-    "th": "Favorite"
+    "vi": "Mục ưa thích",
+    "ja": "お気に入り",
+    "ko": "즐겨찾기",
+    "fr": "Favori",
+    "th": "รายการโปรด"
   },
   "tvSettings": {
     "en": "TV settings",
@@ -1229,11 +1229,11 @@
     "es": "Ajustes del televisor",
     "zh": "电视设置",
     "pt": "Configurações da TV",
-    "vi": "TV settings",
-    "ja": "TV settings",
-    "ko": "TV settings",
-    "fr": "TV settings",
-    "th": "TV settings"
+    "vi": "Cài đặt TV",
+    "ja": "テレビの設定",
+    "ko": "TV 설정",
+    "fr": "Paramètres de la TV",
+    "th": "การตั้งค่าทีวี"
   },
   "loadingWeather": {
     "en": "Loading weather…",
@@ -1241,11 +1241,11 @@
     "es": "Cargando el tiempo…",
     "zh": "正在加载天气…",
     "pt": "Carregando clima…",
-    "vi": "Loading weather…",
-    "ja": "Loading weather…",
-    "ko": "Loading weather…",
-    "fr": "Loading weather…",
-    "th": "Loading weather…"
+    "vi": "Đang tải thời tiết…",
+    "ja": "天気を読み込み中…",
+    "ko": "날씨 로드 중â€¦",
+    "fr": "Chargement de la météo…",
+    "th": "กำลังโหลดสภาพอากาศâ€¦"
   },
   "weatherUnavailable": {
     "en": "Weather unavailable",
@@ -1253,11 +1253,11 @@
     "es": "Tiempo no disponible",
     "zh": "天气不可用",
     "pt": "Clima indisponível",
-    "vi": "Weather unavailable",
-    "ja": "Weather unavailable",
-    "ko": "Weather unavailable",
-    "fr": "Weather unavailable",
-    "th": "Weather unavailable"
+    "vi": "Thời tiết không khả dụng",
+    "ja": "天気情報が利用できません",
+    "ko": "날씨 정보를 사용할 수 없습니다",
+    "fr": "Météo indisponible",
+    "th": "สภาพอากาศไม่พร้อมใช้งาน"
   },
   "setWeatherLocation": {
     "en": "Set weather location",
@@ -1265,11 +1265,11 @@
     "es": "Fijar ubicación del tiempo",
     "zh": "设置天气地点",
     "pt": "Definir localização do clima",
-    "vi": "Set weather location",
-    "ja": "Set weather location",
-    "ko": "Set weather location",
-    "fr": "Set weather location",
-    "th": "Set weather location"
+    "vi": "Đặt vị trí thời tiết",
+    "ja": "天気の場所を設定",
+    "ko": "날씨 위치 설정",
+    "fr": "Définir le lieu météo",
+    "th": "ตั้งค่าตำแหน่งสภาพอากาศ"
   },
   "configureWeather": {
     "en": "Configure weather location",
@@ -1277,11 +1277,11 @@
     "es": "Configurar ubicación del tiempo",
     "zh": "配置天气地点",
     "pt": "Configurar localização do clima",
-    "vi": "Configure weather location",
-    "ja": "Configure weather location",
-    "ko": "Configure weather location",
-    "fr": "Configure weather location",
-    "th": "Configure weather location"
+    "vi": "Cấu hình vị trí thời tiết",
+    "ja": "天気の場所を構成",
+    "ko": "날씨 위치 구성",
+    "fr": "Configurer le lieu météo",
+    "th": "กำหนดค่าตำแหน่งสภาพอากาศ"
   },
   "weatherInLocation": {
     "en": "Weather in {city}. Configure weather location.",
@@ -1289,11 +1289,11 @@
     "es": "El tiempo en {city}. Configura la ubicación.",
     "zh": "{city}的天气。配置天气地点。",
     "pt": "Clima em {city}. Configurar localização do clima.",
-    "vi": "Weather in {city}. Configure weather location.",
-    "ja": "Weather in {city}. Configure weather location.",
-    "ko": "Weather in {city}. Configure weather location.",
-    "fr": "Weather in {city}. Configure weather location.",
-    "th": "Weather in {city}. Configure weather location."
+    "vi": "Thời tiết tại {city}. Cấu hình vị trí thời tiết.",
+    "ja": "{city}の天気。天気予報の場所を設定します。",
+    "ko": "{city}의 날씨. 날씨 위치를 설정합니다.",
+    "fr": "Météo à {city}. Configurer le lieu météo.",
+    "th": "สภาพอากาศใน {city} กำหนดค่าตำแหน่งสภาพอากาศ"
   },
   "lastReading": {
     "en": "Last saved reading",
@@ -1301,11 +1301,11 @@
     "es": "Último dato guardado",
     "zh": "上次保存的数据",
     "pt": "Última leitura salva",
-    "vi": "Last saved reading",
-    "ja": "Last saved reading",
-    "ko": "Last saved reading",
-    "fr": "Last saved reading",
-    "th": "Last saved reading"
+    "vi": "Số liệu lưu gần nhất",
+    "ja": "最後に保存された観測値",
+    "ko": "마지막으로 저장된 정보",
+    "fr": "Dernier relevé enregistré",
+    "th": "ข้อมูลที่บันทึกไว้ล่าสุด"
   },
   "selectClose": {
     "en": "Select",
@@ -1313,11 +1313,11 @@
     "es": "Elegir",
     "zh": "选择",
     "pt": "Selecionar",
-    "vi": "Select",
-    "ja": "Select",
-    "ko": "Select",
-    "fr": "Select",
-    "th": "Select"
+    "vi": "Chọn",
+    "ja": "選択",
+    "ko": "선택",
+    "fr": "Sélectionner",
+    "th": "เลือก"
   },
   "closeDialog": {
     "en": "Close",
@@ -1325,11 +1325,11 @@
     "es": "Cerrar",
     "zh": "关闭",
     "pt": "Fechar",
-    "vi": "Close",
-    "ja": "Close",
-    "ko": "Close",
-    "fr": "Close",
-    "th": "Close"
+    "vi": "Đóng",
+    "ja": "閉じる",
+    "ko": "닫기",
+    "fr": "Fermer",
+    "th": "ปิด"
   },
   "dismissNotification": {
     "en": "Dismiss notification",
@@ -1337,11 +1337,11 @@
     "es": "Descartar aviso",
     "zh": "关闭通知",
     "pt": "Dispensar notificação",
-    "vi": "Dismiss notification",
-    "ja": "Dismiss notification",
-    "ko": "Dismiss notification",
-    "fr": "Dismiss notification",
-    "th": "Dismiss notification"
+    "vi": "Bỏ qua thông báo",
+    "ja": "通知を閉じる",
+    "ko": "알림 닫기",
+    "fr": "Ignorer la notification",
+    "th": "ปิดการแจ้งเตือน"
   },
   "opening": {
     "en": "Opening…",
@@ -1349,11 +1349,11 @@
     "es": "Abriendo…",
     "zh": "正在打开…",
     "pt": "Abrindo…",
-    "vi": "Opening…",
-    "ja": "Opening…",
-    "ko": "Opening…",
-    "fr": "Opening…",
-    "th": "Opening…"
+    "vi": "Đang mở…",
+    "ja": "開いています…",
+    "ko": "여는 중â€¦",
+    "fr": "Ouverture…",
+    "th": "กำลังเปิด..."
   },
   "desktopPreview": {
     "en": "Desktop preview · {app} will open on your TV.",
@@ -1361,11 +1361,11 @@
     "es": "Vista previa · {app} se abrirá en tu tele.",
     "zh": "桌面预览 · {app}将在电视上打开。",
     "pt": "Prévia no computador · {app} abrirá na sua TV.",
-    "vi": "Desktop preview · {app} will open on your TV.",
-    "ja": "Desktop preview · {app} will open on your TV.",
-    "ko": "Desktop preview · {app} will open on your TV.",
-    "fr": "Desktop preview · {app} will open on your TV.",
-    "th": "Desktop preview · {app} will open on your TV."
+    "vi": "Bản xem trước trên máy tính · {app} sẽ mở trên TV của bạn.",
+    "ja": "デスクトッププレビュー・{app}がテレビで開きます。",
+    "ko": "데스크톱 미리 보기 Â· {app}가 TV에서 열립니다.",
+    "fr": "Aperçu sur ordinateur · {app} s’ouvrira sur votre TV.",
+    "th": "ตัวอย่างบนเดสก์ท็อป Â· {app} จะเปิดบนทีวีของคุณ"
   },
   "favoriteRemoved": {
     "en": "{app} removed from favorites.",
@@ -1373,11 +1373,11 @@
     "es": "{app} eliminada de favoritos.",
     "zh": "已从收藏中移除 {app}。",
     "pt": "{app} removido dos favoritos.",
-    "vi": "{app} removed from favorites.",
-    "ja": "{app} removed from favorites.",
-    "ko": "{app} removed from favorites.",
-    "fr": "{app} removed from favorites.",
-    "th": "{app} removed from favorites."
+    "vi": "Đã xóa {app} khỏi mục ưa thích.",
+    "ja": "{app}をお気に入りから削除しました。",
+    "ko": "{app}가 즐겨찾기에서 삭제되었습니다.",
+    "fr": "{app} ne fait plus partie de vos favoris.",
+    "th": "ลบ {app} ออกจากรายการโปรดแล้ว"
   },
   "favoriteAdded": {
     "en": "{app} added to favorites.",
@@ -1385,11 +1385,11 @@
     "es": "{app} añadida a favoritos.",
     "zh": "已将 {app} 添加到收藏。",
     "pt": "{app} adicionado aos favoritos.",
-    "vi": "{app} added to favorites.",
-    "ja": "{app} added to favorites.",
-    "ko": "{app} added to favorites.",
-    "fr": "{app} added to favorites.",
-    "th": "{app} added to favorites."
+    "vi": "Đã thêm {app} vào mục ưa thích.",
+    "ja": "{app}をお気に入りに追加しました。",
+    "ko": "{app}가 즐겨찾기에 추가되었습니다.",
+    "fr": "{app} fait maintenant partie de vos favoris.",
+    "th": "เพิ่ม {app} ในรายการโปรดแล้ว"
   },
   "appRestored": {
     "en": "{app} is back in your library.",
@@ -1397,11 +1397,11 @@
     "es": "{app} vuelve a estar en tu biblioteca.",
     "zh": "{app}已恢复到应用库。",
     "pt": "{app} voltou para a sua biblioteca.",
-    "vi": "{app} is back in your library.",
-    "ja": "{app} is back in your library.",
-    "ko": "{app} is back in your library.",
-    "fr": "{app} is back in your library.",
-    "th": "{app} is back in your library."
+    "vi": "{app} đã trở lại thư viện của bạn.",
+    "ja": "{app}がライブラリに戻りました。",
+    "ko": "{app}가 라이브러리에 다시 돌아왔습니다.",
+    "fr": "{app} est de retour dans votre bibliothèque.",
+    "th": "{app} กลับมาอยู่ในไลบรารีของคุณแล้ว"
   },
   "appHidden": {
     "en": "{app} hidden. You can restore it from Apps.",
@@ -1409,11 +1409,11 @@
     "es": "{app} oculta. Puedes recuperarla en Aplicaciones.",
     "zh": "已隐藏 {app}。你可以在“应用”中恢复。",
     "pt": "{app} oculto. Você pode restaurá-lo em Apps.",
-    "vi": "{app} hidden. You can restore it from Apps.",
-    "ja": "{app} hidden. You can restore it from Apps.",
-    "ko": "{app} hidden. You can restore it from Apps.",
-    "fr": "{app} hidden. You can restore it from Apps.",
-    "th": "{app} hidden. You can restore it from Apps."
+    "vi": "Đã ẩn {app}. Bạn có thể khôi phục từ Ứng dụng.",
+    "ja": "{app}が非表示になりました。アプリから復元できます。",
+    "ko": "{app}가 숨겨졌습니다. 앱에서 복원할 수 있습니다.",
+    "fr": "Application {app} masquée. Vous pouvez la restaurer depuis Applications.",
+    "th": "ซ่อน {app} แล้ว คุณสามารถกู้คืนได้จากแอป"
   },
   "refreshNotice": {
     "en": "Refreshing your apps and inputs…",
@@ -1421,11 +1421,11 @@
     "es": "Actualizando tus apps y entradas…",
     "zh": "正在刷新应用和输入源…",
     "pt": "Atualizando seus apps e entradas…",
-    "vi": "Refreshing your apps and inputs…",
-    "ja": "Refreshing your apps and inputs…",
-    "ko": "Refreshing your apps and inputs…",
-    "fr": "Refreshing your apps and inputs…",
-    "th": "Refreshing your apps and inputs…"
+    "vi": "Đang làm mới ứng dụng và đầu vào của bạn…",
+    "ja": "アプリと入力を更新していますâ€¦",
+    "ko": "앱과 입력을 새로 고치는 중입니다...",
+    "fr": "Actualisation de vos applications et entrées…",
+    "th": "กำลังรีเฟรชแอปและอินพุตของคุณâ€¦"
   },
   "savedError": {
     "en": "Your changes couldn’t be saved.",
@@ -1433,11 +1433,11 @@
     "es": "No se pudieron guardar los cambios.",
     "zh": "无法保存更改。",
     "pt": "Não foi possível salvar as alterações. O armazenamento pode estar cheio.",
-    "vi": "Your changes couldn’t be saved.",
-    "ja": "Your changes couldn’t be saved.",
-    "ko": "Your changes couldn’t be saved.",
-    "fr": "Your changes couldn’t be saved.",
-    "th": "Your changes couldn’t be saved."
+    "vi": "Không thể lưu các thay đổi của bạn.",
+    "ja": "変更を保存できませんでした。",
+    "ko": "변경 사항을 저장할 수 없습니다.",
+    "fr": "Impossible d’enregistrer vos modifications.",
+    "th": "บันทึกการเปลี่ยนแปลงของคุณไม่ได้"
   },
   "tvUnreachable": {
     "en": "Your TV couldn’t be reached.",
@@ -1445,11 +1445,11 @@
     "es": "No se puede conectar con tu tele.",
     "zh": "无法连接电视。",
     "pt": "Não foi possível acessar a TV.",
-    "vi": "Your TV couldn’t be reached.",
-    "ja": "Your TV couldn’t be reached.",
-    "ko": "Your TV couldn’t be reached.",
-    "fr": "Your TV couldn’t be reached.",
-    "th": "Your TV couldn’t be reached."
+    "vi": "Không thể kết nối với TV của bạn.",
+    "ja": "テレビに接続できませんでした。",
+    "ko": "TV에 연결할 수 없습니다.",
+    "fr": "Impossible de joindre votre TV.",
+    "th": "เชื่อมต่อกับทีวีของคุณไม่ได้"
   },
   "appOpenError": {
     "en": "This app couldn’t be opened.",
@@ -1457,11 +1457,11 @@
     "es": "No se pudo abrir esta app.",
     "zh": "无法打开此应用。",
     "pt": "Não foi possível abrir este app.",
-    "vi": "This app couldn’t be opened.",
-    "ja": "This app couldn’t be opened.",
-    "ko": "This app couldn’t be opened.",
-    "fr": "This app couldn’t be opened.",
-    "th": "This app couldn’t be opened."
+    "vi": "Không thể mở ứng dụng này.",
+    "ja": "このアプリを開けませんでした。",
+    "ko": "이 앱을 열 수 없습니다.",
+    "fr": "Impossible d’ouvrir cette application.",
+    "th": "เปิดแอปนี้ไม่ได้"
   },
   "dismissSearch": {
     "en": "Clear search",
@@ -1469,11 +1469,11 @@
     "es": "Borrar búsqueda",
     "zh": "清除搜索",
     "pt": "Limpar busca",
-    "vi": "Clear search",
-    "ja": "Clear search",
-    "ko": "Clear search",
-    "fr": "Clear search",
-    "th": "Clear search"
+    "vi": "Xóa tìm kiếm",
+    "ja": "検索をクリア",
+    "ko": "검색 지우기",
+    "fr": "Effacer la recherche",
+    "th": "ล้างการค้นหา"
   },
   "languageMenu": {
     "en": "Language",
@@ -1481,11 +1481,11 @@
     "es": "Idioma",
     "zh": "显示语言",
     "pt": "Idioma",
-    "vi": "Language",
-    "ja": "Language",
-    "ko": "Language",
-    "fr": "Language",
-    "th": "Language"
+    "vi": "Ngôn ngữ",
+    "ja": "言語",
+    "ko": "언어",
+    "fr": "Langue",
+    "th": "ภาษา"
   },
   "slate": {
     "en": "Slate",
@@ -1493,11 +1493,11 @@
     "es": "Pizarra",
     "zh": "石板",
     "pt": "Ardósia",
-    "vi": "Slate",
-    "ja": "Slate",
-    "ko": "Slate",
-    "fr": "Slate",
-    "th": "Slate"
+    "vi": "Đá phiến",
+    "ja": "スレート",
+    "ko": "슬레이트",
+    "fr": "Ardoise",
+    "th": "สเลท"
   },
   "midnight": {
     "en": "Midnight",
@@ -1505,11 +1505,11 @@
     "es": "Medianoche",
     "zh": "午夜",
     "pt": "Meia-noite",
-    "vi": "Midnight",
-    "ja": "Midnight",
-    "ko": "Midnight",
-    "fr": "Midnight",
-    "th": "Midnight"
+    "vi": "Nửa đêm",
+    "ja": "ミッドナイト",
+    "ko": "미드나이트",
+    "fr": "Minuit",
+    "th": "มิดไนท์"
   },
   "prism": {
     "en": "Prism",
@@ -1517,11 +1517,11 @@
     "es": "Prisma",
     "zh": "棱镜",
     "pt": "Prisma",
-    "vi": "Prism",
-    "ja": "Prism",
-    "ko": "Prism",
-    "fr": "Prism",
-    "th": "Prism"
+    "vi": "Lăng kính",
+    "ja": "プリズム",
+    "ko": "프리즘",
+    "fr": "Prisme",
+    "th": "พริซึม"
   },
   "monumentValley": {
     "en": "Monument Valley",
@@ -1530,10 +1530,10 @@
     "zh": "纪念碑谷",
     "pt": "Monument Valley",
     "vi": "Monument Valley",
-    "ja": "Monument Valley",
-    "ko": "Monument Valley",
+    "ja": "モニュメントバレー",
+    "ko": "모뉴먼트 밸리",
     "fr": "Monument Valley",
-    "th": "Monument Valley"
+    "th": "มอนูเมนต์วัลเลย์"
   },
   "sanFrancisco": {
     "en": "San Francisco",
@@ -1542,10 +1542,10 @@
     "zh": "旧金山",
     "pt": "São Francisco",
     "vi": "San Francisco",
-    "ja": "San Francisco",
-    "ko": "San Francisco",
+    "ja": "サンフランシスコ",
+    "ko": "샌프란시스코",
     "fr": "San Francisco",
-    "th": "San Francisco"
+    "th": "ซานฟรานซิสโก"
   },
   "summit": {
     "en": "Summit",
@@ -1553,11 +1553,11 @@
     "es": "Cumbre",
     "zh": "山巅",
     "pt": "Cume",
-    "vi": "Summit",
-    "ja": "Summit",
-    "ko": "Summit",
-    "fr": "Summit",
-    "th": "Summit"
+    "vi": "Đỉnh núi",
+    "ja": "山頂",
+    "ko": "정상",
+    "fr": "Sommet",
+    "th": "ยอดเขา"
   },
   "forest": {
     "en": "Forest",
@@ -1565,11 +1565,11 @@
     "es": "Bosque",
     "zh": "森林",
     "pt": "Floresta",
-    "vi": "Forest",
-    "ja": "Forest",
-    "ko": "Forest",
-    "fr": "Forest",
-    "th": "Forest"
+    "vi": "Rừng già",
+    "ja": "森",
+    "ko": "숲",
+    "fr": "Forêt",
+    "th": "ป่า"
   },
   "yosemite": {
     "en": "Yosemite",
@@ -1578,10 +1578,10 @@
     "zh": "优胜美地",
     "pt": "Yosemite",
     "vi": "Yosemite",
-    "ja": "Yosemite",
-    "ko": "Yosemite",
+    "ja": "ヨセミテ",
+    "ko": "요세미티",
     "fr": "Yosemite",
-    "th": "Yosemite"
+    "th": "โยเซมิตี"
   },
   "northernLights": {
     "en": "Northern lights",
@@ -1589,11 +1589,11 @@
     "es": "Auroras boreales",
     "zh": "北极光",
     "pt": "Aurora boreal",
-    "vi": "Northern lights",
-    "ja": "Northern lights",
-    "ko": "Northern lights",
-    "fr": "Northern lights",
-    "th": "Northern lights"
+    "vi": "Cực quang",
+    "ja": "オーロラ",
+    "ko": "오로라",
+    "fr": "Aurores boréales",
+    "th": "แสงเหนือ"
   },
   "dusk": {
     "en": "Dusk",
@@ -1601,11 +1601,11 @@
     "es": "Atardecer",
     "zh": "黄昏",
     "pt": "Crepúsculo",
-    "vi": "Dusk",
-    "ja": "Dusk",
-    "ko": "Dusk",
-    "fr": "Dusk",
-    "th": "Dusk"
+    "vi": "Chạng vạng",
+    "ja": "夕暮れ",
+    "ko": "황혼",
+    "fr": "Crépuscule",
+    "th": "ยามสนธยา"
   },
   "ocean": {
     "en": "Ocean",
@@ -1613,11 +1613,11 @@
     "es": "Océano",
     "zh": "海洋",
     "pt": "Oceano",
-    "vi": "Ocean",
-    "ja": "Ocean",
-    "ko": "Ocean",
-    "fr": "Ocean",
-    "th": "Ocean"
+    "vi": "Đại dương",
+    "ja": "海",
+    "ko": "바다",
+    "fr": "Océan",
+    "th": "มหาสมุทร"
   },
   "ember": {
     "en": "Ember",
@@ -1625,11 +1625,11 @@
     "es": "Brasa",
     "zh": "余烬",
     "pt": "Brasa",
-    "vi": "Ember",
-    "ja": "Ember",
-    "ko": "Ember",
-    "fr": "Ember",
-    "th": "Ember"
+    "vi": "Than hồng",
+    "ja": "燃えさし",
+    "ko": "불씨",
+    "fr": "Braise",
+    "th": "เปลวไฟ"
   },
   "lagoon": {
     "en": "Lagoon",
@@ -1637,11 +1637,11 @@
     "es": "Laguna",
     "zh": "潟湖",
     "pt": "Lagoa",
-    "vi": "Lagoon",
-    "ja": "Lagoon",
-    "ko": "Lagoon",
-    "fr": "Lagoon",
-    "th": "Lagoon"
+    "vi": "Đầm phá",
+    "ja": "ラグーン",
+    "ko": "석호",
+    "fr": "Lagon",
+    "th": "ลากูน"
   },
   "mist": {
     "en": "Mist",
@@ -1649,11 +1649,11 @@
     "es": "Niebla",
     "zh": "薄雾",
     "pt": "Névoa",
-    "vi": "Mist",
-    "ja": "Mist",
-    "ko": "Mist",
-    "fr": "Mist",
-    "th": "Mist"
+    "vi": "Sương mù",
+    "ja": "霧",
+    "ko": "안개",
+    "fr": "Brume",
+    "th": "หมอก"
   },
   "canyon": {
     "en": "Canyon",
@@ -1661,11 +1661,11 @@
     "es": "Cañón",
     "zh": "峡谷",
     "pt": "Cânion",
-    "vi": "Canyon",
-    "ja": "Canyon",
-    "ko": "Canyon",
+    "vi": "Hẻ múi",
+    "ja": "峡谷",
+    "ko": "협곡",
     "fr": "Canyon",
-    "th": "Canyon"
+    "th": "หุบเขา"
   },
   "aurora": {
     "en": "Aurora",
@@ -1673,11 +1673,11 @@
     "es": "Aurora",
     "zh": "极光",
     "pt": "Aurora",
-    "vi": "Aurora",
-    "ja": "Aurora",
-    "ko": "Aurora",
-    "fr": "Aurora",
-    "th": "Aurora"
+    "vi": "Cực quang",
+    "ja": "オーロラ",
+    "ko": "오로라",
+    "fr": "Aurore boréale",
+    "th": "ออโรรา"
   },
   "liveTV": {
     "en": "Live TV",
@@ -1685,11 +1685,11 @@
     "es": "TV en directo",
     "zh": "电视直播",
     "pt": "TV ao vivo",
-    "vi": "Live TV",
-    "ja": "Live TV",
-    "ko": "Live TV",
-    "fr": "Live TV",
-    "th": "Live TV"
+    "vi": "TV trực tiếp",
+    "ja": "ライブTV",
+    "ko": "실시간 TV",
+    "fr": "TV en direct",
+    "th": "ทีวีสด"
   },
   "homebrew": {
     "en": "Homebrew",
@@ -1698,10 +1698,10 @@
     "zh": "自制应用商店",
     "pt": "Homebrew",
     "vi": "Homebrew",
-    "ja": "Homebrew",
-    "ko": "Homebrew",
+    "ja": "ホームブリュー",
+    "ko": "홈브루",
     "fr": "Homebrew",
-    "th": "Homebrew"
+    "th": "โฮมบริว"
   },
   "browser": {
     "en": "Browser",
@@ -1709,11 +1709,11 @@
     "es": "Navegador",
     "zh": "浏览器",
     "pt": "Navegador",
-    "vi": "Browser",
-    "ja": "Browser",
-    "ko": "Browser",
-    "fr": "Browser",
-    "th": "Browser"
+    "vi": "Trình duyệt",
+    "ja": "ブラウザ",
+    "ko": "브라우저",
+    "fr": "Navigateur",
+    "th": "เบราว์เซอร์"
   },
   "categoryStreaming": {
     "en": "Streaming",
@@ -1721,11 +1721,11 @@
     "es": "Streaming",
     "zh": "流媒体",
     "pt": "Streaming",
-    "vi": "Streaming",
-    "ja": "Streaming",
-    "ko": "Streaming",
+    "vi": "Phát trực tuyến",
+    "ja": "ストリーミング",
+    "ko": "스트리밍",
     "fr": "Streaming",
-    "th": "Streaming"
+    "th": "การสตรีม"
   },
   "categoryMusic": {
     "en": "Music",
@@ -1733,11 +1733,11 @@
     "es": "Música",
     "zh": "音乐",
     "pt": "Música",
-    "vi": "Music",
-    "ja": "Music",
-    "ko": "Music",
-    "fr": "Music",
-    "th": "Music"
+    "vi": "Âm nhạc",
+    "ja": "音楽",
+    "ko": "음악",
+    "fr": "Musique",
+    "th": "เพลง"
   },
   "categoryGaming": {
     "en": "Gaming",
@@ -1745,11 +1745,11 @@
     "es": "Juegos",
     "zh": "游戏",
     "pt": "Jogos",
-    "vi": "Gaming",
-    "ja": "Gaming",
-    "ko": "Gaming",
-    "fr": "Gaming",
-    "th": "Gaming"
+    "vi": "Trò chơi",
+    "ja": "ゲーム",
+    "ko": "게임",
+    "fr": "Jeux",
+    "th": "การเล่นเกม"
   },
   "categoryUtilities": {
     "en": "Utilities",
@@ -1757,11 +1757,11 @@
     "es": "Utilidades",
     "zh": "工具",
     "pt": "Utilitários",
-    "vi": "Utilities",
-    "ja": "Utilities",
-    "ko": "Utilities",
-    "fr": "Utilities",
-    "th": "Utilities"
+    "vi": "Tiện ích",
+    "ja": "ユーティリティ",
+    "ko": "유틸리티",
+    "fr": "Utilitaires",
+    "th": "ยูทิลิตี้"
   },
   "clearSkies": {
     "en": "Clear skies",
@@ -1769,11 +1769,11 @@
     "es": "Despejado",
     "zh": "晴朗",
     "pt": "Céu limpo",
-    "vi": "Clear skies",
-    "ja": "Clear skies",
-    "ko": "Clear skies",
-    "fr": "Clear skies",
-    "th": "Clear skies"
+    "vi": "Trời quang đãng",
+    "ja": "快晴",
+    "ko": "맑은 하늘",
+    "fr": "Ciel dégagé",
+    "th": "ท้องฟ้าปลอดโปร่ง"
   },
   "clearNight": {
     "en": "Clear night",
@@ -1781,11 +1781,11 @@
     "es": "Noche despejada",
     "zh": "晴朗的夜晚",
     "pt": "Noite limpa",
-    "vi": "Clear night",
-    "ja": "Clear night",
-    "ko": "Clear night",
-    "fr": "Clear night",
-    "th": "Clear night"
+    "vi": "Đêm quang đãng",
+    "ja": "晴れた夜",
+    "ko": "맑은 밤",
+    "fr": "Nuit claire",
+    "th": "คืนที่ท้องฟ้าปลอดโปร่ง"
   },
   "mostlyClear": {
     "en": "Mostly clear",
@@ -1793,11 +1793,11 @@
     "es": "Casi despejado",
     "zh": "大致晴朗",
     "pt": "Quase limpo",
-    "vi": "Mostly clear",
-    "ja": "Mostly clear",
-    "ko": "Mostly clear",
-    "fr": "Mostly clear",
-    "th": "Mostly clear"
+    "vi": "Trời hầu như quang đãng",
+    "ja": "主に晴れ",
+    "ko": "대체로 맑음",
+    "fr": "Plutôt dégagé",
+    "th": "ท้องฟ้าปลอดโปร่งเป็นส่วนใหญ่"
   },
   "partlyCloudy": {
     "en": "Partly cloudy",
@@ -1805,11 +1805,11 @@
     "es": "Parcialmente nublado",
     "zh": "局部多云",
     "pt": "Parcialmente nublado",
-    "vi": "Partly cloudy",
-    "ja": "Partly cloudy",
-    "ko": "Partly cloudy",
-    "fr": "Partly cloudy",
-    "th": "Partly cloudy"
+    "vi": "Có mây từng đợt",
+    "ja": "一部曇り",
+    "ko": "구름 조금",
+    "fr": "Partiellement nuageux",
+    "th": "มีเมฆบางส่วน"
   },
   "overcast": {
     "en": "Overcast",
@@ -1817,11 +1817,11 @@
     "es": "Cubierto",
     "zh": "阴天",
     "pt": "Nublado",
-    "vi": "Overcast",
-    "ja": "Overcast",
-    "ko": "Overcast",
-    "fr": "Overcast",
-    "th": "Overcast"
+    "vi": "Nhiều mây",
+    "ja": "曇り",
+    "ko": "흐림",
+    "fr": "Couvert",
+    "th": "เมฆเต็มท้องฟ้า"
   },
   "fog": {
     "en": "Fog",
@@ -1829,11 +1829,11 @@
     "es": "Niebla",
     "zh": "雾",
     "pt": "Neblina",
-    "vi": "Fog",
-    "ja": "Fog",
-    "ko": "Fog",
-    "fr": "Fog",
-    "th": "Fog"
+    "vi": "Sương mù",
+    "ja": "霧",
+    "ko": "안개",
+    "fr": "Brouillard",
+    "th": "หมอก"
   },
   "drizzle": {
     "en": "Drizzle",
@@ -1841,11 +1841,11 @@
     "es": "Llovizna",
     "zh": "毛毛雨",
     "pt": "Garoa",
-    "vi": "Drizzle",
-    "ja": "Drizzle",
-    "ko": "Drizzle",
-    "fr": "Drizzle",
-    "th": "Drizzle"
+    "vi": "Mưa phùn",
+    "ja": "小雨",
+    "ko": "이슬비",
+    "fr": "Bruine",
+    "th": "ละอองฝน"
   },
   "rain": {
     "en": "Rain",
@@ -1853,11 +1853,11 @@
     "es": "Lluvia",
     "zh": "雨",
     "pt": "Chuva",
-    "vi": "Rain",
-    "ja": "Rain",
-    "ko": "Rain",
-    "fr": "Rain",
-    "th": "Rain"
+    "vi": "Mưa",
+    "ja": "雨",
+    "ko": "비",
+    "fr": "Pluie",
+    "th": "ฝน"
   },
   "snow": {
     "en": "Snow",
@@ -1865,11 +1865,11 @@
     "es": "Nieve",
     "zh": "雪",
     "pt": "Neve",
-    "vi": "Snow",
-    "ja": "Snow",
-    "ko": "Snow",
-    "fr": "Snow",
-    "th": "Snow"
+    "vi": "Tuyết",
+    "ja": "雪",
+    "ko": "눈",
+    "fr": "Neige",
+    "th": "หิมะ"
   },
   "thunderstorms": {
     "en": "Thunderstorms",
@@ -1877,11 +1877,11 @@
     "es": "Tormentas",
     "zh": "雷暴",
     "pt": "Tempestades",
-    "vi": "Thunderstorms",
-    "ja": "Thunderstorms",
-    "ko": "Thunderstorms",
-    "fr": "Thunderstorms",
-    "th": "Thunderstorms"
+    "vi": "Dông bão",
+    "ja": "雷雨",
+    "ko": "천둥 번개",
+    "fr": "Orages",
+    "th": "พายุฝนฟ้าคะนอง"
   },
   "currentWeather": {
     "en": "Current weather",
@@ -1889,11 +1889,11 @@
     "es": "Tiempo actual",
     "zh": "当前天气",
     "pt": "Clima atual",
-    "vi": "Current weather",
-    "ja": "Current weather",
-    "ko": "Current weather",
-    "fr": "Current weather",
-    "th": "Current weather"
+    "vi": "Thời tiết hiện tại",
+    "ja": "現在の天気",
+    "ko": "현재 날씨",
+    "fr": "Météo actuelle",
+    "th": "สภาพอากาศปัจจุบัน"
   },
   "searching": {
     "en": "Searching…",
@@ -1901,11 +1901,11 @@
     "es": "Buscando…",
     "zh": "正在搜索…",
     "pt": "Buscando…",
-    "vi": "Searching…",
-    "ja": "Searching…",
-    "ko": "Searching…",
-    "fr": "Searching…",
-    "th": "Searching…"
+    "vi": "Đang tìm kiếm…",
+    "ja": "検索中…",
+    "ko": "검색 중...",
+    "fr": "Recherche…",
+    "th": "กำลังค้นหาâ€¦"
   },
   "space": {
     "en": "Space",
@@ -1913,11 +1913,11 @@
     "es": "Espacio",
     "zh": "空格",
     "pt": "Espaço",
-    "vi": "Space",
-    "ja": "Space",
-    "ko": "Space",
-    "fr": "Space",
-    "th": "Space"
+    "vi": "Dấu cách",
+    "ja": "スペース",
+    "ko": "공백",
+    "fr": "Espace",
+    "th": "เว้นวรรค"
   },
   "delete": {
     "en": "Delete",
@@ -1925,11 +1925,11 @@
     "es": "Eliminar",
     "zh": "删除",
     "pt": "Apagar",
-    "vi": "Delete",
-    "ja": "Delete",
-    "ko": "Delete",
-    "fr": "Delete",
-    "th": "Delete"
+    "vi": "Xóa",
+    "ja": "削除",
+    "ko": "삭제",
+    "fr": "Supprimer",
+    "th": "ลบ"
   },
   "clear": {
     "en": "Clear",
@@ -1937,11 +1937,11 @@
     "es": "Borrar",
     "zh": "清除",
     "pt": "Limpar",
-    "vi": "Clear",
-    "ja": "Clear",
-    "ko": "Clear",
-    "fr": "Clear",
-    "th": "Clear"
+    "vi": "Xóa sạch",
+    "ja": "消去",
+    "ko": "지우기",
+    "fr": "Effacer",
+    "th": "ล้าง"
   },
   "hiddenLabel": {
     "en": "Hidden",
@@ -1949,11 +1949,11 @@
     "es": "Oculta",
     "zh": "已隐藏",
     "pt": "Ocultos",
-    "vi": "Hidden",
-    "ja": "Hidden",
-    "ko": "Hidden",
-    "fr": "Hidden",
-    "th": "Hidden"
+    "vi": "Đã ẩn",
+    "ja": "非表示",
+    "ko": "숨김",
+    "fr": "Masquées",
+    "th": "ซ่อน"
   },
   "scrollTestApp": {
     "en": "Scroll test",
@@ -1961,11 +1961,11 @@
     "es": "Prueba de desplazamiento",
     "zh": "滚动测试",
     "pt": "Teste de rolagem",
-    "vi": "Scroll test",
-    "ja": "Scroll test",
-    "ko": "Scroll test",
-    "fr": "Scroll test",
-    "th": "Scroll test"
+    "vi": "Kiểm tra cuộn",
+    "ja": "スクロールテスト",
+    "ko": "스크롤 테스트",
+    "fr": "Test de défilement",
+    "th": "ทดสอบการเลื่อน"
   },
   "scrollTestOnly": {
     "en": "Test card for scrolling; no app to launch.",
@@ -1973,11 +1973,11 @@
     "es": "Tarjeta de prueba; no hay app que abrir.",
     "zh": "滚动测试卡片，没有可启动的应用。",
     "pt": "Card de teste para rolagem; não abre nenhum app.",
-    "vi": "Test card for scrolling; no app to launch.",
-    "ja": "Test card for scrolling; no app to launch.",
-    "ko": "Test card for scrolling; no app to launch.",
-    "fr": "Test card for scrolling; no app to launch.",
-    "th": "Test card for scrolling; no app to launch."
+    "vi": "Thẻ thử nghiệm cuộn; không có ứng dụng để khởi chạy.",
+    "ja": "スクロール用のテストカード。起動するアプリはありません。",
+    "ko": "스크롤을 위한 테스트 카드. 실행할 앱이 없습니다.",
+    "fr": "Carte de test pour le défilement ; aucune application à lancer.",
+    "th": "การ์ดทดสอบสำหรับการเลื่อน ไม่มีแอปให้เปิดใช้งาน"
   },
   "appsRetryHint": {
     "en": "Luma will try again on its own.",
@@ -1985,10 +1985,10 @@
     "es": "Luma lo volverá a intentar sola.",
     "zh": "Luma 会自动重试。",
     "pt": "A Luma vai tentar de novo sozinha.",
-    "vi": "Luma will try again on its own.",
-    "ja": "Luma will try again on its own.",
-    "ko": "Luma will try again on its own.",
-    "fr": "Luma will try again on its own.",
-    "th": "Luma will try again on its own."
+    "vi": "Luma sẽ tự thử lại.",
+    "ja": "Lumaは自動的に再試行します。",
+    "ko": "Luma가 자동으로 다시 시도합니다.",
+    "fr": "Luma réessaiera automatiquement.",
+    "th": "ลูม่าจะลองอีกครั้งโดยอัตโนมัติ"
   }
 }

@@ -45,13 +45,13 @@ mod weather_phrases;
 #[path = "weather-service.rs"]
 mod weather_service;
 mod weather_sky;
-#[path = "widgets_vn/mod.rs"]
-mod widgets_vn;
-#[cfg(all(feature = "webos", any(target_os = "linux", test)))]
+#[cfg(all(feature = "webos", target_os = "linux"))]
 #[path = "webos-compat.rs"]
 mod webos_compat;
 mod widgets;
 mod widgets_state;
+#[path = "widgets_vn/mod.rs"]
+mod widgets_vn;
 
 #[cfg(test)]
 mod tests;
@@ -68,6 +68,7 @@ use state::{Direction, Effect, Overlay, State, Target};
 use std::{
     collections::VecDeque,
     path::PathBuf,
+    sync::atomic::{AtomicBool, Ordering},
     time::{Duration, Instant},
 };
 use time::OffsetDateTime;
@@ -234,6 +235,21 @@ const WEBOS_BACK_KEYCODE: i32 = (1 << 30) | 482;
 // TV network-input/sendSpecialKey("BACK") emits this verified native keycode,
 // with scancode=None. Proven on LG C1 on 2026-10-24 in settings-v240-key-diagnostic.log.
 const WEBOS_NATIVE_BACK_KEYCODE: i32 = 2_097_155;
+static SHUTDOWN_REQUESTED: AtomicBool = AtomicBool::new(false);
+
+#[cfg(all(feature = "webos", target_os = "linux"))]
+extern "C" fn handle_sigterm(_: libc::c_int) {
+    SHUTDOWN_REQUESTED.store(true, Ordering::Relaxed);
+}
+
+fn write_crash_log(message: &str) {
+    let path = std::env::temp_dir().join("luma-crash.log");
+    let bounded: String = message.chars().take(16_384).collect();
+    if let Err(error) = std::fs::write(path, bounded) {
+        eprintln!("Could not write crash log: {error}");
+    }
+}
+
 fn is_back_keycode(code: i32, webos: bool) -> bool {
     code == 461 || (webos && matches!(code, WEBOS_BACK_KEYCODE | WEBOS_NATIVE_BACK_KEYCODE))
 }
@@ -254,6 +270,8 @@ fn effects(
                     state.notify(state.preferences.language.t("savedError"));
                 }
             }
+            Effect::RssLink(feed_id) => rss_form_start(state, feed_id),
+            Effect::RssCancel => rss_form_stop(),
             Effect::Root(change) => platform.send(Request::Root(change)),
             effect @ (Effect::Refresh | Effect::Reload) => {
                 state.reload_artwork |= effect == Effect::Reload;
@@ -769,7 +787,11 @@ fn main() {
     if std::env::args().nth(1).as_deref() == Some("--pad-watch") {
         pad_watch::run();
     }
+    std::panic::set_hook(Box::new(|info| {
+        write_crash_log(&format!("{info}"));
+    }));
     if let Err(error) = run() {
+        write_crash_log(&format!("Luma native startup/runtime error: {error}"));
         eprintln!("Luma native: {error}");
         std::process::exit(1);
     }
@@ -861,6 +883,7 @@ fn compose(
     state.last_sidebar_key = scene.settings_sidebar_key;
     state.settings_art_live = scene.settings_sidebar_key != 0;
     state.last_overlay = scene.draw[scene.overlay_range.clone()].to_vec();
+    view::apply_interface_scale(&mut scene, state.preferences.interface_scale_pct);
     scene
 }
 
@@ -886,6 +909,163 @@ struct JellyfinForm {
 }
 static JELLYFIN_FORM: std::sync::Mutex<Option<JellyfinForm>> = std::sync::Mutex::new(None);
 
+struct RssForm {
+    ready: std::sync::mpsc::Receiver<Result<String, String>>,
+    feeds: std::sync::mpsc::Receiver<RssDraft>,
+    errors: std::sync::mpsc::Receiver<String>,
+    canceled: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    feed_id: Option<String>,
+}
+struct RssDraft {
+    title: String,
+    url: String,
+}
+static RSS_FORM: std::sync::Mutex<Option<RssForm>> = std::sync::Mutex::new(None);
+
+fn rss_form_stop() {
+    if let Some(form) = RSS_FORM.lock().unwrap().take() {
+        form.canceled
+            .store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
+fn rss_form_start(state: &mut State, feed_id: Option<String>) {
+    rss_form_stop();
+    state.rss_qr.clear();
+    state.rss_qr_feed = feed_id.clone();
+    state.rss_qr_status = "Starting a secure phone link…".into();
+    state.dirty = true;
+    let existing = feed_id
+        .as_deref()
+        .and_then(|id| {
+            state
+                .preferences
+                .widgets
+                .rss_feeds
+                .iter()
+                .find(|feed| feed.id == id)
+        })
+        .map(|feed| (feed.title.clone(), feed.url.clone()));
+    if feed_id.is_some() && existing.is_none() {
+        state.rss_qr_status = "This feed no longer exists".into();
+        return;
+    }
+    let form = phone_link::Form {
+        title: if feed_id.is_some() {
+            "Edit an RSS feed".into()
+        } else {
+            "Add an RSS feed".into()
+        },
+        hint: "Enter a title and the HTTPS address of an RSS or Atom feed.".into(),
+        help: None,
+        fields: vec![
+            phone_link::Field {
+                label: "Feed title".into(),
+                name: "title".into(),
+                kind: phone_link::FieldType::Text,
+                max_len: 80,
+                placeholder: "Vietnam news".into(),
+                value: existing.as_ref().map(|(title, _)| title.clone()),
+            },
+            phone_link::Field {
+                label: "Feed URL".into(),
+                name: "url".into(),
+                kind: phone_link::FieldType::Text,
+                max_len: 2048,
+                placeholder: "https://example.com/feed.xml".into(),
+                value: existing.as_ref().map(|(_, url)| url.clone()),
+            },
+        ],
+        submit_label: if feed_id.is_some() {
+            "Save feed".into()
+        } else {
+            "Add feed".into()
+        },
+        success_title: "Feed submitted".into(),
+        success_message: "Return to your TV to see the result.".into(),
+        route: "/rss-feed".into(),
+    };
+    let (feed_tx, feeds) = std::sync::mpsc::channel();
+    let (error_tx, errors) = std::sync::mpsc::channel();
+    let canceled = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let ready = phone_link::spawn_form(
+        form,
+        |fields| {
+            let title = fields.get("title").map(String::as_str).unwrap_or("").trim();
+            let value = fields.get("url").map(String::as_str).unwrap_or("").trim();
+            let parsed =
+                url::Url::parse(value).map_err(|_| "Enter a valid HTTPS URL".to_owned())?;
+            if parsed.scheme() != "https"
+                || parsed.host_str().is_none()
+                || !parsed.username().is_empty()
+                || parsed.password().is_some()
+                || value.len() > 2048
+                || title.is_empty()
+                || title.chars().count() > 80
+                || title.chars().any(char::is_control)
+            {
+                return Err("Enter a title and a valid HTTPS URL".into());
+            }
+            Ok(RssDraft {
+                title: title.to_owned(),
+                url: value.to_owned(),
+            })
+        },
+        feed_tx,
+        error_tx,
+        canceled.clone(),
+    );
+    *RSS_FORM.lock().unwrap() = Some(RssForm {
+        ready,
+        feeds,
+        errors,
+        canceled,
+        feed_id,
+    });
+}
+
+fn rss_form_tick(state: &mut State) -> Vec<Effect> {
+    let mut effects = Vec::new();
+    let mut finished = false;
+    if let Some(form) = RSS_FORM.lock().unwrap().as_ref() {
+        while let Ok(ready) = form.ready.try_recv() {
+            state.dirty = true;
+            match ready {
+                Ok(link) => {
+                    state.rss_qr = phone_link::qr_matrix(&link);
+                    state.rss_qr_status = "Scan with your phone camera".into();
+                }
+                Err(error) => {
+                    state.rss_qr.clear();
+                    state.rss_qr_status = error;
+                }
+            }
+        }
+        while let Ok(error) = form.errors.try_recv() {
+            state.rss_qr_status = error;
+            state.dirty = true;
+        }
+        while let Ok(draft) = form.feeds.try_recv() {
+            let update_effects =
+                state.save_rss_feed(form.feed_id.as_deref(), &draft.title, &draft.url);
+            let saved = update_effects.iter().any(|effect| effect == &Effect::Save);
+            effects.extend(update_effects);
+            state.rss_qr.clear();
+            state.rss_qr_status = if saved {
+                "Feed saved successfully".into()
+            } else {
+                "Feed was not saved; check the TV notification".into()
+            };
+            state.dirty = true;
+            finished = true;
+        }
+    }
+    if finished {
+        rss_form_stop();
+    }
+    effects
+}
+
 fn jellyfin_form_stop() {
     if let Some(form) = JELLYFIN_FORM.lock().unwrap().take() {
         form.canceled
@@ -905,6 +1085,7 @@ fn jellyfin_form_start() {
             kind: phone_link::FieldType::Text,
             max_len: 200,
             placeholder: "http://192.168.1.20:8096".into(),
+            value: None,
         }],
         submit_label: "Connect".into(),
         success_title: "Server found".into(),
@@ -1791,6 +1972,14 @@ fn scripted_click(
 type HaView = (bool, Option<String>, Vec<String>, Vec<String>);
 
 fn run() -> Result<(), String> {
+    #[cfg(all(feature = "webos", target_os = "linux"))]
+    if unsafe { libc::signal(libc::SIGTERM, handle_sigterm as libc::sighandler_t) } == libc::SIG_ERR
+    {
+        return Err(format!(
+            "Could not register SIGTERM handler: {}",
+            std::io::Error::last_os_error()
+        ));
+    }
     let startup = Instant::now();
     let mut options = Options::parse()?;
     let webos = cfg!(feature = "webos");
@@ -2297,6 +2486,8 @@ fn run() -> Result<(), String> {
         weather_service::Client::new(options.weather_test_server.as_deref())?,
         weather_cache,
     );
+    let mut vn_service = widgets_vn::service::Service::new(&preferences_path);
+    state.vn_data = vn_service.load_cache();
     let home_service = smart_home::Service::new(
         smart_home::auth_path(&preferences_path),
         state.preferences.smart_home.server_url.clone(),
@@ -2506,6 +2697,10 @@ fn run() -> Result<(), String> {
         options.time.unwrap_or_else(OffsetDateTime::now_utc),
     );
     while running {
+        if SHUTDOWN_REQUESTED.load(Ordering::Relaxed) {
+            running = false;
+            continue;
+        }
         let on_ha_connect = state.page == state::Page::Settings
             && state.subpage == Some(state::Subpage::SmartConnect);
         if last_ha_connect && !on_ha_connect {
@@ -2555,6 +2750,11 @@ fn run() -> Result<(), String> {
         if last_minute != Some(clock_slot) {
             last_minute = Some(clock_slot);
             state.dirty = true;
+        }
+        if state.rotate_wallpaper_if_due()
+            && let Err(error) = storage::save(&preferences_path, &state.preferences)
+        {
+            eprintln!("Wallpaper rotation preferences: {error}");
         }
         #[cfg(all(feature = "webos", target_os = "linux", target_arch = "arm"))]
         if let Some(start) = state.video_transition_started
@@ -2863,6 +3063,26 @@ fn run() -> Result<(), String> {
             visible && state.page == state::Page::Home,
             state.widget_detail.is_some(),
         );
+        let refresh_vn = std::mem::take(&mut state.vn_refresh_requested);
+        state.dirty |= vn_service.tick(
+            &mut state.vn_data,
+            visible && state.page == state::Page::Home,
+            refresh_vn,
+            &state.preferences.widgets.vn_watchlist,
+            &state.preferences.widgets.rss_feeds,
+            OffsetDateTime::now_utc().unix_timestamp().max(0) as u64,
+        );
+        let rss_effects = rss_form_tick(&mut state);
+        if !rss_effects.is_empty() {
+            let _ = effects(
+                rss_effects,
+                &mut state,
+                &platform,
+                &preferences_path,
+                &weather_service,
+                &home_service,
+            );
+        }
         for (id, images) in media::thumbs_poll() {
             state.movie_thumbs(id, images);
         }
@@ -3184,6 +3404,20 @@ fn run() -> Result<(), String> {
                         _ => 1,
                     };
                     match key {
+                        Keycode::PageUp
+                            if !repeat
+                                && state.page == state::Page::Home
+                                && state.overlay.is_none() =>
+                        {
+                            pending = state.change_home_page(0);
+                        }
+                        Keycode::PageDown
+                            if !repeat
+                                && state.page == state::Page::Home
+                                && state.overlay.is_none() =>
+                        {
+                            pending = state.change_home_page(1);
+                        }
                         Keycode::Up | Keycode::Down if vertical => {
                             let direction = if key == Keycode::Up {
                                 Direction::Up
@@ -3701,6 +3935,26 @@ fn run() -> Result<(), String> {
             visible && state.page == state::Page::Home,
             state.widget_detail.is_some(),
         );
+        let refresh_vn = std::mem::take(&mut state.vn_refresh_requested);
+        state.dirty |= vn_service.tick(
+            &mut state.vn_data,
+            visible && state.page == state::Page::Home,
+            refresh_vn,
+            &state.preferences.widgets.vn_watchlist,
+            &state.preferences.widgets.rss_feeds,
+            OffsetDateTime::now_utc().unix_timestamp().max(0) as u64,
+        );
+        let rss_effects = rss_form_tick(&mut state);
+        if !rss_effects.is_empty() {
+            let _ = effects(
+                rss_effects,
+                &mut state,
+                &platform,
+                &preferences_path,
+                &weather_service,
+                &home_service,
+            );
+        }
         for (id, images) in media::thumbs_poll() {
             state.movie_thumbs(id, images);
         }
@@ -4054,6 +4308,10 @@ fn run() -> Result<(), String> {
     }
     if text_active {
         video.text_input().stop();
+    }
+    if SHUTDOWN_REQUESTED.swap(false, Ordering::Relaxed) {
+        storage::save(&preferences_path, &state.preferences)
+            .map_err(|error| format!("Could not flush preferences on SIGTERM: {error}"))?;
     }
     if !options.script.is_empty() {
         return Err("Frame budget ended before the input script completed".into());

@@ -1,4 +1,4 @@
-//! Bundled English, German, Spanish, Chinese and Brazilian Portuguese message catalog.
+//! Bundled message catalog for all supported UI languages.
 use serde::{Deserialize, Deserializer, Serialize};
 use std::{collections::BTreeMap, sync::OnceLock};
 use time::OffsetDateTime;
@@ -28,8 +28,18 @@ pub enum Language {
     Th,
 }
 impl Language {
-    pub const ALL: [Self; 10] =
-        [Self::En, Self::De, Self::Zh, Self::Es, Self::Pt, Self::Vi, Self::Ja, Self::Ko, Self::Fr, Self::Th];
+    pub const ALL: [Self; 10] = [
+        Self::En,
+        Self::De,
+        Self::Zh,
+        Self::Es,
+        Self::Pt,
+        Self::Vi,
+        Self::Ja,
+        Self::Ko,
+        Self::Fr,
+        Self::Th,
+    ];
     pub fn code(self) -> &'static str {
         match self {
             Self::En => "en",
@@ -180,13 +190,7 @@ impl Language {
             Self::Fr => format!(
                 "{}, {} {}",
                 [
-                    "lundi",
-                    "mardi",
-                    "mercredi",
-                    "jeudi",
-                    "vendredi",
-                    "samedi",
-                    "dimanche"
+                    "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"
                 ][weekday],
                 now.day(),
                 [
@@ -207,15 +211,7 @@ impl Language {
             .to_uppercase(),
             Self::Th => format!(
                 "วัน{}ที่ {} {}",
-                [
-                    "จันทร์",
-                    "อังคาร",
-                    "พุธ",
-                    "พฤหัสบดี",
-                    "ศุกร์",
-                    "เสาร์",
-                    "อาทิตย์"
-                ][weekday],
+                ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"][weekday],
                 now.day(),
                 now.month() as u8
             ),
@@ -370,6 +366,7 @@ pub fn deserialize_language<'de, D: Deserializer<'de>>(
 ) -> Result<Language, D::Error> {
     Ok(
         match serde_json::Value::deserialize(deserializer)?.as_str() {
+            Some("en") => Language::En,
             Some("de") => Language::De,
             Some("zh") => Language::Zh,
             Some("es") => Language::Es,
@@ -379,7 +376,7 @@ pub fn deserialize_language<'de, D: Deserializer<'de>>(
             Some("ko") => Language::Ko,
             Some("fr") => Language::Fr,
             Some("th") => Language::Th,
-            _ => Language::Vi,
+            _ => Language::En,
         },
     )
 }
@@ -397,6 +394,68 @@ mod tests {
                         .unwrap_or_else(|| panic!("Missing {key} / {}", language.code()))
                         .is_empty()
                 );
+            }
+        }
+    }
+    #[test]
+    fn recently_added_languages_translate_common_ui_labels() {
+        for language in [
+            Language::Vi,
+            Language::Ja,
+            Language::Ko,
+            Language::Fr,
+            Language::Th,
+        ] {
+            for key in ["home", "settings", "weather", "location", "favoriteApps"] {
+                assert_ne!(
+                    messages()[key][language.code()],
+                    messages()[key]["en"],
+                    "Untranslated {key} / {}",
+                    language.code()
+                );
+            }
+        }
+    }
+    #[test]
+    fn recently_added_languages_only_keep_intentional_english_names() {
+        for language in [
+            Language::Vi,
+            Language::Ja,
+            Language::Ko,
+            Language::Fr,
+            Language::Th,
+        ] {
+            let allowed: &[&str] = match language {
+                Language::Vi => &[
+                    "english",
+                    "german",
+                    "chinese",
+                    "monumentValley",
+                    "sanFrancisco",
+                    "yosemite",
+                    "homebrew",
+                ],
+                Language::Fr => &[
+                    "english",
+                    "german",
+                    "chinese",
+                    "monumentValley",
+                    "sanFrancisco",
+                    "yosemite",
+                    "canyon",
+                    "homebrew",
+                    "categoryStreaming",
+                ],
+                _ => &[],
+            };
+            for (key, entry) in messages() {
+                if entry[language.code()] == entry["en"] {
+                    assert!(
+                        allowed.contains(&key.as_str()),
+                        "Unexpected English text in {key} / {}",
+                        language.code()
+                    );
+                }
             }
         }
     }

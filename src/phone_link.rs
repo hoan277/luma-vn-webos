@@ -27,6 +27,7 @@ pub struct Field {
     pub kind: FieldType,
     pub max_len: usize,
     pub placeholder: String,
+    pub value: Option<String>,
 }
 #[derive(Clone)]
 pub struct Form {
@@ -128,9 +129,11 @@ fn form_page(spec: &Form, nonce: &str, error: Option<&str>) -> String {
             FieldType::Secret => "password",
         };
         // All field metadata is caller-controlled, but always HTML-escaped.
-        content.push_str(&format!("<label>{}<input type=\"{}\" name=\"{}\" placeholder=\"{}\" maxlength=\"{}\" required autocomplete=\"off\"></label>",
+        content.push_str(&format!("<label>{}<input type=\"{}\" name=\"{}\" placeholder=\"{}\" value=\"{}\" maxlength=\"{}\" required autocomplete=\"off\"></label>",
             escape_html(&field.label),ty,escape_html(&field.name),
-            escape_html(&field.placeholder),field.max_len.min(4096)));
+            escape_html(&field.placeholder),
+            escape_html(field.value.as_deref().unwrap_or("")),
+            field.max_len.min(4096)));
     }
     content.push_str(&format!(
         "<button type=\"submit\">{}</button></form>",
@@ -515,6 +518,7 @@ mod tests {
                 kind: FieldType::Secret,
                 max_len: 100,
                 placeholder: "".into(),
+                value: None,
             }],
             submit_label: "Send to TV".into(),
             success_title: "Accepted".into(),

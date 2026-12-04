@@ -29,6 +29,13 @@ pnpm assets
 pnpm dev
 ```
 
+For a single cross-platform interactive menu, run `python build.py` (Windows: `py build.py`).
+It offers IPK packaging, a preview built from the current source, Rust tests, Node tests, and
+lint/format checks. Windows IPK packaging selects Ubuntu (or the first non-Docker WSL distro)
+and uses `.build/node_modules-wsl` so Windows dependencies stay untouched. It detects the
+standard webOS SDK under the Linux home directory, or uses `WEBOS_NDK` if configured. Linux builds
+IPKs natively.
+
 The flake supplies Rust 1.93, Cargo/rustfmt/Clippy, Node.js 24, pnpm 10.34.5, SDL2, pkg-config,
 woff2, Python/fontTools, CMake and Git. Linux includes Mesa and Xvfb. Supported Nix hosts are
 Apple Silicon macOS and ARM64/x86-64 Linux. Without Nix, supply those tools and Rust 1.88+,

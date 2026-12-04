@@ -4,6 +4,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
+    collections::HashSet,
     io::Read,
     sync::{Mutex, OnceLock, mpsc},
     thread,
@@ -30,15 +31,26 @@ pub fn inner_radius(outer: f32, padding: f32) -> f32 {
 pub enum Kind {
     Weather,
     Crypto,
+    Vietnam,
+    News,
     Hdmi,
     Smart,
 }
 impl Kind {
-    pub const ALL: [Self; 4] = [Self::Weather, Self::Crypto, Self::Hdmi, Self::Smart];
+    pub const ALL: [Self; 6] = [
+        Self::Weather,
+        Self::Crypto,
+        Self::Vietnam,
+        Self::News,
+        Self::Hdmi,
+        Self::Smart,
+    ];
     pub fn title(self) -> &'static str {
         match self {
             Self::Weather => "Weather",
             Self::Crypto => "Crypto",
+            Self::Vietnam => "VN market",
+            Self::News => "News",
             Self::Hdmi => "HDMI input",
             Self::Smart => "Smart Home",
         }
@@ -208,6 +220,10 @@ pub struct WidgetPrefs {
     pub smart_devices: Vec<String>,
     /// Text line sensor; empty = first temperature sensor.
     pub smart_sensor: String,
+    /// Vietnamese market symbols, first five used by the default panel.
+    pub vn_watchlist: Vec<String>,
+    /// Enabled news and football RSS sources.
+    pub rss_feeds: Vec<crate::widgets_vn::rss::Feed>,
 }
 impl Default for WidgetPrefs {
     fn default() -> Self {
@@ -235,6 +251,11 @@ impl Default for WidgetPrefs {
             smart_camera: String::new(),
             smart_devices: vec![],
             smart_sensor: String::new(),
+            vn_watchlist: ["VCB", "FPT", "HPG", "VHM", "VNM"]
+                .into_iter()
+                .map(str::to_owned)
+                .collect(),
+            rss_feeds: crate::widgets_vn::rss::Feed::defaults(),
         }
     }
 }
@@ -277,6 +298,37 @@ impl WidgetPrefs {
         if !REFRESH_CHOICES.contains(&self.refresh_seconds) {
             self.refresh_seconds = 30;
         }
+        let mut symbols = HashSet::new();
+        self.vn_watchlist.retain_mut(|symbol| {
+            *symbol = symbol.trim().to_ascii_uppercase();
+            (2..=6).contains(&symbol.len())
+                && symbol.bytes().all(|byte| byte.is_ascii_alphanumeric())
+                && symbols.insert(symbol.clone())
+        });
+        self.vn_watchlist.truncate(10);
+        if self.vn_watchlist.is_empty() {
+            self.vn_watchlist = ["VCB", "FPT", "HPG", "VHM", "VNM"]
+                .into_iter()
+                .map(str::to_owned)
+                .collect();
+        }
+        let mut feed_ids = HashSet::new();
+        self.rss_feeds.retain_mut(|feed| {
+            feed.id = feed.id.trim().to_ascii_lowercase();
+            feed.title = feed.title.trim().chars().take(80).collect();
+            feed.url = feed.url.trim().to_owned();
+            !feed.id.is_empty()
+                && feed.id.len() <= 48
+                && feed
+                    .id
+                    .bytes()
+                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+                && !feed.title.is_empty()
+                && feed.url.starts_with("https://")
+                && feed.url.len() <= 2048
+                && feed_ids.insert(feed.id.clone())
+        });
+        self.rss_feeds.truncate(8);
     }
     pub fn columns_used(&self) -> usize {
         self.blocks.iter().map(|b| b.size.columns()).sum()
@@ -330,9 +382,17 @@ pub fn layout(blocks: &[Block], has_text: bool, pitch: f32, tile: f32, strip_rig
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Detail {
     /// 0 today, 1 tomorrow, 2 ten days.
-    Weather { tab: usize },
+    Weather {
+        tab: usize,
+    },
     /// Index into `WidgetPrefs::ordered_coins`.
-    Crypto { coin: usize },
+    Crypto {
+        coin: usize,
+    },
+    Vietnam,
+    News {
+        feed: usize,
+    },
 }
 
 /// Home edit mode; `grab` is the block the pointer carries.
@@ -367,6 +427,9 @@ pub enum SettingsPage {
     SmartCamera,
     SmartDevices,
     SmartSensor,
+    VnMarket,
+    NewsSources,
+    NewsQr,
 }
 
 // ---------------------------------------------------------------- data

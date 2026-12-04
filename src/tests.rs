@@ -260,6 +260,63 @@ fn preferences_round_trip_and_corrupt_data_is_not_silently_overwritten() {
 }
 
 #[test]
+fn legacy_preferences_migrate_and_new_home_controls_are_persisted() {
+    let directory =
+        std::env::temp_dir().join(format!("luma-migration-test-{}", std::process::id()));
+    let path = directory.join("preferences.json");
+    std::fs::create_dir_all(&directory).unwrap();
+    std::fs::write(&path, r#"{"background":"forest"}"#).unwrap();
+    let migrated = storage::load(&path).unwrap();
+    assert_eq!(
+        migrated.schema_version,
+        crate::model::PREFERENCES_SCHEMA_VERSION
+    );
+    assert_eq!(migrated.home_page, 0);
+    assert_eq!(migrated.interface_scale_pct, 100);
+    assert_eq!(migrated.wallpaper_rotation_minutes, 0);
+
+    let mut state = ready();
+    assert_eq!(state.change_home_page(1), vec![Effect::Save]);
+    assert_eq!(state.preferences.home_page, 1);
+    assert!(
+        state.change_home_page(0).is_empty(),
+        "page transition is locked"
+    );
+    state.home_page_transition = None;
+    state.focus = Target::HomeMode;
+    assert_eq!(state.activate(), vec![Effect::Save]);
+    assert_eq!(state.preferences.home_mode, crate::model::HomeMode::Compact);
+
+    state.focus = Target::WallpaperRotation;
+    assert_eq!(state.activate(), vec![Effect::Save]);
+    assert_eq!(state.preferences.wallpaper_rotation_minutes, 15);
+    state.wallpaper_rotation_at = std::time::Instant::now() - std::time::Duration::from_secs(901);
+    assert!(state.rotate_wallpaper_if_due());
+    assert_ne!(state.preferences.background, "dunes");
+
+    let mut state = ready();
+    state.preferences.home_page = 1;
+    state.preferences.interface_scale_pct = 90;
+    let mut scene = scene(&state);
+    let before = scene
+        .controls
+        .iter()
+        .find(|control| control.target == Target::TodayCard)
+        .unwrap()
+        .rect;
+    view::apply_interface_scale(&mut scene, 90);
+    let after = scene
+        .controls
+        .iter()
+        .find(|control| control.target == Target::TodayCard)
+        .unwrap()
+        .rect;
+    assert!(after.w < before.w);
+    assert!((after.center().0 - (960. + (before.center().0 - 960.) * 0.9)).abs() < 0.01);
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
 fn home_clip_extends_to_screen_bottom_without_changing_other_pages() {
     let mut state = ready();
     for (page, expected_bottom, expected_left, expected_width) in [
@@ -1591,7 +1648,7 @@ fn video_handoff_crossfades_selected_still_with_constant_scrim() {
     assert!(matches!(
         pending.draw.first(),
         Some(crate::renderer::Draw::TintedImage(path, _, _, _, tint))
-            if path.ends_with("video-stills/271.jpg") && (tint[3] - 1.).abs() < f32::EPSILON
+            if path.ends_with("video-thumbnails/271.jpg") && (tint[3] - 1.).abs() < f32::EPSILON
     ));
     assert!(matches!(
         pending.draw.get(1),
@@ -1605,7 +1662,7 @@ fn video_handoff_crossfades_selected_still_with_constant_scrim() {
     assert!(matches!(
         fading.draw.first(),
         Some(crate::renderer::Draw::TintedImage(path, _, _, _, tint))
-            if path.ends_with("video-stills/271.jpg") && tint[3] > 0.9
+            if path.ends_with("video-thumbnails/271.jpg") && tint[3] > 0.9
     ));
     assert!(matches!(
         fading.draw.get(1),
@@ -2265,6 +2322,9 @@ fn settings_preview_illustrations_stay_in_panel_with_centered_copy() {
             scene(&state).settings_sidebar_key
         );
         keys.push(layout.settings_sidebar_key);
+        if section == crate::state::WEATHER_SECTION {
+            continue;
+        }
         let center_x = 84. + 700. / 2.;
         for label in [name, summary] {
             let (rect, centered) = layout

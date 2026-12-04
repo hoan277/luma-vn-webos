@@ -59,6 +59,7 @@ async function run(command, args) {
   });
 }
 async function scenario(name, script, extra = []) {
+  if (process.env.TRANSLATIONS_SMOKE_VERBOSE) console.log(`scenario: ${name}`);
   const dump = path.join(temporary, `${name}.json`);
   const report = path.join(out, `language-${name}-render.json`);
   await run(binary, [
@@ -119,6 +120,13 @@ try {
   assert.equal(languages.subpage, 'Language');
   for (const name of ['English', 'Deutsch', '简体中文', 'Español', 'Português (Brasil)'])
     assert.ok(languages.ui_text.includes(name));
+  const addedLanguages = await scenario(
+    'picker-added-languages',
+    'settings,down,enter,down,down,down,enter,down,down,down,down,down,down,down,down,down',
+  );
+  assert.equal(addedLanguages.subpage, 'Language');
+  for (const name of ['Tiếng Việt', '日本語', '한국어', 'Français', 'ไทย'])
+    assert.ok(addedLanguages.ui_text.includes(name), `Missing language option: ${name}`);
 
   const german = await scenario('de-home', `${picker},down,enter,home,down`);
   assert.equal(german.preferences.language, 'de');
@@ -245,8 +253,29 @@ try {
     'pt',
     'Geocoding must use the Portuguese locale',
   );
+  const localizedDates = {
+    vi: 'THỨ TƯ, 21 THÁNG 10, 2026',
+    ja: '10月21日(水)',
+    ko: '10월 21일 (수)',
+    fr: 'MERCREDI, 21 OCTOBRE',
+    th: 'วันพุธที่ 21 10',
+  };
+  for (const language of ['vi', 'ja', 'ko', 'fr', 'th']) {
+    await fs.writeFile(
+      preferences,
+      JSON.stringify({ language, show_home_names: true, reduced_motion: true }),
+    );
+    const localized = await scenario(`${language}-home`, 'home,down');
+    assert.equal(localized.preferences.language, language);
+    for (const key of ['home', 'settings', 'favorites', 'evening'])
+      contains(localized, key, language);
+    assert.ok(
+      localized.ui_text.includes(localizedDates[language]),
+      `Missing localized date for ${language}`,
+    );
+  }
   console.log(
-    'Native translation checks passed: saved language selection, shared labels, Portuguese locale formatting and accented glyphs, localized geocoding/weather, unchanged app names, Chinese glyphs and 4K rendering.',
+    'Native translation checks passed: saved language selection, all locale labels and dates, localized geocoding/weather, unchanged app names, CJK glyphs and 4K rendering.',
   );
 } finally {
   server.closeAllConnections();

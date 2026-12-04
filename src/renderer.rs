@@ -507,6 +507,10 @@ impl Renderer {
             gl::GenVertexArrays(1, &mut vao);
             gl::BindVertexArray(vao);
             gl::BindBuffer(gl::ARRAY_BUFFER, buffer);
+            // Glyph atlas rows are tightly packed, but GL pads each row to four
+            // bytes by default. Without this, glyphs whose width is not a
+            // multiple of four upload skewed and render as diagonal blocks.
+            gl::PixelStorei(gl::UNPACK_ALIGNMENT, 1);
         }
         let text_embolden = std::env::var("LUMA_EMBOLDEN")
             .ok()
@@ -629,6 +633,21 @@ impl Renderer {
         let glyph = match bitmap {
             None => None,
             Some(bitmap) => {
+                if let Some(dir) = std::env::var_os("LUMA_DUMP_GLYPH") {
+                    let dir = std::path::PathBuf::from(dir);
+                    let _ = std::fs::create_dir_all(&dir);
+                    let name = format!(
+                        "g-{}-{}-{:.1}-{}.png",
+                        key.font, key.glyph_id, physical, key.embolden_x100
+                    );
+                    if let Some(image) = image::GrayImage::from_raw(
+                        bitmap.width,
+                        bitmap.height,
+                        bitmap.pixels.clone(),
+                    ) {
+                        let _ = image.save(dir.join(name));
+                    }
+                }
                 let Some([x, y]) = self.shelves.allocate(bitmap.width, bitmap.height) else {
                     self.atlas_full = true;
                     return None;
@@ -646,6 +665,38 @@ impl Renderer {
                         gl::UNSIGNED_BYTE,
                         bitmap.pixels.as_ptr().cast(),
                     );
+                    if std::env::var_os("LUMA_VERIFY_GLYPH").is_some()
+                        && self.stats.glyph_tessellations < 4
+                    {
+                        let side = self.shelves.size() as usize;
+                        let mut pixels = vec![0u8; side * side];
+                        gl::PixelStorei(gl::PACK_ALIGNMENT, 1);
+                        gl::GetTexImage(
+                            gl::TEXTURE_2D,
+                            0,
+                            if self.gles { LUMINANCE } else { gl::RED },
+                            gl::UNSIGNED_BYTE,
+                            pixels.as_mut_ptr().cast(),
+                        );
+                        let mut diff = 0u64;
+                        for row in 0..bitmap.height as usize {
+                            for col in 0..bitmap.width as usize {
+                                let a = pixels[(y as usize + row) * side + x as usize + col];
+                                let b = bitmap.pixels[row * bitmap.width as usize + col];
+                                diff += u64::from(a.abs_diff(b));
+                            }
+                        }
+                        eprintln!(
+                            "VERIFY glyph={} font={} at={},{} {}x{} diff={}",
+                            key.glyph_id,
+                            key.font,
+                            x,
+                            y,
+                            bitmap.width,
+                            bitmap.height,
+                            diff
+                        );
+                    }
                 }
                 let side = self.shelves.size() as f32;
                 Some(AtlasGlyph {
@@ -1190,6 +1241,17 @@ impl Renderer {
             viewport.height as f32 / 1080.,
         );
         let size = key.layout[0];
+        let debug = std::env::var("LUMA_DEBUG_TEXT").ok();
+        let trace = debug.as_deref().is_some_and(|needle| key.text.contains(needle));
+        if trace {
+            eprintln!(
+                "LUMA_TEXT {:?} size={size} origin={origin:?} viewport={}x{} glyphs={}",
+                key.text,
+                viewport.width,
+                viewport.height,
+                glyphs.len()
+            );
+        }
         for g in &glyphs {
             let Some(glyph) = self.atlas_glyph(GlyphKey {
                 font: g.font,
@@ -1210,6 +1272,18 @@ impl Renderer {
                 glyph.width as f32 / sx,
                 glyph.height as f32 / sy,
             );
+            if trace {
+                eprintln!(
+                    "  glyph={} font={} size={:.2} bitmap={}x{} uv={:?} rect={:?}",
+                    g.glyph_id,
+                    g.font,
+                    f32::from_bits(size),
+                    glyph.width,
+                    glyph.height,
+                    glyph.uv,
+                    rect
+                );
+            }
             self.glyph_quad(rect, glyph.uv, tint);
         }
         if let Some(run) = self.text_runs.get_mut(&key) {
@@ -1862,6 +1936,136 @@ impl Renderer {
         }
     }
 
+    fn build_commands(&mut self, commands: &[Draw], video: bool) {
+        self.vertices.clear();
+        self.batches.clear();
+        self.clip = None;
+        self.fade = None;
+        self.round = None;
+
+        if video
+            && !cfg!(all(
+                feature = "webos",
+                target_os = "linux",
+                target_arch = "arm"
+            ))
+            && let Some(aerial) = &self.aerial_texture
+        {
+            self.quad(
+                Rect::new(0., 0., 1920., 1080.),
+                [0., 0., 1., 1.],
+                0.,
+                0.,
+                [1.; 4],
+                aerial.id,
+            );
+        }
+
+        let covers = if self.prof_old {
+            Vec::new()
+        } else {
+            opaque_covers(commands, |path| {
+                if let Some(source) = opaque_frost(path) {
+                    return matches!(self.textures.get(&format!("{source}#frost")), Some(Some(_)));
+                }
+                let path = self.artwork_variants.get(path).map_or(path, String::as_str);
+                matches!(self.textures.get(path), Some(Some(_)))
+            })
+        };
+
+        for (index, command) in commands.iter().enumerate() {
+            self.holes.clear();
+            if matches!(
+                command,
+                Draw::Shape(..)
+                    | Draw::RoundedGradient(..)
+                    | Draw::DiagonalGradient(..)
+                    | Draw::HGradient(..)
+                    | Draw::Shadow(..)
+            ) {
+                let bounds = command_bounds(command);
+                let mut covered: Vec<Rect> = covers
+                    .iter()
+                    .filter(|(at, cover)| {
+                        *at > index && bounds.is_some_and(|rect| overlaps(rect, *cover))
+                    })
+                    .map(|(_, cover)| *cover)
+                    .collect();
+                covered.sort_by(|a, b| (b.w * b.h).total_cmp(&(a.w * a.h)));
+                covered.truncate(3);
+                self.holes = covered;
+            }
+
+            match command {
+                Draw::Shape(rect, radius, border, color) => self.quad(
+                    *rect,
+                    [0., 0., 1., 1.],
+                    *radius,
+                    *border,
+                    *color,
+                    self.white.id,
+                ),
+                Draw::RoundedGradient(rect, radius, top, bottom) => self.gradient_quad(
+                    *rect,
+                    [0., 0., 1., 1.],
+                    *radius,
+                    0.,
+                    Ramp::Vertical(*top, *bottom),
+                    self.white.id,
+                ),
+                Draw::HGradient(rect, radius, left, right) => self.gradient_quad(
+                    *rect,
+                    [0., 0., 1., 1.],
+                    *radius,
+                    0.,
+                    Ramp::Horizontal(*left, *right),
+                    self.white.id,
+                ),
+                Draw::DiagonalGradient(rect, radius, first, second) => self.gradient_quad(
+                    *rect,
+                    [0., 0., 1., 1.],
+                    *radius,
+                    0.,
+                    Ramp::Diagonal(*first, *second),
+                    self.white.id,
+                ),
+                Draw::DiagonalGradientBorder(rect, radius, border, first, second) => self
+                    .gradient_quad(
+                        *rect,
+                        [0., 0., 1., 1.],
+                        *radius,
+                        *border,
+                        Ramp::Diagonal(*first, *second),
+                        self.white.id,
+                    ),
+                Draw::Sheen(rect, radius, progress, color) => {
+                    self.sheen(*rect, *radius, *progress, *color)
+                }
+                Draw::Shadow(rect, radius, blur, color) => self.quad(
+                    rect.inset(-*blur),
+                    [0., 0., 1., 1.],
+                    *radius,
+                    -*blur,
+                    *color,
+                    self.white.id,
+                ),
+                Draw::Text(text, rect, style, color, centered) => {
+                    self.text(text, *rect, *style, *color, *centered)
+                }
+                Draw::Image(path, rect, radius, contain) => {
+                    self.image(path, *rect, *radius, *contain, [1.; 4])
+                }
+                Draw::TintedImage(path, rect, radius, contain, tint) => {
+                    self.image(path, *rect, *radius, *contain, *tint)
+                }
+                Draw::AppImage(image, rect, tint) => self.app_image(image, *rect, *tint),
+                Draw::Clip(clip) => self.clip = *clip,
+                Draw::RoundClip(round) => self.round = *round,
+                Draw::EdgeFade(fade) => self.fade = *fade,
+            }
+        }
+    }
+
     pub fn render(&mut self, commands: &[Draw], width: u32, height: u32, video: bool) {
         let started = Instant::now();
         self.stats = RenderStats::new(Size::new(width, height));
@@ -1913,6 +2117,13 @@ impl Renderer {
         self.stats.effect_render_ms = 0.;
         self.stats.crisp_render_ms = 0.;
         unsafe {
+            gl::Enable(gl::BLEND);
+            gl::BlendFuncSeparate(
+                gl::SRC_ALPHA,
+                gl::ONE_MINUS_SRC_ALPHA,
+                gl::ONE,
+                gl::ONE_MINUS_SRC_ALPHA,
+            );
             gl::GetIntegerv(gl::FRAMEBUFFER_BINDING, &mut original_fbo);
             // Three ordered stages preserve the wallpaper -> glass -> text z-order.
             // Stage 0: native-resolution underlay; 1: 1080p static effects FBO;
@@ -2123,6 +2334,89 @@ impl Renderer {
             }
         }
         self.trim_text_geometry();
+        if let Some(path) = std::env::var_os("LUMA_DUMP_ATLAS") {
+            let side = self.shelves.size() as usize;
+            let mut pixels = vec![0u8; side * side];
+            unsafe {
+                gl::BindTexture(gl::TEXTURE_2D, self.atlas.id);
+                gl::PixelStorei(gl::PACK_ALIGNMENT, 1);
+                gl::GetTexImage(
+                    gl::TEXTURE_2D,
+                    0,
+                    if self.gles { LUMINANCE } else { gl::RED },
+                    gl::UNSIGNED_BYTE,
+                    pixels.as_mut_ptr().cast(),
+                );
+            }
+            if let Some(image) = image::GrayImage::from_raw(
+                side as u32,
+                side as u32,
+                pixels.clone(),
+            ) {
+                let frame_path = std::path::Path::new(&path).with_file_name(format!(
+                    "atlas-f{}.png",
+                    self.frame
+                ));
+                match image.save(&frame_path) {
+                    Ok(()) => {
+                        let raw = frame_path.with_extension("raw");
+                        let _ = std::fs::write(&raw, &pixels);
+                        eprintln!(
+                            "SAVED {:?} {} bytes checksum={}",
+                            frame_path,
+                            std::fs::metadata(&frame_path).map(|m| m.len()).unwrap_or(0),
+                            pixels.iter().map(|&b| u64::from(b)).sum::<u64>()
+                        )
+                    }
+                    Err(error) => eprintln!("SAVE FAILED {:?}: {error}", frame_path),
+                }
+            }
+            if std::env::var_os("LUMA_VERIFY_GLYPH").is_some() {
+                if let Some((key, Some(glyph))) =
+                    self.atlas_glyphs.iter().find(|(_, g)| g.is_some())
+                {
+                    let gx = (glyph.uv[0] * side as f32).round() as usize;
+                    let gy = (glyph.uv[1] * side as f32).round() as usize;
+                    let (w, h) = (glyph.width as usize, glyph.height as usize);
+                    let mut sum = 0u64;
+                    for row in 0..h {
+                        for col in 0..w {
+                            sum += u64::from(pixels[(gy + row) * side + gx + col]);
+                        }
+                    }
+                    eprintln!(
+                        "DUMP frame={} entries={} first={} {}x{} at={},{} sum={}",
+                        self.frame,
+                        self.atlas_glyphs.len(),
+                        key.glyph_id,
+                        w,
+                        h,
+                        gx,
+                        gy,
+                        sum
+                    );
+                }
+            }
+            let mut entries = String::from("[");
+            for (key, glyph) in &self.atlas_glyphs {
+                if let Some(glyph) = glyph {
+                    entries.push_str(&format!(
+                        "{{\"file\":\"g-{}-{}-{:.1}-{}.png\",\"x\":{},\"y\":{},\"width\":{},\"height\":{}}},\n",
+                        key.font,
+                        key.glyph_id,
+                        f32::from_bits(key.size) * f32::from_bits(key.scale),
+                        key.embolden_x100,
+                        (glyph.uv[0] * side as f32).round() as i32,
+                        (glyph.uv[1] * side as f32).round() as i32,
+                        glyph.width,
+                        glyph.height
+                    ));
+                }
+            }
+            entries.push(']');
+            let json = std::path::Path::new(&path).with_extension("json");
+            let _ = std::fs::write(json, entries);
+        }
         self.stats.vector_meshes = self.vectors.values().flatten().count();
         self.stats.vector_bytes = self.vectors.values().flatten().map(|mesh| mesh.bytes).sum();
         self.stats.artwork_bytes = bytes + self.stats.vector_bytes;
@@ -2204,7 +2498,7 @@ impl Renderer {
         let viewport = self.stats.viewport;
         unsafe {
             gl::UseProgram(program);
-            if program == self.text_program {
+            if program == self.vector_program {
                 gl::Uniform1f(
                     gl::GetUniformLocation(program, c"u_fringe".as_ptr()),
                     if self.stats.multisample_samples > 1 {
@@ -2659,7 +2953,6 @@ impl Drop for Renderer {
             gl::DeleteBuffers(1, &self.buffer);
             gl::DeleteProgram(self.program);
             gl::DeleteProgram(self.vector_program);
-            gl::DeleteProgram(self.text_program);
             if self.vao != 0 {
                 gl::DeleteVertexArrays(1, &self.vao);
             }
@@ -2696,7 +2989,7 @@ fn atlas_texture(side: u32, gles: bool) -> Texture {
         gl::TexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_S, gl::CLAMP_TO_EDGE as i32);
         gl::TexParameteri(gl::TEXTURE_2D, gl::TEXTURE_WRAP_T, gl::CLAMP_TO_EDGE as i32);
         let (internal, format) = if gles {
-            (gl::LUMINANCE, gl::LUMINANCE)
+            (LUMINANCE, LUMINANCE)
         } else {
             (gl::R8, gl::RED)
         };

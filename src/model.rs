@@ -237,9 +237,34 @@ impl UiResolution {
         }
     }
 }
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum HomeMode {
+    #[default]
+    Full,
+    Compact,
+    Minimal,
+}
+
+impl HomeMode {
+    pub const ALL: [Self; 3] = [Self::Full, Self::Compact, Self::Minimal];
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Full => "Full",
+            Self::Compact => "Compact",
+            Self::Minimal => "Minimal",
+        }
+    }
+}
+
+pub const PREFERENCES_SCHEMA_VERSION: u16 = 1;
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(default)]
 pub struct Preferences {
+    pub schema_version: u16,
     pub favorites: Option<Vec<String>>,
     pub hidden: Vec<String>,
     pub background: String,
@@ -250,6 +275,10 @@ pub struct Preferences {
     pub video_shuffle: bool,
     pub video_shuffle_seed: u64,
     pub show_home_names: bool,
+    pub home_page: u8,
+    pub home_mode: HomeMode,
+    pub interface_scale_pct: u8,
+    pub wallpaper_rotation_minutes: u8,
     pub show_app_names: bool,
     pub hour_24: bool,
     pub reduced_motion: bool,
@@ -312,6 +341,7 @@ pub struct Preferences {
 impl Default for Preferences {
     fn default() -> Self {
         Self {
+            schema_version: PREFERENCES_SCHEMA_VERSION,
             favorites: None,
             hidden: vec![],
             background: "dunes".into(),
@@ -321,6 +351,10 @@ impl Default for Preferences {
             video_shuffle: true,
             video_shuffle_seed: 0,
             show_home_names: false,
+            home_page: 0,
+            home_mode: HomeMode::Full,
+            interface_scale_pct: 100,
+            wallpaper_rotation_minutes: 0,
             show_app_names: true,
             hour_24: false,
             reduced_motion: false,
@@ -441,6 +475,12 @@ impl Preferences {
         }
     }
     pub fn sanitize(&mut self) {
+        self.schema_version = PREFERENCES_SCHEMA_VERSION;
+        self.home_page = self.home_page.min(1);
+        self.interface_scale_pct = (self.interface_scale_pct.clamp(85, 100) / 5) * 5;
+        if !matches!(self.wallpaper_rotation_minutes, 0 | 15 | 30 | 60) {
+            self.wallpaper_rotation_minutes = 0;
+        }
         if self.auto_ui_cap == UiResolution::Auto {
             self.auto_ui_cap = UiResolution::Uhd;
         }
@@ -486,6 +526,16 @@ impl Preferences {
             .filter(|(_, name)| !name.is_empty())
             .take(128)
             .collect();
+    }
+
+    pub fn migrate_schema(&mut self, from: u16) {
+        if from < 1 {
+            self.home_page = 0;
+            self.home_mode = HomeMode::Full;
+            self.interface_scale_pct = 100;
+            self.wallpaper_rotation_minutes = 0;
+        }
+        self.schema_version = PREFERENCES_SCHEMA_VERSION;
     }
 }
 

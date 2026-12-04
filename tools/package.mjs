@@ -19,7 +19,8 @@ if (
     'Native package metadata must use com.lumavn.launcher, main luma, and synchronized versions.',
   );
 }
-const binary = path.join(root, 'target/armv7-unknown-linux-gnueabi/release/luma');
+const target = path.resolve(root, process.env.CARGO_TARGET_DIR ?? 'target');
+const binary = path.join(target, 'armv7-unknown-linux-gnueabi/release/luma');
 const bytes = await fs.readFile(binary);
 if (
   bytes.length < 52 ||
@@ -148,7 +149,7 @@ const result = spawnSync(
     dist,
     stage,
   ],
-  { cwd: root, env: { ...process.env, APPDATA: state }, stdio: 'inherit', timeout: 120000 },
+  { cwd: root, env: { ...process.env, APPDATA: state }, stdio: 'inherit', timeout: 600_000 },
 );
 if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status ?? 1);

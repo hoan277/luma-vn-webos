@@ -51,7 +51,7 @@ fn width(assets: &Assets, value: &str, style: TextStyle) -> f32 {
 pub(super) fn available(state: &State, kind: Kind) -> bool {
     match kind {
         Kind::Weather => state.preferences.show_weather,
-        Kind::Crypto => true,
+        Kind::Crypto | Kind::Vietnam | Kind::News => true,
         Kind::Hdmi => !state.inventory.inputs.is_empty(),
         Kind::Smart => !state.preferences.smart_home.server_url.is_empty(),
     }
@@ -118,13 +118,17 @@ pub(super) fn home(out: &mut Scene, state: &State, assets: &Assets) {
         // Edit mode: everything but the widgets steps back.
         out.shape(Rect::new(0., 0., 1920., 1080.), 0., c(0x000000, 0.5));
     }
-    if !z.text.is_empty() {
+    let mode = state.preferences.home_mode;
+    if !z.text.is_empty() && (mode != crate::model::HomeMode::Minimal || edit.is_some()) {
         let start = out.draw.len();
         text_line(out, state, assets, &z);
         out.enter(start, state, 0.21, 29.);
     }
     let grab = edit.and_then(|e| e.grab);
     for (n, (i, b, r)) in z.blocks.iter().enumerate() {
+        if mode != crate::model::HomeMode::Full && edit.is_none() {
+            continue;
+        }
         if grab.is_some_and(|g| g.index == *i) {
             // Where the carried widget lands.
             out.shape(*r, RADIUS, c(0xffffff, 0.05));
@@ -152,6 +156,359 @@ pub(super) fn home(out: &mut Scene, state: &State, assets: &Assets) {
         out.controls.retain(|c| c.target != Target::Widget(*i));
         out.control(Target::Widget(*i), *r, true);
     }
+    if edit.is_none() && network_issue(state) {
+        let r = Rect::new(1360., 190., 476., 44.);
+        out.shape(r, 22., c(0x10151c, 0.72));
+        out.shape(
+            Rect::new(r.x + 14., r.y + 14., 16., 16.),
+            8.,
+            c(0xffa98f, 1.),
+        );
+        out.text(
+            "Cached or unavailable · OK to refresh",
+            Rect::new(r.x + 40., r.y + 7., r.w - 52., 30.),
+            ts(assets, 15., 500),
+            c(0xffffff, 0.86),
+            false,
+        );
+        out.control(Target::NetworkStatus, r, false);
+    }
+    if state.network_status_open {
+        network_status_modal(out, state, assets);
+    }
+}
+
+pub(super) fn dashboard(
+    out: &mut Scene,
+    state: &State,
+    assets: &Assets,
+    now: time::OffsetDateTime,
+) {
+    out.text(
+        "Widgets",
+        Rect::new(80., 134., 920., 54.),
+        td(assets, 40.),
+        WHITE,
+        false,
+    );
+    let card = Rect::new(80., 200., 1760., 168.);
+    out.shadow(card, 26., 28., 12., 0.24);
+    out.glass(card, 26.);
+    let lunar =
+        crate::widgets_vn::lunar::solar_to_lunar(now.day() as i32, now.month() as i32, now.year());
+    out.text(
+        "Today",
+        Rect::new(card.x + 24., card.y + 18., 260., 38.),
+        ts(assets, 23., 650),
+        WHITE,
+        false,
+    );
+    out.text(
+        &format!(
+            "{}  ·  Lunar {}/{}/{}{}",
+            state.preferences.language.date(now),
+            lunar.day,
+            lunar.month,
+            lunar.year,
+            if lunar.leap { " (leap)" } else { "" }
+        ),
+        Rect::new(card.x + 24., card.y + 64., 520., 64.),
+        ts(assets, 18., 500),
+        c(0xffffff, 0.76),
+        false,
+    );
+    let summaries = today_summaries(state);
+    let left = card.x + 580.;
+    let gap = 18.;
+    let width = (card.w - 604. - gap * 3.) / 4.;
+    for (index, (label, value)) in summaries.iter().enumerate() {
+        let rect = Rect::new(
+            left + index as f32 * (width + gap),
+            card.y + 24.,
+            width,
+            120.,
+        );
+        out.text(
+            *label,
+            Rect::new(rect.x, rect.y, rect.w, 28.),
+            ts(assets, 15., 600),
+            c(0xffffff, 0.55),
+            false,
+        );
+        out.text(
+            crate::view::tvos_settings_view::ellipsis_for_smart(
+                assets,
+                value,
+                ts(assets, 18., 550),
+                rect.w,
+            ),
+            Rect::new(rect.x, rect.y + 36., rect.w, 68.),
+            ts(assets, 18., 550),
+            WHITE,
+            false,
+        );
+    }
+    out.control(Target::TodayCard, card, true);
+    out.focus_ring(card, 26., state.focus_level(&Target::TodayCard), state);
+
+    let blocks = &state.preferences.widgets.blocks;
+    if blocks.is_empty() {
+        out.text(
+            "Add widgets from Settings → Widgets",
+            Rect::new(80., 430., 900., 48.),
+            ts(assets, 22., 500),
+            c(0xffffff, 0.66),
+            false,
+        );
+    }
+    let width = 568.;
+    let height = 276.;
+    for (index, configured) in blocks.iter().take(6).enumerate() {
+        let col = index % 3;
+        let row = index / 3;
+        let rect = Rect::new(
+            80. + col as f32 * 592.,
+            398. + row as f32 * 300.,
+            width,
+            height,
+        );
+        block(out, state, assets, index, *configured, rect);
+    }
+}
+
+fn today_summaries(state: &State) -> [(&'static str, String); 4] {
+    let gold = state
+        .vn_data
+        .gold
+        .cached
+        .as_ref()
+        .and_then(|cached| cached.value.first())
+        .and_then(|price| price.sell_vnd.or(price.buy_vnd))
+        .map_or_else(
+            || "Unavailable".into(),
+            |value| format!("{} ₫", format_vnd(value)),
+        );
+    let fuel = state
+        .vn_data
+        .fuel
+        .cached
+        .as_ref()
+        .and_then(|cached| cached.value.first())
+        .map_or_else(
+            || "Unavailable".into(),
+            |price| format!("{} ₫/L", format_vnd(price.price_vnd)),
+        );
+    let exchange = state
+        .vn_data
+        .fx
+        .cached
+        .as_ref()
+        .and_then(|cached| cached.value.iter().find(|rate| rate.code == "USD"))
+        .and_then(|rate| rate.sell.or(rate.transfer).or(rate.buy))
+        .map_or_else(|| "Unavailable".into(), |value| format_vnd(value));
+    let news = state
+        .preferences
+        .widgets
+        .rss_feeds
+        .iter()
+        .filter(|feed| feed.enabled)
+        .find_map(|feed| state.vn_data.feeds.get(&feed.id))
+        .and_then(|snapshot| snapshot.cached.as_ref())
+        .and_then(|cached| cached.value.first())
+        .map_or_else(|| "No headlines".into(), |item| item.title.clone());
+    [
+        ("Gold", gold),
+        ("Fuel", fuel),
+        ("USD/VND", exchange),
+        ("Top story", news),
+    ]
+}
+
+fn network_status_modal(out: &mut Scene, state: &State, assets: &Assets) {
+    use crate::widgets_vn::data::*;
+    out.controls.clear();
+    out.shape(Rect::new(0., 0., 1920., 1080.), 0., c(0x05070b, 0.76));
+    let panel = Rect::new(360., 116., 1200., 848.);
+    out.shadow(panel, 34., 80., 30., 0.56);
+    out.glass(panel, 34.);
+    out.text(
+        "Data status",
+        Rect::new(416., 158., 700., 54.),
+        td(assets, 38.),
+        WHITE,
+        false,
+    );
+    out.text(
+        "Market data and enabled RSS feeds",
+        Rect::new(416., 214., 800., 34.),
+        ts(assets, 18., 500),
+        c(0xffffff, 0.62),
+        false,
+    );
+    let now = now_unix();
+    let mut index = 0usize;
+    status_row(
+        out,
+        assets,
+        index,
+        "Gold",
+        &state.vn_data.gold,
+        GOLD_TTL,
+        MAX_GOLD_AGE,
+    );
+    index += 1;
+    status_row(
+        out,
+        assets,
+        index,
+        "Fuel",
+        &state.vn_data.fuel,
+        FUEL_TTL,
+        MAX_FUEL_AGE,
+    );
+    index += 1;
+    status_row(
+        out,
+        assets,
+        index,
+        "Exchange rates",
+        &state.vn_data.fx,
+        FX_TTL,
+        MAX_FX_AGE,
+    );
+    index += 1;
+    status_row(
+        out,
+        assets,
+        index,
+        "Vietnam stocks",
+        &state.vn_data.stocks,
+        stock_ttl(now),
+        MAX_STOCKS_AGE,
+    );
+    index += 1;
+    let empty = Snapshot::<Vec<crate::widgets_vn::rss::Item>>::default();
+    for feed in state
+        .preferences
+        .widgets
+        .rss_feeds
+        .iter()
+        .filter(|feed| feed.enabled)
+    {
+        let snapshot = state.vn_data.feeds.get(&feed.id).unwrap_or(&empty);
+        status_row(
+            out,
+            assets,
+            index,
+            &feed.title,
+            snapshot,
+            std::time::Duration::from_secs(20 * 60),
+            std::time::Duration::from_secs(48 * 60 * 60),
+        );
+        index += 1;
+    }
+    let refresh = Rect::new(1120., 866., 200., 54.);
+    let close = Rect::new(1340., 866., 164., 54.);
+    out.shape(refresh, 18., c(0x6a8ee8, 0.9));
+    out.text(
+        "Refresh all",
+        refresh.inset(12.),
+        ts(assets, 18., 650),
+        WHITE,
+        true,
+    );
+    out.control(Target::NetworkStatusRefresh, refresh, false);
+    out.shape(close, 18., c(0xffffff, 0.11));
+    out.text("Close", close.inset(12.), ts(assets, 18., 550), WHITE, true);
+    out.control(Target::NetworkStatusClose, close, false);
+    let focus = if state.focus == Target::NetworkStatusClose {
+        close
+    } else {
+        refresh
+    };
+    out.focus_ring(focus, 18., 1., state);
+}
+
+fn status_row<T>(
+    out: &mut Scene,
+    assets: &Assets,
+    index: usize,
+    label: &str,
+    snapshot: &crate::widgets_vn::data::Snapshot<T>,
+    ttl: std::time::Duration,
+    max_age: std::time::Duration,
+) {
+    let y = 266. + index as f32 * 46.;
+    let row = Rect::new(416., y, 1088., 40.);
+    out.shape(row, 10., c(0xffffff, 0.045));
+    out.text(
+        crate::view::tvos_settings_view::ellipsis_for_smart(
+            assets,
+            label,
+            ts(assets, 17., 500),
+            760.,
+        ),
+        Rect::new(row.x + 14., row.y + 3., 740., 34.),
+        ts(assets, 17., 500),
+        c(0xffffff, 0.9),
+        false,
+    );
+    let (label, color) = vn_status(snapshot, ttl, max_age);
+    out.text(
+        label,
+        Rect::new(row.x + 760., row.y + 3., 128., 34.),
+        ts(assets, 16., 650).right(),
+        color,
+        false,
+    );
+    let age = snapshot.age_seconds(now_unix()).map_or_else(
+        || "No cached data".to_owned(),
+        |seconds| format!("{}m ago", seconds / 60),
+    );
+    out.text(
+        &age,
+        Rect::new(row.x + 900., row.y + 3., 172., 34.),
+        ts(assets, 13., 450).right(),
+        c(0xffffff, 0.52),
+        false,
+    );
+}
+
+fn network_issue(state: &State) -> bool {
+    use crate::widgets_vn::data::*;
+    let now = now_unix();
+    data_stale(&state.vn_data.gold, now, GOLD_TTL, MAX_GOLD_AGE)
+        || data_stale(&state.vn_data.fuel, now, FUEL_TTL, MAX_FUEL_AGE)
+        || data_stale(&state.vn_data.fx, now, FX_TTL, MAX_FX_AGE)
+        || data_stale(&state.vn_data.stocks, now, stock_ttl(now), MAX_STOCKS_AGE)
+        || state
+            .preferences
+            .widgets
+            .rss_feeds
+            .iter()
+            .filter(|feed| feed.enabled)
+            .any(|feed| {
+                state.vn_data.feeds.get(&feed.id).is_some_and(|snapshot| {
+                    data_stale(
+                        snapshot,
+                        now,
+                        std::time::Duration::from_secs(20 * 60),
+                        std::time::Duration::from_secs(48 * 60 * 60),
+                    )
+                })
+            })
+}
+
+fn data_stale<T>(
+    snapshot: &crate::widgets_vn::data::Snapshot<T>,
+    now: u64,
+    ttl: std::time::Duration,
+    max_age: std::time::Duration,
+) -> bool {
+    matches!(
+        snapshot.freshness(now, ttl, max_age),
+        crate::widgets_vn::data::Freshness::Stale | crate::widgets_vn::data::Freshness::Error
+    )
 }
 
 /// One block at `r`. `index` is its place in preferences; PREVIEW draws it
@@ -178,6 +535,14 @@ pub(super) fn block(
         }
         Kind::Crypto => {
             crypto_block(out, state, assets, b.size, r);
+            true
+        }
+        Kind::Vietnam => {
+            vietnam_block(out, state, assets, b.size, r);
+            true
+        }
+        Kind::News => {
+            news_block(out, state, assets, b.size, r);
             true
         }
         Kind::Hdmi => hdmi_block(out, state, assets, index, b.size, r),
@@ -921,6 +1286,276 @@ fn crypto_block(out: &mut Scene, state: &State, assets: &Assets, size: Size, r: 
         }
     }
 }
+fn vn_status<T>(
+    snapshot: &crate::widgets_vn::data::Snapshot<T>,
+    ttl: std::time::Duration,
+    max_age: std::time::Duration,
+) -> (&'static str, Color) {
+    use crate::widgets_vn::data::Freshness;
+    match snapshot.freshness(now_unix(), ttl, max_age) {
+        Freshness::Fresh => ("LIVE", c(GREEN, 1.)),
+        Freshness::Stale => ("CACHE", c(0xffd27d, 1.)),
+        Freshness::Loading => ("LOADING", c(0xffffff, 0.72)),
+        Freshness::Error => ("OFFLINE", c(RED, 1.)),
+    }
+}
+
+fn now_unix() -> u64 {
+    time::OffsetDateTime::now_utc().unix_timestamp().max(0) as u64
+}
+
+fn market_status(state: &State) -> (&'static str, Color) {
+    use crate::widgets_vn::data::{Freshness, *};
+    let now = now_unix();
+    let statuses = [
+        state.vn_data.gold.freshness(now, GOLD_TTL, MAX_GOLD_AGE),
+        state.vn_data.fuel.freshness(now, FUEL_TTL, MAX_FUEL_AGE),
+        state.vn_data.fx.freshness(now, FX_TTL, MAX_FX_AGE),
+        state
+            .vn_data
+            .stocks
+            .freshness(now, stock_ttl(now), MAX_STOCKS_AGE),
+    ];
+    if statuses.contains(&Freshness::Error) {
+        ("OFFLINE", c(RED, 1.))
+    } else if statuses.contains(&Freshness::Stale) {
+        ("CACHE", c(0xffd27d, 1.))
+    } else if statuses.contains(&Freshness::Loading) {
+        ("LOADING", c(0xffffff, 0.72))
+    } else {
+        ("LIVE", c(GREEN, 1.))
+    }
+}
+
+fn format_vnd(value: f64) -> String {
+    let raw = format!("{:.0}", value);
+    let mut grouped = String::new();
+    for (index, ch) in raw.chars().enumerate() {
+        if index > 0 && (raw.len() - index) % 3 == 0 {
+            grouped.push(',');
+        }
+        grouped.push(ch);
+    }
+    grouped
+}
+
+fn vn_line(state: &State, label: &str) -> Option<String> {
+    use crate::widgets_vn::data::{
+        FUEL_TTL, FX_TTL, GOLD_TTL, MAX_FUEL_AGE, MAX_FX_AGE, MAX_GOLD_AGE, MAX_STOCKS_AGE,
+        stock_ttl,
+    };
+    let data = &state.vn_data;
+    let now = now_unix();
+    match label {
+        "GOLD" => {
+            if data.gold.freshness(now, GOLD_TTL, MAX_GOLD_AGE)
+                == crate::widgets_vn::data::Freshness::Error
+            {
+                return None;
+            }
+            data.gold.cached.as_ref()?.value.first().and_then(|price| {
+                price
+                    .sell_vnd
+                    .or(price.buy_vnd)
+                    .map(|value| format!("{} ₫", format_vnd(value)))
+            })
+        }
+        "FUEL" => {
+            if data.fuel.freshness(now, FUEL_TTL, MAX_FUEL_AGE)
+                == crate::widgets_vn::data::Freshness::Error
+            {
+                return None;
+            }
+            data.fuel.cached.as_ref()?.value.first().map(|price| {
+                if let Some(region2) = price.region2_price_vnd {
+                    format!(
+                        "V1 {} · V2 {} ₫/L",
+                        format_vnd(price.price_vnd),
+                        format_vnd(region2)
+                    )
+                } else {
+                    format!("{} ₫/L", format_vnd(price.price_vnd))
+                }
+            })
+        }
+        "USD" => {
+            if data.fx.freshness(now, FX_TTL, MAX_FX_AGE)
+                == crate::widgets_vn::data::Freshness::Error
+            {
+                return None;
+            }
+            data.fx
+                .cached
+                .as_ref()?
+                .value
+                .iter()
+                .find(|rate| rate.code == "USD")
+                .and_then(|rate| rate.sell.or(rate.transfer).or(rate.buy))
+                .map(|value| format!("{} ₫", format_vnd(value)))
+        }
+        "STOCKS" => {
+            if data.stocks.freshness(now, stock_ttl(now), MAX_STOCKS_AGE)
+                == crate::widgets_vn::data::Freshness::Error
+            {
+                return None;
+            }
+            data.stocks.cached.as_ref()?.value.first().map(|quote| {
+                format!(
+                    "{}  {}  {:+.2}%",
+                    quote.symbol,
+                    format_vnd(quote.price),
+                    quote.change_pct
+                )
+            })
+        }
+        _ => None,
+    }
+}
+
+fn vietnam_block(out: &mut Scene, state: &State, assets: &Assets, size: Size, r: Rect) {
+    out.glass(r, RADIUS);
+    out.text(
+        "VN MARKET",
+        Rect::new(r.x + 22., r.y + 18., r.w - 44., 32.),
+        ts(assets, 20., 700),
+        WHITE,
+        false,
+    );
+    let (label, color) = market_status(state);
+    out.text(
+        label,
+        Rect::new(r.x + r.w - 118., r.y + 20., 96., 28.),
+        ts(assets, 16., 600).right(),
+        color,
+        false,
+    );
+    let keys: &[&str] = match size {
+        Size::S => &["GOLD", "USD"],
+        _ => &["GOLD", "FUEL", "USD", "STOCKS"],
+    };
+    let line_height = if size == Size::S { 48. } else { 51. };
+    for (index, key) in keys.iter().enumerate() {
+        let y = r.y + 64. + index as f32 * line_height;
+        out.text(
+            *key,
+            Rect::new(r.x + 22., y, 76., 30.),
+            ts(assets, 17., 600),
+            c(0xffffff, 0.62),
+            false,
+        );
+        let value = vn_line(state, key).unwrap_or_else(|| {
+            if state.vn_data.gold.loading {
+                "Loading".into()
+            } else {
+                "Unavailable".into()
+            }
+        });
+        out.text(
+            crate::view::tvos_settings_view::ellipsis_for_smart(
+                assets,
+                &value,
+                ts(assets, 19., 500),
+                r.w - 120.,
+            ),
+            Rect::new(r.x + 102., y, r.w - 124., 30.),
+            ts(assets, 19., 500),
+            WHITE,
+            false,
+        );
+    }
+}
+
+fn news_block(out: &mut Scene, state: &State, assets: &Assets, size: Size, r: Rect) {
+    out.glass(r, RADIUS);
+    out.text(
+        "NEWS",
+        Rect::new(r.x + 22., r.y + 18., r.w - 44., 32.),
+        ts(assets, 20., 700),
+        WHITE,
+        false,
+    );
+    let feed = state
+        .preferences
+        .widgets
+        .rss_feeds
+        .iter()
+        .filter(|feed| feed.enabled)
+        .find_map(|feed| state.vn_data.feeds.get(&feed.id).map(|data| (feed, data)));
+    let Some((_, snapshot)) = feed else {
+        out.text(
+            "No news sources enabled",
+            Rect::new(r.x + 22., r.y + 72., r.w - 44., 34.),
+            ts(assets, 19., 500),
+            c(0xffffff, 0.72),
+            false,
+        );
+        return;
+    };
+    let (status, color) = vn_status(
+        snapshot,
+        std::time::Duration::from_secs(20 * 60),
+        std::time::Duration::from_secs(48 * 60 * 60),
+    );
+    out.text(
+        status,
+        Rect::new(r.x + r.w - 118., r.y + 20., 96., 28.),
+        ts(assets, 16., 600).right(),
+        color,
+        false,
+    );
+    if snapshot.freshness(
+        now_unix(),
+        std::time::Duration::from_secs(20 * 60),
+        std::time::Duration::from_secs(48 * 60 * 60),
+    ) == crate::widgets_vn::data::Freshness::Error
+    {
+        out.text(
+            snapshot.error.as_deref().unwrap_or("News unavailable"),
+            Rect::new(r.x + 22., r.y + 72., r.w - 44., 34.),
+            ts(assets, 19., 500),
+            c(0xffffff, 0.72),
+            false,
+        );
+        return;
+    }
+    let Some(cached) = snapshot.cached.as_ref() else {
+        out.text(
+            if snapshot.error.is_some() {
+                "News unavailable"
+            } else {
+                "Loading news"
+            },
+            Rect::new(r.x + 22., r.y + 72., r.w - 44., 34.),
+            ts(assets, 19., 500),
+            c(0xffffff, 0.72),
+            false,
+        );
+        return;
+    };
+    let count = if size == Size::S {
+        1
+    } else if size == Size::M {
+        3
+    } else {
+        5
+    };
+    for (index, item) in cached.value.iter().take(count).enumerate() {
+        let y = r.y + 64. + index as f32 * 46.;
+        out.text(
+            crate::view::tvos_settings_view::ellipsis_for_smart(
+                assets,
+                &item.title,
+                ts(assets, 18., 500),
+                r.w - 44.,
+            ),
+            Rect::new(r.x + 22., y, r.w - 44., 38.),
+            ts(assets, 18., 500),
+            WHITE,
+            false,
+        );
+    }
+}
+
 /// Coin row of the M and L widgets: disc, symbol (and name), price and change.
 fn coin_row(out: &mut Scene, state: &State, assets: &Assets, symbol: &str, r: Rect, full: bool) {
     let d = if full { 40. } else { 32. };
@@ -1385,6 +2020,28 @@ fn text_item(state: &State, kind: Kind) -> (Option<String>, Option<String>, Vec<
                 ),
             }
         }
+        Kind::Vietnam => {
+            let gold = vn_line(state, "GOLD").unwrap_or_else(|| "Loading market data".into());
+            let usd = vn_line(state, "USD");
+            let mut line = format!("Gold {gold}");
+            if let Some(usd) = usd {
+                line.push_str(&format!(" · USD {usd}"));
+            }
+            (None, None, vec![(line, WHITE)])
+        }
+        Kind::News => {
+            let title = state
+                .preferences
+                .widgets
+                .rss_feeds
+                .iter()
+                .filter(|feed| feed.enabled)
+                .find_map(|feed| state.vn_data.feeds.get(&feed.id))
+                .and_then(|snapshot| snapshot.cached.as_ref())
+                .and_then(|cached| cached.value.first())
+                .map_or_else(|| "Loading news".to_owned(), |item| item.title.clone());
+            (None, None, vec![(title, WHITE)])
+        }
         Kind::Smart => {
             let lights = state
                 .ha_entities
@@ -1610,6 +2267,8 @@ pub(super) fn detail(out: &mut Scene, state: &State, assets: &Assets) {
     match d {
         Detail::Weather { tab } => weather_detail(out, state, assets, tab),
         Detail::Crypto { coin } => crypto_detail(out, state, assets, coin),
+        Detail::Vietnam => vietnam_detail(out, state, assets),
+        Detail::News { feed } => news_detail(out, state, assets, feed),
     }
     if let Some(opened) = state.widget_detail_started
         && !state.preferences.reduced_motion
@@ -1618,6 +2277,247 @@ pub(super) fn detail(out: &mut Scene, state: &State, assets: &Assets) {
         motion::transform_group(&mut out.draw[start..], 0., 16. * (1. - t), t);
     }
 }
+
+fn vietnam_detail(out: &mut Scene, state: &State, assets: &Assets) {
+    let panel = Rect::new(48., 48., 1824., 984.);
+    out.shadow(panel, 40., 80., 30., 0.5);
+    out.glass(panel, 40.);
+    close(out, state, assets, 1744., 96.);
+    out.text(
+        "Vietnam market",
+        Rect::new(112., 100., 900., 64.),
+        td(assets, 46.),
+        WHITE,
+        false,
+    );
+    use crate::widgets_vn::data::{
+        FUEL_TTL, FX_TTL, GOLD_TTL, MAX_FUEL_AGE, MAX_FX_AGE, MAX_GOLD_AGE, MAX_STOCKS_AGE,
+        stock_ttl,
+    };
+    vn_detail_row(
+        out,
+        state,
+        assets,
+        "Gold",
+        "GOLD",
+        &state.vn_data.gold,
+        GOLD_TTL,
+        MAX_GOLD_AGE,
+        0,
+    );
+    vn_detail_row(
+        out,
+        state,
+        assets,
+        "Fuel",
+        "FUEL",
+        &state.vn_data.fuel,
+        FUEL_TTL,
+        MAX_FUEL_AGE,
+        1,
+    );
+    vn_detail_row(
+        out,
+        state,
+        assets,
+        "Exchange rates",
+        "USD",
+        &state.vn_data.fx,
+        FX_TTL,
+        MAX_FX_AGE,
+        2,
+    );
+    vn_detail_row(
+        out,
+        state,
+        assets,
+        "Stocks",
+        "STOCKS",
+        &state.vn_data.stocks,
+        stock_ttl(now_unix()),
+        MAX_STOCKS_AGE,
+        3,
+    );
+}
+
+fn vn_detail_row<T>(
+    out: &mut Scene,
+    state: &State,
+    assets: &Assets,
+    title: &str,
+    key: &str,
+    snapshot: &crate::widgets_vn::data::Snapshot<T>,
+    ttl: std::time::Duration,
+    max_age: std::time::Duration,
+    index: usize,
+) {
+    let y = 220. + index as f32 * 170.;
+    let (status, color) = vn_status(snapshot, ttl, max_age);
+    out.text(
+        title,
+        Rect::new(112., y, 520., 46.),
+        ts(assets, 28., 600),
+        WHITE,
+        false,
+    );
+    out.text(
+        status,
+        Rect::new(1480., y + 4., 220., 36.),
+        ts(assets, 20., 600).right(),
+        color,
+        false,
+    );
+    let value = vn_line(state, key).unwrap_or_else(|| {
+        snapshot
+            .error
+            .as_deref()
+            .unwrap_or(if snapshot.loading {
+                "Loading"
+            } else {
+                "No data available"
+            })
+            .to_owned()
+    });
+    out.text(
+        crate::view::tvos_settings_view::ellipsis_for_smart(
+            assets,
+            &value,
+            ts(assets, 24., 500),
+            1500.,
+        ),
+        Rect::new(112., y + 56., 1500., 40.),
+        ts(assets, 24., 500),
+        c(0xffffff, 0.82),
+        false,
+    );
+}
+
+fn news_detail(out: &mut Scene, state: &State, assets: &Assets, feed_index: usize) {
+    let panel = Rect::new(48., 48., 1824., 984.);
+    out.shadow(panel, 40., 80., 30., 0.5);
+    out.glass(panel, 40.);
+    close(out, state, assets, 1744., 96.);
+    let feeds: Vec<_> = state
+        .preferences
+        .widgets
+        .rss_feeds
+        .iter()
+        .filter(|feed| feed.enabled)
+        .collect();
+    let Some(feed) = feeds.get(feed_index.min(feeds.len().saturating_sub(1))) else {
+        out.text(
+            "No news sources enabled",
+            Rect::new(112., 220., 1500., 50.),
+            ts(assets, 28., 500),
+            WHITE,
+            false,
+        );
+        return;
+    };
+    if feeds.len() > 1 {
+        let labels: Vec<String> = feeds
+            .iter()
+            .map(|feed| {
+                let group = match feed.group {
+                    crate::widgets_vn::rss::FeedGroup::News => "News",
+                    crate::widgets_vn::rss::FeedGroup::Football => "Football",
+                };
+                format!("{group} · {}", feed.title)
+            })
+            .collect();
+        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+        tabs(
+            out,
+            state,
+            assets,
+            &labels,
+            feed_index.min(feeds.len() - 1),
+            112.,
+            176.,
+        );
+    } else {
+        out.text(
+            &feed.title,
+            Rect::new(112., 176., 1300., 48.),
+            ts(assets, 27., 600),
+            WHITE,
+            false,
+        );
+    }
+    let Some(snapshot) = state.vn_data.feeds.get(&feed.id) else {
+        out.text(
+            "Loading news",
+            Rect::new(112., 286., 1500., 44.),
+            ts(assets, 24., 500),
+            c(0xffffff, 0.72),
+            false,
+        );
+        return;
+    };
+    let (status, color) = vn_status(
+        snapshot,
+        std::time::Duration::from_secs(20 * 60),
+        std::time::Duration::from_secs(48 * 60 * 60),
+    );
+    out.text(
+        status,
+        Rect::new(1480., 182., 220., 36.),
+        ts(assets, 20., 600).right(),
+        color,
+        false,
+    );
+    if snapshot.freshness(
+        now_unix(),
+        std::time::Duration::from_secs(20 * 60),
+        std::time::Duration::from_secs(48 * 60 * 60),
+    ) == crate::widgets_vn::data::Freshness::Error
+    {
+        out.text(
+            snapshot.error.as_deref().unwrap_or("News unavailable"),
+            Rect::new(112., 286., 1500., 44.),
+            ts(assets, 24., 500),
+            c(0xffffff, 0.72),
+            false,
+        );
+        return;
+    }
+    let Some(cached) = snapshot.cached.as_ref() else {
+        out.text(
+            snapshot.error.as_deref().unwrap_or(if snapshot.loading {
+                "Loading news"
+            } else {
+                "News unavailable"
+            }),
+            Rect::new(112., 286., 1500., 44.),
+            ts(assets, 24., 500),
+            c(0xffffff, 0.72),
+            false,
+        );
+        return;
+    };
+    for (index, item) in cached.value.iter().take(12).enumerate() {
+        let y = 270. + index as f32 * 60.;
+        let thumbnail = Rect::new(112., y, 92., 52.);
+        if let Some(path) = item.cached_thumbnail.as_ref() {
+            out.image(path.clone(), thumbnail, 8., false);
+        } else {
+            out.shape(thumbnail, 8., c(0xffffff, 0.06));
+        }
+        out.text(
+            crate::view::tvos_settings_view::ellipsis_for_smart(
+                assets,
+                &item.title,
+                ts(assets, 22., 500),
+                1450.,
+            ),
+            Rect::new(232., y + 6., 1450., 38.),
+            ts(assets, 22., 500),
+            WHITE,
+            false,
+        );
+    }
+}
+
 /// One filled element per screen: focus fills with the accent, the chosen
 /// item without focus keeps only an accent outline (like `view::sub_tab`).
 /// Returns the ink level: 1 on the fill, 0 on the outline.

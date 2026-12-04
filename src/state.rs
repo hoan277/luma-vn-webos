@@ -104,10 +104,15 @@ pub enum Target {
     Screensaver,
     UiResolutionOpen,
     UiResolutionPick(usize),
+    InterfaceScale,
+    HomeMode,
+    WallpaperRotation,
     HeadingFontPick(usize),
     TextFontPick(usize),
     VideoPick(usize),
     VideoNext,
+    HomePage(usize),
+    TodayCard,
     /// Home caption of the current wallpaper video; Left/Right switch clips.
     VideoTitle,
     /// Home stack card: (stack row, card index).
@@ -178,6 +183,9 @@ pub enum Target {
     WidgetClose,
     WidgetRow(usize),
     WidgetSize(usize),
+    NetworkStatus,
+    NetworkStatusRefresh,
+    NetworkStatusClose,
     WeatherToggle,
     WeatherLocation,
     WeatherTemperature,
@@ -348,6 +356,8 @@ pub enum Direction {
 #[derive(Debug, PartialEq)]
 pub enum Effect {
     Save,
+    RssLink(Option<String>),
+    RssCancel,
     /// Read the app inventory again, keeping decoded icons of unchanged apps.
     Refresh,
     /// Refresh apps: read the inventory and every app icon again.
@@ -510,6 +520,7 @@ pub struct State {
     pub library_closing: Option<(Box<crate::library::Library>, Instant)>,
     pub page: Page,
     pub focus: Target,
+    pub home_page_transition: Option<Instant>,
     pub inventory: Inventory,
     pub preferences: Preferences,
     pub accent_transition: Option<(u32, u32, Instant)>,
@@ -604,6 +615,7 @@ pub struct State {
     pub video_selected_count_cache: Cell<usize>,
     pub photo_background_backup: String,
     pub previous_background: Option<(String, Instant)>,
+    pub wallpaper_rotation_at: Instant,
     pub panel_started: Option<Instant>,
     pub weather: weather::Weather,
     pub rude_weather: weather_phrases::Engine,
@@ -639,6 +651,13 @@ pub struct State {
     pub ha_dashboard_url: String,
     pub ha_dashboard_code: String,
     pub widget_data: crate::widgets::Data,
+    pub vn_data: crate::widgets_vn::data::Data,
+    pub vn_refresh_requested: bool,
+    pub network_status_open: bool,
+    pub rss_add_pending: bool,
+    pub rss_qr: Vec<Vec<bool>>,
+    pub rss_qr_status: String,
+    pub rss_qr_feed: Option<String>,
     /// Full-screen page opened from a widget.
     pub widget_detail: Option<crate::widgets::Detail>,
     pub widget_detail_started: Option<Instant>,
@@ -653,6 +672,7 @@ pub struct State {
 impl State {
     pub fn new(mut preferences: Preferences) -> Self {
         preferences.accent.normalized();
+        preferences.widgets.normalize();
         if preferences.smart_home.selection_version < 1 {
             // 2.2.113 treated an empty selection as "every entity"; start over
             // from the recommended set instead of a hundred maintenance switches.
@@ -681,6 +701,7 @@ impl State {
         Self {
             page: Page::Home,
             focus: Target::Nav(0),
+            home_page_transition: None,
             inventory: Inventory::default(),
             preferences,
             accent_transition: None,
@@ -792,6 +813,7 @@ impl State {
             video_selected_count_cache: Cell::new(video_selected_count_cache),
             photo_background_backup: photo_backup,
             previous_background: None,
+            wallpaper_rotation_at: Instant::now(),
             panel_started: None,
             weather: weather::Weather::default(),
             rude_weather: weather_phrases::Engine::default(),
@@ -822,6 +844,13 @@ impl State {
             ha_dashboard_url: String::new(),
             ha_dashboard_code: String::new(),
             widget_data: Default::default(),
+            vn_data: Default::default(),
+            vn_refresh_requested: false,
+            network_status_open: false,
+            rss_add_pending: false,
+            rss_qr: Vec::new(),
+            rss_qr_status: "Open the phone link to add a feed".into(),
+            rss_qr_feed: None,
             widget_detail: None,
             widget_detail_started: None,
             widget_edit: None,
@@ -1171,6 +1200,12 @@ impl State {
     }
     pub fn tick(&mut self) {
         self.screensaver_tick();
+        if let Some(at) = self.home_page_transition {
+            self.dirty = true;
+            if self.preferences.reduced_motion || at.elapsed() >= Duration::from_millis(260) {
+                self.home_page_transition = None;
+            }
+        }
         if self.ambient_animating() || self.quick_animating() {
             self.dirty = true;
         }
@@ -1378,6 +1413,64 @@ impl State {
         self.open(self.settings_nav_index());
     }
 
+    pub fn change_home_page(&mut self, page: usize) -> Vec<Effect> {
+        if self.page != Page::Home
+            || page > 1
+            || page == self.preferences.home_page as usize
+            || self.home_page_transition.is_some()
+        {
+            return vec![];
+        }
+        self.preferences.home_page = page as u8;
+        self.home_page_transition = Some(Instant::now());
+        self.focus = Target::HomePage(page);
+        self.dirty = true;
+        vec![Effect::Save]
+    }
+
+    pub fn rotate_wallpaper_if_due(&mut self) -> bool {
+        let minutes = self.preferences.wallpaper_rotation_minutes;
+        if minutes == 0
+            || self.preferences.background == "video"
+            || self.wallpaper_rotation_at.elapsed() < Duration::from_secs(u64::from(minutes) * 60)
+        {
+            return false;
+        }
+        let index = crate::model::BACKGROUNDS
+            .iter()
+            .position(|(id, _)| *id == self.preferences.background)
+            .unwrap_or(0);
+        let next = crate::model::BACKGROUNDS[(index + 1) % crate::model::BACKGROUNDS.len()].0;
+        self.previous_background = Some((self.preferences.background.clone(), Instant::now()));
+        self.preferences.background = next.into();
+        self.photo_background_backup = next.into();
+        self.wallpaper_rotation_at = Instant::now();
+        self.dirty = true;
+        true
+    }
+
+    fn cycle_home_mode(&mut self, delta: i8) {
+        let current = crate::model::HomeMode::ALL
+            .iter()
+            .position(|mode| *mode == self.preferences.home_mode)
+            .unwrap_or(0);
+        let next = (current as i8 + delta).rem_euclid(crate::model::HomeMode::ALL.len() as i8);
+        self.preferences.home_mode = crate::model::HomeMode::ALL[next as usize];
+        self.dirty = true;
+    }
+
+    fn cycle_interface_scale(&mut self, delta: i8) {
+        let current = self.preferences.interface_scale_pct;
+        self.preferences.interface_scale_pct = if delta >= 0 {
+            if current >= 100 { 85 } else { current + 5 }
+        } else if current <= 85 {
+            100
+        } else {
+            current - 5
+        };
+        self.dirty = true;
+    }
+
     pub fn page_entrance_duration(&self) -> f32 {
         if self.first_home && self.page == Page::Home {
             motion::FIRST_HOME_END
@@ -1424,6 +1517,7 @@ impl State {
             || self.previous_panel_layer.is_some()
             || self.previous_sidebar_layer.is_some()
             || self.previous_overlay_layer.is_some()
+            || self.home_page_transition.is_some()
             || (self.scroll - self.scroll_goal).abs() > 0.35
             || (self.home_scroll - self.home_scroll_goal).abs() > 0.35
             || (self.stack_scroll.1 - self.stack_scroll.2).abs() > 0.35
@@ -2175,6 +2269,36 @@ impl State {
                 return vec![];
             }
         }
+        if self.page == Page::Home
+            && let Target::HomePage(current) = &self.focus
+            && matches!(direction, Direction::Left | Direction::Right)
+        {
+            let next = if matches!(direction, Direction::Left) {
+                (*current).saturating_sub(1)
+            } else {
+                (*current + 1).min(1)
+            };
+            return self.change_home_page(next);
+        }
+        match (&self.focus, direction) {
+            (Target::InterfaceScale, Direction::Left) => {
+                self.cycle_interface_scale(-1);
+                return vec![Effect::Save];
+            }
+            (Target::InterfaceScale, Direction::Right) => {
+                self.cycle_interface_scale(1);
+                return vec![Effect::Save];
+            }
+            (Target::HomeMode, Direction::Left) => {
+                self.cycle_home_mode(-1);
+                return vec![Effect::Save];
+            }
+            (Target::HomeMode, Direction::Right) => {
+                self.cycle_home_mode(1);
+                return vec![Effect::Save];
+            }
+            _ => {}
+        }
         self.pointer = false;
         self.dirty = true;
         if let Some(effects) = self.quick_direction(direction) {
@@ -2866,6 +2990,8 @@ impl State {
                         | Target::UiSounds
                         | Target::Screensaver
                         | Target::UiResolutionOpen
+                        | Target::InterfaceScale
+                        | Target::HomeMode
                 ) && self.section == APPEARANCE_SECTION
                     && self.settings_level == SettingsLevel::Section
                 {
@@ -2885,6 +3011,11 @@ impl State {
                         (Target::UiSounds, Direction::Up) => Target::PhraseSubtitleSize,
                         (Target::UiSounds, Direction::Down) => Target::Screensaver,
                         (Target::Screensaver, Direction::Up) => Target::UiSounds,
+                        (Target::Screensaver, Direction::Down) => Target::InterfaceScale,
+                        (Target::InterfaceScale, Direction::Up) => Target::Screensaver,
+                        (Target::InterfaceScale, Direction::Down) => Target::HomeMode,
+                        (Target::HomeMode, Direction::Up) => Target::InterfaceScale,
+                        (Target::HomeMode, Direction::Down) => Target::SettingsBack,
                         (Target::UiResolutionOpen, Direction::Up) => Target::AccentOption(2),
                         (Target::UiResolutionOpen, Direction::Down) => Target::HeadingFontOpen,
                         (_, Direction::Left) => Target::SettingsBack,
@@ -3343,10 +3474,11 @@ impl State {
                 self.dirty = true;
                 return;
             }
+            let limit: usize = if self.rss_add_pending { 2048 } else { 120 };
             self.query.extend(
                 text.chars()
                     .filter(|c| !c.is_control())
-                    .take(120usize.saturating_sub(self.query.chars().count())),
+                    .take(limit.saturating_sub(self.query.chars().count())),
             );
             self.scroll = 0.;
             self.dirty = true;
@@ -3399,6 +3531,15 @@ impl State {
     }
 
     fn commit_text_input(&mut self) -> Vec<Effect> {
+        if self.rss_add_pending && self.keyboard_field == TextField::Apps {
+            self.rss_add_pending = false;
+            let raw_url = std::mem::take(&mut self.query);
+            let effects = self.add_rss_feed_url(&raw_url);
+            if effects.contains(&Effect::Save) {
+                self.focus = Target::WidgetRow(self.preferences.widgets.rss_feeds.len() - 1);
+            }
+            return effects;
+        }
         if self.keyboard_field == TextField::Library {
             self.library_commit_search();
             return vec![];
@@ -3524,6 +3665,16 @@ impl State {
                 TextField::Location => Target::WeatherQuery,
                 TextField::Name => Target::GreetingName,
                 TextField::InputName => Target::InputRename,
+                TextField::Apps if self.rss_add_pending => {
+                    let custom_count = self
+                        .preferences
+                        .widgets
+                        .rss_feeds
+                        .iter()
+                        .filter(|feed| feed.id.starts_with("custom-rss-"))
+                        .count();
+                    Target::WidgetRow(self.preferences.widgets.rss_feeds.len() + custom_count)
+                }
                 TextField::Apps => Target::Search,
                 TextField::Library => Target::LibSearch,
             };
@@ -3555,6 +3706,16 @@ impl State {
             TextField::Location => Target::WeatherSearch,
             TextField::Name => Target::GreetingName,
             TextField::InputName => Target::InputRename,
+            TextField::Apps if self.rss_add_pending => {
+                let custom_count = self
+                    .preferences
+                    .widgets
+                    .rss_feeds
+                    .iter()
+                    .filter(|feed| feed.id.starts_with("custom-rss-"))
+                    .count();
+                Target::WidgetRow(self.preferences.widgets.rss_feeds.len() + custom_count)
+            }
             TextField::Apps => Target::Search,
             TextField::Library => Target::LibSearch,
         }
@@ -3678,6 +3839,26 @@ impl State {
             return effects;
         }
         match self.focus.clone() {
+            Target::HomePage(index) => return self.change_home_page(index),
+            Target::InterfaceScale => {
+                self.cycle_interface_scale(1);
+                return vec![Effect::Save];
+            }
+            Target::HomeMode => {
+                self.cycle_home_mode(1);
+                return vec![Effect::Save];
+            }
+            Target::WallpaperRotation => {
+                self.preferences.wallpaper_rotation_minutes =
+                    match self.preferences.wallpaper_rotation_minutes {
+                        0 => 15,
+                        15 => 30,
+                        30 => 60,
+                        _ => 0,
+                    };
+                self.wallpaper_rotation_at = Instant::now();
+                return vec![Effect::Save];
+            }
             Target::UiResolutionOpen => {
                 let index = crate::model::UiResolution::ALL
                     .iter()

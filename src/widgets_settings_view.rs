@@ -83,7 +83,7 @@ pub(super) fn preview(
     let (name, detail): (String, String) = match page {
         None | Some(P::Root) => (
             "Widgets".into(),
-            "Weather, crypto, HDMI and Smart Home on Home".into(),
+            "Weather, market, news, crypto and Smart Home on Home".into(),
         ),
         Some(P::Add) => {
             let (kind, size) = state.widget_add;
@@ -114,6 +114,22 @@ pub(super) fn preview(
             "Smart Home".into(),
             "Camera and devices from Home Assistant".into(),
         ),
+        Some(P::VnMarket) => (
+            "Vietnam market".into(),
+            format!("Watchlist · {}", prefs.vn_watchlist.join(", ")),
+        ),
+        Some(P::NewsSources) => (
+            "RSS news".into(),
+            "Manage feed presets, add an HTTPS URL or scan a phone QR".into(),
+        ),
+        Some(P::NewsQr) => (
+            if state.rss_qr_feed.is_some() {
+                "Edit RSS feed".into()
+            } else {
+                "Add RSS feed".into()
+            },
+            state.rss_qr_status.clone(),
+        ),
         Some(_) => (
             "Crypto".into(),
             format!("{} · {}", prefs.exchange.title(), prefs.quote),
@@ -141,6 +157,21 @@ pub(super) fn preview(
             Vec::new(),
         ),
         Some(P::SmartSensor) => (Vec::new(), vec![Kind::Smart]),
+        Some(P::VnMarket) => (
+            vec![Block {
+                kind: Kind::Vietnam,
+                size: Size::M,
+            }],
+            Vec::new(),
+        ),
+        Some(P::NewsSources) => (
+            vec![Block {
+                kind: Kind::News,
+                size: Size::M,
+            }],
+            Vec::new(),
+        ),
+        Some(P::NewsQr) => (Vec::new(), Vec::new()),
         Some(_) => (
             vec![Block {
                 kind: Kind::Crypto,
@@ -160,7 +191,16 @@ pub(super) fn preview(
         TOP + S32
     };
     let area = Rect::new(LEFT + S32, top, LEFT_W - 2. * S32, title_y - S24 - top);
-    if blocks.is_empty() && line.is_empty() {
+    if page == Some(SettingsPage::NewsQr) {
+        let size = area.w.min(area.h).min(280.);
+        let qr = Rect::new(
+            area.x + (area.w - size) / 2.,
+            area.y + (area.h - size) / 2.,
+            size,
+            size,
+        );
+        crate::phone_link::draw_qr(out, &state.rss_qr, qr);
+    } else if blocks.is_empty() && line.is_empty() {
         out.text(
             "No widgets on Home",
             Rect::new(area.x, area.y + area.h / 2. - 22., area.w, 44.),

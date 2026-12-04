@@ -149,7 +149,7 @@ fn shelves_pack_rows_and_say_when_full() {
 #[test]
 fn a_real_glyph_has_ink_and_a_counter() {
     // Only where the native assets were generated.
-    let Ok(bytes) = std::fs::read(".build/assets/font-400.ttf") else {
+    let Ok(bytes) = std::fs::read(".build/assets/font.ttf") else {
         return;
     };
     let font = crate::font::Font::from_bytes(bytes).unwrap();

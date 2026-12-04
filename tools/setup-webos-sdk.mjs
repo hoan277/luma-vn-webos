@@ -34,7 +34,7 @@ try {
   const extracted = spawnSync(
     'tar',
     [url.endsWith('.bz2') ? '-xjf' : '-xzf', archive, '-C', parent],
-    { stdio: 'inherit', timeout: 120000 },
+    { stdio: 'inherit', timeout: 600000 },
   );
   if (extracted.error) throw extracted.error;
   if (extracted.status !== 0) throw new Error('webOS SDK extraction failed.');

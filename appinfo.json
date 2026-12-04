@@ -5,7 +5,7 @@
   "type": "native",
   "main": "luma",
   "title": "Luma VN",
-  "icon": "app-icon.png",
+  "icon": "app-icon.svg",
   "largeIcon": "app-icon-large.png",
   "appDescription": "A remote-first native webOS launcher for Vietnam with RSS News & Football, Gold/Fuel/Stocks/FX, Lunar Calendar, and Today Card.",
   "resolution": "1920x1080",
@@ -19,6 +19,6 @@
   ],
   "handlesRelaunch": false,
   "iconColor": "#25272d",
-  "splashBackground": "splash.png",
+  "splashBackground": "app-icon.svg",
   "bgColor": "#000000"
 }

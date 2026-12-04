@@ -3,7 +3,9 @@
 use crate::{
     model::Input,
     smart_home::Entity,
-    state::{Control, Direction, Effect, Page, SettingsLevel, State, Target, WEATHER_SECTION},
+    state::{
+        Control, Direction, Effect, Page, SettingsLevel, State, Target, TextField, WEATHER_SECTION,
+    },
     widgets::{
         Block, COINS, Detail, Edit, Exchange, Grab, Kind, Period, QUOTES, REFRESH_CHOICES,
         SettingsPage, Size, TEXT_MAX, ZONE_COLUMNS,
@@ -200,6 +202,81 @@ impl State {
         self.dirty = true;
         vec![Effect::Save]
     }
+    pub fn add_rss_feed_url(&mut self, raw_url: &str) -> Vec<Effect> {
+        let url = raw_url.trim();
+        let title = url::Url::parse(url)
+            .ok()
+            .and_then(|parsed| parsed.host_str().map(str::to_owned))
+            .unwrap_or_default();
+        self.save_rss_feed(None, &title, url)
+    }
+
+    pub fn save_rss_feed(
+        &mut self,
+        feed_id: Option<&str>,
+        raw_title: &str,
+        raw_url: &str,
+    ) -> Vec<Effect> {
+        let title = raw_title.trim();
+        let url = raw_url.trim();
+        let parsed = match url::Url::parse(url) {
+            Ok(parsed)
+                if parsed.scheme() == "https"
+                    && parsed.host_str().is_some()
+                    && parsed.username().is_empty()
+                    && parsed.password().is_none()
+                    && url.len() <= 2048
+                    && !title.is_empty()
+                    && title.chars().count() <= 80
+                    && !title.chars().any(char::is_control) =>
+            {
+                parsed
+            }
+            _ => {
+                self.notify("Enter a feed title and a valid HTTPS URL");
+                return vec![];
+            }
+        };
+        let feeds = &mut self.preferences.widgets.rss_feeds;
+        if feeds
+            .iter()
+            .any(|feed| Some(feed.id.as_str()) != feed_id && feed.url.eq_ignore_ascii_case(url))
+        {
+            self.notify("This RSS feed is already configured");
+            return vec![];
+        }
+        if let Some(feed_id) = feed_id {
+            let Some(feed) = feeds.iter_mut().find(|feed| feed.id == feed_id) else {
+                self.notify("RSS feed no longer exists");
+                return vec![];
+            };
+            feed.title = title.to_owned();
+            feed.url = parsed.to_string();
+            self.vn_data.feeds.remove(feed_id);
+            self.vn_refresh_requested = true;
+            self.notify("RSS feed updated");
+            return self.widget_save();
+        }
+        if feeds.len() >= 8 {
+            self.notify("The maximum of eight RSS feeds is already configured");
+            return vec![];
+        }
+        let id = loop {
+            let candidate = format!("custom-rss-{}", &crate::phone_link::random_hex()[..16]);
+            if !feeds.iter().any(|feed| feed.id == candidate) {
+                break candidate;
+            }
+        };
+        feeds.push(crate::widgets_vn::rss::Feed {
+            id,
+            title: title.to_owned(),
+            url: parsed.to_string(),
+            enabled: true,
+            group: crate::widgets_vn::rss::FeedGroup::News,
+        });
+        self.notify("RSS feed added");
+        self.widget_save()
+    }
     pub fn weather_widget_shown(&self) -> bool {
         self.preferences.show_weather && self.preferences.widgets.uses(Kind::Weather)
     }
@@ -230,6 +307,20 @@ impl State {
             SettingsLevel::Widgets(p) if self.page == Page::Settings => Some(p),
             _ => None,
         }
+    }
+    fn rss_qr_return_row(&self) -> usize {
+        let feeds = &self.preferences.widgets.rss_feeds;
+        let count = feeds.len();
+        let custom: Vec<_> = feeds
+            .iter()
+            .filter(|feed| feed.id.starts_with("custom-rss-"))
+            .collect();
+        if let Some(id) = self.rss_qr_feed.as_deref()
+            && let Some(index) = custom.iter().position(|feed| feed.id == id)
+        {
+            return count * 2 + index;
+        }
+        count * 2 + custom.len() * 2 + 1
     }
 
     // ------------------------------------------------------------ remote
@@ -372,6 +463,7 @@ impl State {
         }
         let editing = self.widget_edit.is_some();
         Some(match self.focus.clone() {
+            Target::TodayCard => self.open_widget(Kind::Vietnam, Size::M),
             Target::Widget(i) => {
                 let b = *self.preferences.widgets.blocks.get(i)?;
                 if editing {
@@ -446,6 +538,8 @@ impl State {
                             return Some(self.widget_save());
                         }
                     }
+                    Detail::News { feed } => *feed = i,
+                    Detail::Vietnam => {}
                 }
                 vec![]
             }
@@ -457,6 +551,26 @@ impl State {
             }
             Target::WidgetClose => {
                 self.close_widget_detail();
+                vec![]
+            }
+            Target::NetworkStatus => {
+                self.network_status_open = true;
+                self.focus = Target::NetworkStatusRefresh;
+                self.dirty = true;
+                vec![]
+            }
+            Target::NetworkStatusRefresh => {
+                self.network_status_open = false;
+                self.vn_refresh_requested = true;
+                self.notify("Refreshing all enabled market and news feeds");
+                self.focus = Target::Nav(0);
+                self.dirty = true;
+                vec![]
+            }
+            Target::NetworkStatusClose => {
+                self.network_status_open = false;
+                self.focus = Target::Nav(0);
+                self.dirty = true;
                 vec![]
             }
             Target::WidgetRow(i) => {
@@ -520,6 +634,14 @@ impl State {
                 self.widget_detail = Some(Detail::Crypto { coin: 0 });
                 self.change_focus(Target::WidgetCoin(0));
             }
+            Kind::Vietnam => {
+                self.widget_detail = Some(Detail::Vietnam);
+                self.change_focus(Target::WidgetClose);
+            }
+            Kind::News => {
+                self.widget_detail = Some(Detail::News { feed: 0 });
+                self.change_focus(Target::WidgetTab(0));
+            }
             Kind::Hdmi => {
                 let id = hdmi_inputs(self).first().map(|i| i.id.clone());
                 return match id {
@@ -575,6 +697,12 @@ impl State {
     // -------------------------------------------------------------- Back
 
     pub fn widget_back(&mut self) -> Option<Vec<Effect>> {
+        if self.network_status_open {
+            self.network_status_open = false;
+            self.focus = Target::Nav(0);
+            self.dirty = true;
+            return Some(vec![]);
+        }
         if self.widget_detail.is_some() {
             self.close_widget_detail();
             return Some(vec![]);
@@ -622,6 +750,15 @@ impl State {
             P::SmartCamera => (P::Smart, 0),
             P::SmartDevices => (P::Smart, 1),
             P::SmartSensor => (P::Smart, 2),
+            P::VnMarket => (P::Root, 7),
+            P::NewsSources => (P::Root, 8),
+            P::NewsQr => {
+                self.settings_pop(
+                    SettingsLevel::Widgets(P::NewsSources),
+                    Target::WidgetRow(self.rss_qr_return_row()),
+                );
+                return Some(vec![Effect::RssCancel]);
+            }
         };
         self.settings_pop(SettingsLevel::Widgets(level), Target::WidgetRow(row));
         Some(vec![])
@@ -793,6 +930,21 @@ impl State {
                     ),
                     row("HDMI input", Some(hdmi), true, false),
                     row("Smart Home", Some(smart), true, false),
+                    row(
+                        "Vietnam market",
+                        Some(prefs.vn_watchlist.join(", ")),
+                        true,
+                        false,
+                    ),
+                    row(
+                        "RSS news",
+                        Some(format!(
+                            "{} feeds",
+                            prefs.rss_feeds.iter().filter(|feed| feed.enabled).count()
+                        )),
+                        true,
+                        false,
+                    ),
                 ]
             }
             P::Add => {
@@ -803,14 +955,62 @@ impl State {
                 rows.push(row("Add to Home", None, false, false));
                 rows
             }
-            P::Text => [Kind::Weather, Kind::Crypto, Kind::Smart]
+            P::Text => [
+                Kind::Weather,
+                Kind::Crypto,
+                Kind::Vietnam,
+                Kind::News,
+                Kind::Smart,
+            ]
+            .iter()
+            .map(|k| {
+                let mut r = check(k.title(), prefs.text.contains(k));
+                r.dim = !prefs.text.contains(k) && prefs.text.len() >= TEXT_MAX;
+                r
+            })
+            .collect(),
+            P::VnMarket => ["VCB", "FPT", "HPG", "VHM", "VNM", "SSI"]
                 .iter()
-                .map(|k| {
-                    let mut r = check(k.title(), prefs.text.contains(k));
-                    r.dim = !prefs.text.contains(k) && prefs.text.len() >= TEXT_MAX;
-                    r
-                })
+                .map(|symbol| check(symbol, prefs.vn_watchlist.contains(&symbol.to_string())))
                 .collect(),
+            P::NewsSources => {
+                let mut rows = prefs
+                    .rss_feeds
+                    .iter()
+                    .map(|feed| check(&feed.title, feed.enabled))
+                    .collect::<Vec<_>>();
+                rows.extend(prefs.rss_feeds.iter().map(|feed| {
+                    let group = match feed.group {
+                        crate::widgets_vn::rss::FeedGroup::News => "News",
+                        crate::widgets_vn::rss::FeedGroup::Football => "Football",
+                    };
+                    row(
+                        format!("Group · {}", feed.title),
+                        Some(group.into()),
+                        true,
+                        false,
+                    )
+                }));
+                let custom_feeds: Vec<_> = prefs
+                    .rss_feeds
+                    .iter()
+                    .filter(|feed| feed.id.starts_with("custom-rss-"))
+                    .collect();
+                rows.extend(
+                    custom_feeds
+                        .iter()
+                        .map(|feed| row(format!("Edit {}", feed.title), None, true, false)),
+                );
+                rows.extend(
+                    custom_feeds
+                        .iter()
+                        .map(|feed| row(format!("Remove {}", feed.title), None, false, false)),
+                );
+                rows.push(row("Add RSS feed URL", None, true, false));
+                rows.push(row("Add RSS feed with phone QR", None, true, false));
+                rows
+            }
+            P::NewsQr => vec![row("Close phone link", None, false, false)],
             P::Crypto => vec![
                 row("Exchange", Some(prefs.exchange.short().into()), true, false),
                 row("Coins", Some(prefs.coins.join(", ")), true, false),
@@ -1063,6 +1263,8 @@ impl State {
                 4 => push(self, P::Crypto, 0),
                 5 => push(self, P::Hdmi, 0),
                 6 => push(self, P::Smart, 0),
+                7 => push(self, P::VnMarket, 0),
+                8 => push(self, P::NewsSources, 0),
                 _ => vec![],
             },
             P::Add => {
@@ -1112,13 +1314,95 @@ impl State {
                 self.widget_save()
             }
             P::Text => {
-                let kind = [Kind::Weather, Kind::Crypto, Kind::Smart][i.min(2)];
+                let kind = [
+                    Kind::Weather,
+                    Kind::Crypto,
+                    Kind::Vietnam,
+                    Kind::News,
+                    Kind::Smart,
+                ][i.min(4)];
                 if let Some(at) = prefs.text.iter().position(|k| *k == kind) {
                     prefs.text.remove(at);
                 } else if prefs.text.len() < TEXT_MAX {
                     prefs.text.push(kind);
                 }
                 self.widget_save()
+            }
+            P::VnMarket => {
+                let symbol = ["VCB", "FPT", "HPG", "VHM", "VNM", "SSI"][i.min(5)];
+                if let Some(at) = prefs.vn_watchlist.iter().position(|saved| saved == symbol) {
+                    if prefs.vn_watchlist.len() == 1 {
+                        self.notify("Keep at least one stock in the watchlist");
+                        return vec![];
+                    }
+                    prefs.vn_watchlist.remove(at);
+                } else {
+                    prefs.vn_watchlist.push(symbol.into());
+                }
+                self.widget_save()
+            }
+            P::NewsSources => {
+                let feed_count = prefs.rss_feeds.len();
+                if i < feed_count {
+                    if let Some(feed) = prefs.rss_feeds.get_mut(i) {
+                        feed.enabled = !feed.enabled;
+                    }
+                    return self.widget_save();
+                }
+                let group_start = feed_count;
+                let edit_start = feed_count * 2;
+                if (group_start..edit_start).contains(&i) {
+                    if let Some(feed) = prefs.rss_feeds.get_mut(i - group_start) {
+                        feed.group = match feed.group {
+                            crate::widgets_vn::rss::FeedGroup::News => {
+                                crate::widgets_vn::rss::FeedGroup::Football
+                            }
+                            crate::widgets_vn::rss::FeedGroup::Football => {
+                                crate::widgets_vn::rss::FeedGroup::News
+                            }
+                        };
+                    }
+                    return self.widget_save();
+                }
+                let custom_ids: Vec<_> = prefs
+                    .rss_feeds
+                    .iter()
+                    .filter(|feed| feed.id.starts_with("custom-rss-"))
+                    .map(|feed| feed.id.clone())
+                    .collect();
+                let edit_end = edit_start + custom_ids.len();
+                if (edit_start..edit_end).contains(&i) {
+                    let id = custom_ids[i - edit_start].clone();
+                    self.settings_push(SettingsLevel::Widgets(P::NewsQr), Target::WidgetRow(0));
+                    return vec![Effect::RssLink(Some(id))];
+                }
+                let remove_start = edit_end;
+                let remove_end = remove_start + custom_ids.len();
+                if (remove_start..remove_end).contains(&i) {
+                    let id = &custom_ids[i - remove_start];
+                    prefs.rss_feeds.retain(|feed| &feed.id != id);
+                    self.vn_data.feeds.remove(id);
+                    return self.widget_save();
+                }
+                if i == remove_end {
+                    self.rss_add_pending = true;
+                    self.query.clear();
+                    self.notify("Enter the HTTPS URL of an RSS or Atom feed");
+                    self.open_keyboard(TextField::Apps);
+                } else if i == remove_end + 1 {
+                    self.settings_push(SettingsLevel::Widgets(P::NewsQr), Target::WidgetRow(0));
+                    return vec![Effect::RssLink(None)];
+                } else {
+                    self.notify("RSS source is unavailable");
+                }
+                vec![]
+            }
+            P::NewsQr => {
+                self.settings_pop(
+                    SettingsLevel::Widgets(P::NewsSources),
+                    Target::WidgetRow(self.rss_qr_return_row()),
+                );
+                vec![Effect::RssCancel]
             }
             P::Crypto => push(
                 self,

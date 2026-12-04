@@ -1,0 +1,29 @@
+Luma VN webOS IPK build log
+Date: 2026-12-04
+Result: SUCCESS
+
+Build environment
+- WSL2 Ubuntu 26.04
+- Node.js 22.22.1; pnpm 10.34.5
+- Rust target: armv7-unknown-linux-gnueabi (ARM soft-float)
+- webOS NDK: /home/hoan/webos-sdk/arm-webos-linux-gnueabi_sdk-buildroot
+- Linux Node dependencies: .build/node_modules-wsl
+
+Completed steps
+1. Generated assets and compiled 103 vector assets (10.43 MiB).
+2. Built the release webOS ARM executable and native helper libraries.
+3. Packaged and verified the IPK, including ARM soft-float ELF, metadata,
+   permissions, required assets, and 672 Luma package entries.
+4. Built the companion web app IPK and updated the Homebrew repository feed.
+5. Restored the original Windows node_modules; verified its Sharp runtime still works.
+
+Artifacts
+- dist/com.lumavn.launcher_1.0.0_arm.ipk
+  Size: 34,891,188 bytes (33.27 MiB); within the 40 MiB target.
+  SHA-256: A6CB27EBBB98298337F2897A10A7D6EBD6374CD1326109CF3ECF272E51F469B3
+- dist/com.denisefremov.luma.player_0.0.11_all.ipk
+  Size: 219,218 bytes.
+  SHA-256: 1E6034EA94BA358E00A63E51316AEBDB1DB8A1FD935EFA0F371C944C8B9CDEFD
+
+Detailed package output: .build/ipk-menu-build.log
+No IPK was deployed to a TV.

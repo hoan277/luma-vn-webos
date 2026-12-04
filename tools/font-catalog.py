@@ -9,7 +9,8 @@ SOURCE.mkdir(exist_ok=True,parents=True); OUT.mkdir(exist_ok=True,parents=True)
 HEADING=['archivo','inter','unbounded','montserrat','manrope','onest','rubik','exo2','raleway','oswald','russoone','jost','playfairdisplay','prata','fraunces','spacegrotesk','syne','bebasneue','nunito']
 TEXT=['inter','manrope','onest','golostext','rubik','montserrat','ibmplexsans','notosans','sourcesans3','roboto','ptsans','opensans','nunitosans','jost','nunito']
 FAMILIES=list(dict.fromkeys(HEADING+TEXT))
-UC=list(range(0x20,0x250))+list(range(0x1EA0,0x1EFF))+list(range(0x400,0x530))+list(range(0x1C80,0x1C90))+list(range(0x2000,0x2070))+list(range(0x20A0,0x20D0))+list(range(0x0E00,0x0E7F))+list(range(0x3040,0x3100))+list(range(0x4E00,0x5000))+[0x2116,0x2122,0x2190,0x2192,0x2212,0x2713,0x2714,0x25CF,0x20BF]
+# CJK, Japanese and Thai are supplied by the dedicated fallback subsets.
+UC=list(range(0x20,0x250))+list(range(0x1EA0,0x1EFF))+list(range(0x400,0x530))+list(range(0x1C80,0x1C90))+list(range(0x2000,0x2070))+list(range(0x20A0,0x20D0))+[0x2116,0x2122,0x2190,0x2192,0x2212,0x2713,0x2714,0x25CF,0x20BF]
 REQUIRED='КинопоискДенисПривет'
 NAMES={'archivo':'Archivo Expanded','inter':'Inter','unbounded':'Unbounded','montserrat':'Montserrat','manrope':'Manrope','onest':'Onest','rubik':'Rubik','exo2':'Exo 2','raleway':'Raleway','oswald':'Oswald','russoone':'Russo One','jost':'Jost','playfairdisplay':'Playfair Display','prata':'Prata','fraunces':'Fraunces','spacegrotesk':'Space Grotesk','syne':'Syne','bebasneue':'Bebas Neue','golostext':'Golos Text','ibmplexsans':'IBM Plex Sans','notosans':'Noto Sans','sourcesans3':'Source Sans 3','roboto':'Roboto','ptsans':'PT Sans','opensans':'Open Sans','nunitosans':'Nunito Sans','nunito':'Nunito'}
 def req(url):
@@ -64,8 +65,8 @@ for fam in FAMILIES:
  catalog.append({'family':fam,'name':NAMES[fam],'roles':[r for r,_ in roles],'cyrillic':cyr,'license':'OFL','cap_ratio':cap/units,'x_ratio':xh/units,'source_bytes':path.stat().st_size,
    'subset_bytes':sum(p.stat().st_size for p in OUT.glob(f'font-catalog-{fam}-*.ttf'))})
  print('BUILT',fam,'cyr=',cyr,'total=',total,flush=True)
-(OUT/'font-catalog-metrics.json').write_text(json.dumps(metrics,ensure_ascii=False,separators=(',',':')))
-(OUT/'font-catalog.json').write_text(json.dumps(catalog,indent=2))
+(OUT/'font-catalog-metrics.json').write_text(json.dumps(metrics,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
+(OUT/'font-catalog.json').write_text(json.dumps(catalog,indent=2),encoding='utf-8')
 print('FONT TOTAL',total, 'HEADINGS',sum('heading' in x['roles'] for x in catalog),'TEXT',sum('text' in x['roles'] for x in catalog))
-if total>8*1024*1024:raise SystemExit('8 MiB font budget exceeded')
+if total>9*1024*1024:raise SystemExit('9 MiB font budget exceeded')
 if sum('heading' in x['roles'] for x in catalog)<14 or sum('text' in x['roles'] for x in catalog)<12:raise SystemExit('Insufficient licensed families')

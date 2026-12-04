@@ -7,6 +7,7 @@ import { generateVectorAssets } from './vector-assets.mjs';
 const root = path.resolve(import.meta.dirname, '..');
 const source = path.join(root, 'assets');
 const out = path.join(root, '.build/assets');
+const python = process.platform === 'win32' ? 'python' : 'python3';
 const highResolution = process.argv.includes('--4k');
 // Draw NOPE sky softness and moon alpha only once; never in the GL frame loop.
 const sky = spawnSync('node', [path.join(import.meta.dirname, 'weather-sky-assets.mjs')], {
@@ -30,10 +31,10 @@ await sharp(path.join(source, 'moonlight-brand.svg'))
 const font = path.join(out, 'font.woff2');
 await fs.copyFile(path.join(source, 'fonts/inter-latin.woff2'), font);
 const decoded = spawnSync(
-  'python',
+  python,
   [
     '-c',
-    'import sys; from fontTools.ttLib import TTFont; TTFont(sys.argv[1]).save(sys.argv[2])',
+    'import sys; from fontTools.ttLib import TTFont; font=TTFont(sys.argv[1]); font.flavor=None; font.save(sys.argv[2])',
     font,
     path.join(out, 'font.ttf'),
   ],
@@ -43,6 +44,9 @@ if (decoded.error || decoded.status !== 0)
   throw new Error('Font conversion needs Python/fontTools.', {
     cause: decoded.error ?? new Error(decoded.stderr),
   });
+const ttfSignature = (await fs.readFile(path.join(out, 'font.ttf'))).subarray(0, 4).toString('hex');
+if (ttfSignature !== '00010000')
+  throw new Error('Font conversion did not produce a TrueType SFNT file.');
 await fs.rm(font);
 const cjk = path.join(source, 'fonts/noto-sans-sc.ttf');
 const hangul = path.join(source, 'fonts/noto-sans-kr.ttf');
@@ -57,7 +61,7 @@ try {
   throw new Error('Prepare the bundled CJK, Thai and Japanese fonts with pnpm assets:fonts first.');
 }
 const weights = spawnSync(
-  'python',
+  python,
   [path.join(import.meta.dirname, 'font-weights.py'), out, cjk, hangul, thai, jp],
   {
     encoding: 'utf8',
@@ -74,14 +78,14 @@ await fs.copyFile(path.join(source, 'fonts/noto-sans-th-OFL.txt'), path.join(out
 await fs.copyFile(path.join(source, 'fonts/noto-sans-jp-OFL.txt'), path.join(out, 'font-jp-license.txt'));
 // Build reproducible static OFL faces for Cinema, Editorial, Geometric and Classic.
 const pairs = spawnSync(
-  'python',
+  python,
   [path.join(import.meta.dirname, 'font-pairs.py'), path.join(source, 'fonts'), out],
   { encoding: 'utf8' },
 );
 if (pairs.error || pairs.status !== 0)
   throw new Error('Static paired fonts failed: ' + (pairs.stderr || pairs.error));
 // Build licensed independent font catalogue; keep font source retrieval separate and pinned.
-const catalog = spawnSync('python', [path.join(import.meta.dirname, 'font-catalog.py')], {
+const catalog = spawnSync(python, [path.join(import.meta.dirname, 'font-catalog.py')], {
   encoding: 'utf8',
 });
 if (catalog.error || catalog.status !== 0)

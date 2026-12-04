@@ -44,14 +44,12 @@ fn new_moon(k: i32) -> f64 {
     let t2 = t * t;
     let t3 = t2 * t;
     let dr = PI / 180.0;
-    let mut jd = 2415020.75933 + 29.53058868 * k as f64 + 0.0001178 * t2
-        - 0.000000155 * t3
+    let mut jd = 2415020.75933 + 29.53058868 * k as f64 + 0.0001178 * t2 - 0.000000155 * t3
         + 0.00033 * ((166.56 + 132.87 * t - 0.009173 * t2) * dr).sin();
     let m = 359.2242 + 29.10535608 * k as f64 - 0.0000333 * t2 - 0.00000347 * t3;
     let mpr = 306.0253 + 385.81691806 * k as f64 + 0.0107306 * t2 + 0.00001236 * t3;
     let f = 21.2964 + 390.67050646 * k as f64 - 0.0016528 * t2 - 0.00000239 * t3;
-    let mut c = (0.1734 - 0.000393 * t) * (m * dr).sin()
-        + 0.0021 * (2.0 * m * dr).sin()
+    let c = (0.1734 - 0.000393 * t) * (m * dr).sin() + 0.0021 * (2.0 * m * dr).sin()
         - 0.4068 * (mpr * dr).sin()
         + 0.0161 * (2.0 * mpr * dr).sin()
         - 0.0004 * (3.0 * mpr * dr).sin()
@@ -153,7 +151,11 @@ pub fn solar_to_lunar(day: i32, month: i32, year: i32) -> LunarDate {
     LunarDate {
         day: lunar_day,
         month: lunar_month,
-        year: if lunar_month >= 11 && diff < 4 { lunar_year - 1 } else { lunar_year },
+        year: if lunar_month >= 11 && diff < 4 {
+            lunar_year - 1
+        } else {
+            lunar_year
+        },
         leap,
     }
 }
@@ -192,8 +194,39 @@ mod tests {
     fn known_vietnamese_lunar_dates() {
         assert_eq!(
             solar_to_lunar(3, 12, 2026),
-            LunarDate { day: 25, month: 10, year: 2026, leap: false }
+            LunarDate {
+                day: 25,
+                month: 10,
+                year: 2026,
+                leap: false
+            }
         );
         assert_eq!(lunar_to_solar(1, 1, 2026, false), Some((17, 2, 2026)));
+    }
+
+    #[test]
+    fn matches_python_reference_for_one_thousand_consecutive_days() {
+        use sha2::{Digest, Sha256};
+
+        let start = jd_from_date(1, 1, 2024);
+        let mut digest = Sha256::new();
+        for day_number in start..start + 1000 {
+            let (day, month, year) = jd_to_date(day_number);
+            let lunar = solar_to_lunar(day, month, year);
+            digest.update(
+                format!(
+                    "{year:04}-{month:02}-{day:02}:{}/{}/{}/{};",
+                    lunar.day,
+                    lunar.month,
+                    lunar.year,
+                    u8::from(lunar.leap)
+                )
+                .as_bytes(),
+            );
+        }
+        assert_eq!(
+            hex::encode(digest.finalize()),
+            "8a2379fd80413e918174ed9fc531d73561b9d64dd0d8c6231a5ddb0fa3c99d24"
+        );
     }
 }
