@@ -1,4 +1,12 @@
-# Luma: LG webOS TV Launcher
+# LumaVN: LG webOS TV Launcher, bản chỉnh sửa cho thị trường Việt Nam
+
+## Cập nhật: Tin tức và Giá vàng, Xăng, USD, Âm lịch, 2 màn hình chính như điện thoại Android
+- Anh em dùng Windows hoặc Linux cứ clone về và chạy file python sẽ có 4 menu Build IPK, Preview và Test nhé, em lười build lại IPK
+- Đã test OK trên TV LG đời 2018 
+```python 
+python build.py
+``` 
+![Home](docs/screenshots/lumavn.jpg)
 
 **A fast, remote-first launcher and home screen for LG webOS TVs, with an Apple TV feel.**
 
