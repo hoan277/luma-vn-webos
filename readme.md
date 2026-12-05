@@ -6,6 +6,12 @@
 ```python 
 python build.py
 ``` 
+- Vào SSH bằng WebOS Dev Manager 
+  + B1: Copy file vào TV
+  + B2: Chạy lệnh dưới để cài ứng dụng, đợi tầm 30s 1p là cài xong
+```text
+luna-send -i -f luna://com.webos.appInstallService/dev/install '{"id":"com.lumavn.launcher","ipkUrl":"/tmp/com.lumavn.launcher_1.0.0_arm.ipk","subscribe":true}'
+```
 ![Home](docs/screenshots/lumavn.jpg)
 
 **A fast, remote-first launcher and home screen for LG webOS TVs, with an Apple TV feel.**
