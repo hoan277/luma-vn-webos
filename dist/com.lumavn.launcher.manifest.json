@@ -1,0 +1,15 @@
+{
+  "id": "com.lumavn.launcher",
+  "version": "1.0.0",
+  "type": "native",
+  "title": "Luma VN",
+  "appDescription": "A remote-first native webOS launcher for Vietnam with RSS News & Football, Gold/Fuel/Stocks/FX, Lunar Calendar, and Today Card.",
+  "iconUri": "https://raw.githubusercontent.com/funnymataleao/luma-webos-launcher/main/assets/app-icon-large.png",
+  "sourceUrl": "https://github.com/funnymataleao/luma-webos-launcher",
+  "rootRequired": false,
+  "ipkUrl": "https://github.com/funnymataleao/luma-webos-launcher/releases/latest/download/com.lumavn.launcher_1.0.0_arm.ipk",
+  "ipkHash": {
+    "sha256": "388d439fe71c017d25bc90f90e9883373ddd5129af01dd94323d1be0a8f86c42"
+  },
+  "ipkSize": 34942040
+}
