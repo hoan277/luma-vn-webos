@@ -6,9 +6,12 @@
 ```python 
 python build.py
 ``` 
-- Vào SSH bằng WebOS Dev Manager 
-  + B1: Copy file vào TV
-  + B2: Chạy lệnh dưới để cài ứng dụng, đợi tầm 30s 1p là cài xong
+- Vào SSH bằng WebOS Dev Manager trên Windows
++ B1: Mở CMD copy file vào TV, chú ý PC và TV cùng IP, của tớ là 192.168.1.36 nhé, chú ý phải copy vào /tmp của TV như lệnh dưới, chỉ chỉnh IP của TV bạn
+```text
+scp "C:\Users\Admin\Desktop\luma-vn-webos\dist\com.lumavn.launcher_1.0.0_arm.ipk" root@192.168.1.36:/tmp/
+```
++ B2: Chạy lệnh dưới để cài ứng dụng, đợi tầm 30s 1p là cài xong
 ```text
 luna-send -i -f luna://com.webos.appInstallService/dev/install '{"id":"com.lumavn.launcher","ipkUrl":"/tmp/com.lumavn.launcher_1.0.0_arm.ipk","subscribe":true}'
 ```
